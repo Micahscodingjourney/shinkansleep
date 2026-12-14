@@ -1,0 +1,101 @@
+//
+//  LineStatusStrip.swift
+//  Shinkansleep — Features/Home
+//
+//  Live status chips for the lines the user rides.
+//
+
+import SwiftUI
+
+struct LineStatusStrip: View {
+    var lines: [ShinkansenLine]
+    var statuses: [ShinkansenLine: LineStatus]
+    var isRefreshing: Bool
+    var fetchError: String?
+    var demo: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("Live status")
+                    .font(.system(.headline, design: .rounded))
+                    .foregroundStyle(Theme.ink)
+                    .accessibilityAddTraits(.isHeader)
+                if demo {
+                    Text("DEMO")
+                        .font(.system(.caption, design: .rounded, weight: .heavy))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Theme.amber.opacity(0.2), in: .capsule)
+                        .foregroundStyle(Theme.amber)
+                        .accessibilityLabel("Demo delay is on")
+                }
+                Spacer()
+                if isRefreshing {
+                    ProgressView()
+                        .accessibilityLabel("Refreshing")
+                }
+            }
+
+            ScrollView(.horizontal) {
+                HStack(spacing: 10) {
+                    ForEach(lines) { line in
+                        LineStatusChip(line: line, status: statuses[line])
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .scrollIndicators(.hidden)
+
+            if let fetchError {
+                Label("Can't reach the delay server — alarms stay at your normal time.", systemImage: "wifi.exclamationmark")
+                    .font(.system(.footnote, design: .rounded))
+                    .foregroundStyle(Theme.secondaryInk)
+                    .accessibilityHint(fetchError)
+            }
+        }
+    }
+}
+
+struct LineStatusChip: View {
+    var line: ShinkansenLine
+    var status: LineStatus?
+
+    private var kind: LineStatusKind {
+        guard let status else { return .unknown }
+        // Old data is shown as "No data": the planner ignores it too.
+        if Date().timeIntervalSince(status.fetchedAt) > WakePlanner.staleAfter { return .unknown }
+        return status.kind
+    }
+
+    private var detail: String {
+        if kind == .delayed, let minutes = status?.delayMinutes { return "+\(minutes) min" }
+        return kind.label
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(line.color)
+                .frame(width: 10, height: 10)
+            Text(line.englishName)
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+            Label(detail, systemImage: kind.symbol)
+                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .foregroundStyle(kind.color)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Theme.card, in: .capsule)
+        .overlay(Capsule().strokeBorder(kind.color.opacity(0.35), lineWidth: 1.5))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var accessibilityText: String {
+        var text = "\(line.englishName) Shinkansen: \(kind.label)"
+        if kind == .delayed, let minutes = status?.delayMinutes { text += ", about \(minutes) minutes" }
+        if let message = status?.message, kind != .unknown { text += ". \(message)" }
+        return text
+    }
+}

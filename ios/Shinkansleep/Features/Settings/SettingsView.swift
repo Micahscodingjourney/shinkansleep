@@ -1,0 +1,179 @@
+//
+//  SettingsView.swift
+//  Shinkansleep — Features/Settings
+//
+//  Backend URL, permissions, test notification, and the "demo delay" switch that
+//  feeds a fake 25 min delay so the feature can be shown without a real delay.
+//
+
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(AppServices.self) private var services
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var health: HealthState = .idle
+    @State private var notificationsAllowed: Bool?
+
+    enum HealthState: Equatable {
+        case idle, checking, ok, failed
+    }
+
+    var body: some View {
+        @Bindable var settings = services.settings
+
+        Form {
+            Section {
+                Toggle(isOn: $settings.demoDelayEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Demo delay")
+                            .font(.system(.body, design: .rounded, weight: .semibold))
+                        Text("Pretend every train is \(AppSettings.demoDelayMinutes) min late.")
+                            .font(.system(.footnote, design: .rounded))
+                            .foregroundStyle(Theme.secondaryInk)
+                    }
+                }
+                .tint(Theme.amber)
+                .onChange(of: settings.demoDelayEnabled) { _, _ in
+                    Task { await services.refresh.settingsChanged() }
+                }
+            } header: {
+                Text("Show it off")
+            }
+
+            Section {
+                TextField("http://localhost:8787", text: $settings.backendURLString)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityLabel("Backend URL")
+                    .onSubmit {
+                        Task { await services.refresh.settingsChanged() }
+                    }
+                if !settings.isBackendURLValid {
+                    Label("Not a valid http(s) URL — using \(AppSettings.defaultBackendURL.absoluteString).",
+                          systemImage: "exclamationmark.triangle.fill")
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(Theme.amber)
+                }
+                Button {
+                    checkHealth()
+                } label: {
+                    HStack {
+                        Text("Check connection")
+                        Spacer()
+                        healthBadge
+                    }
+                }
+                if let refreshed = services.refresh.lastRefreshAt {
+                    LabeledContent("Last update") {
+                        Text(refreshed, format: .relative(presentation: .named))
+                    }
+                }
+            } header: {
+                Text("Delay server")
+            } footer: {
+                Text("On a real iPhone, use your Mac's local IP (e.g. http://192.168.1.20:8787) instead of localhost.")
+            }
+
+            Section {
+                LabeledContent("Alarms", value: alarmStatusText)
+                if services.alarms.authorization != .authorized {
+                    Button("Allow alarms") {
+                        Task { await services.alarms.requestAuthorization() }
+                    }
+                }
+                LabeledContent("Notifications", value: notificationStatusText)
+                if notificationsAllowed != true {
+                    Button("Allow notifications") {
+                        Task { notificationsAllowed = await NotificationService.requestAuthorization() }
+                    }
+                }
+                Button("Send a test notification") {
+                    Task {
+                        await NotificationService.post(
+                            title: "+20 min sleep 😴",
+                            body: "Your Hayabusa is 25 min late — sleep 20 more min. (This is a test.)",
+                            identifier: "test"
+                        )
+                    }
+                }
+                LabeledContent("Silent push", value: services.push.apnsTokenHex == nil ? "Not registered" : "Registered")
+            } header: {
+                Text("Permissions")
+            } footer: {
+                if let error = services.alarms.lastError ?? services.push.lastRegistrationError {
+                    Text(error)
+                }
+            }
+
+            Section {
+                Text("Shinkansleep only ever moves your alarm *later* on a confirmed delay. No data, old data or a suspended line means your normal time.")
+                    .font(.system(.footnote, design: .rounded))
+                    .foregroundStyle(Theme.secondaryInk)
+                Button("Show the intro again") {
+                    settings.hasCompletedOnboarding = false
+                    dismiss()
+                }
+            } header: {
+                Text("About")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .creamBackground()
+        .fontDesign(.rounded)
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { dismiss() }
+            }
+        }
+        .task {
+            notificationsAllowed = await NotificationService.isAuthorized()
+        }
+    }
+
+    @ViewBuilder
+    private var healthBadge: some View {
+        switch health {
+        case .idle: EmptyView()
+        case .checking: ProgressView()
+        case .ok:
+            Label("Connected", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(Theme.green)
+        case .failed:
+            Label("Unreachable", systemImage: "xmark.circle.fill")
+                .foregroundStyle(Theme.red)
+        }
+    }
+
+    private var alarmStatusText: String {
+        switch services.alarms.authorization {
+        case .authorized: "Allowed"
+        case .denied: "Denied — enable in Settings"
+        case .notDetermined: "Not asked yet"
+        }
+    }
+
+    private var notificationStatusText: String {
+        switch notificationsAllowed {
+        case .some(true): "Allowed"
+        case .some(false): "Off"
+        case .none: "…"
+        }
+    }
+
+    private func checkHealth() {
+        health = .checking
+        let client = DelayAPIClient(baseURL: services.settings.backendURL)
+        Task {
+            health = await client.healthCheck() ? .ok : .failed
+        }
+    }
+}
+
+#Preview {
+    NavigationStack { SettingsView() }
+        .environment(AppServices.shared)
+}
