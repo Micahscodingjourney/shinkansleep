@@ -2,8 +2,8 @@
 //  SettingsView.swift
 //  Shinkansleep — Features/Settings
 //
-//  Backend URL, permissions, test notification, and the "demo delay" switch that
-//  feeds a fake 25 min delay so the feature can be shown without a real delay.
+//  Backend URL, permissions, test notification, the Home background, and the "demo delay"
+//  switch that feeds a fake 25 min delay so the feature can be shown without a real delay.
 //
 
 import SwiftUI
@@ -39,6 +39,18 @@ struct SettingsView: View {
                 }
             } header: {
                 Text("Show it off")
+            }
+
+            Section {
+                Picker("Background", selection: $settings.sceneMode) {
+                    ForEach(SceneMode.allCases, id: \.self) { mode in
+                        Text(mode.label).tag(mode)
+                    }
+                }
+            } header: {
+                Text("Appearance")
+            } footer: {
+                Text("Auto shows Mount Fuji by day from 6:00 to 17:59 and the night scene otherwise.")
             }
 
             Section {
