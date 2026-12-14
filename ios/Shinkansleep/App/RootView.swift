@@ -39,6 +39,7 @@ struct RootView: View {
             guard phase == .active else { return }
             services.alarms.refreshAuthorization()
             Task { await services.refresh.refresh(trigger: .foreground) }
+            Task { await services.weather.refresh() }
         }
     }
 

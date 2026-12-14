@@ -62,31 +62,43 @@ struct SceneBackground: View {
     var appearance: SceneAppearance
     /// Draw the night sky's moon. Home turns it off because its Settings button is the moon.
     var showsMoon: Bool = true
+    /// Rain, snow or heat drawn over the scene (see WeatherEffects.swift).
+    var weather: WeatherEffect = .clear
 
     var body: some View {
         ZStack {
             switch appearance {
             case .day:
-                SceneLayers(isNight: false)
+                SceneLayers(isNight: false, weather: weather)
                     .transition(.opacity)
             case .night:
-                SceneLayers(isNight: true, showsMoon: showsMoon)
+                SceneLayers(isNight: true, showsMoon: showsMoon, weather: weather)
                     .transition(.opacity)
             case .plain:
-                Theme.cream
+                ZStack {
+                    Theme.cream
+                    WeatherSkyWash(effect: weather, isNight: false)
+                }
+                .transition(.opacity)
+            }
+            if weather != .clear {
+                WeatherOverlay(effect: weather, isNight: appearance.isNight, showsScenery: appearance.showsScenery)
+                    .id(weather)
                     .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.8), value: appearance)
+        .animation(.easeInOut(duration: 0.8), value: weather)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
 
-/// Sky, then the moving bits (clouds or stars), then the scenery on top.
+/// Sky, then the moving bits (clouds or stars), the weather tint, then the scenery on top.
 private struct SceneLayers: View {
     var isNight: Bool
     var showsMoon: Bool = true
+    var weather: WeatherEffect = .clear
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -104,6 +116,7 @@ private struct SceneLayers: View {
                     }
                 }
             }
+            WeatherSkyWash(effect: weather, isNight: isNight)
             Canvas { context, size in
                 SceneArt.drawScenery(in: &context, size: size, isNight: isNight)
             }
@@ -114,7 +127,7 @@ private struct SceneLayers: View {
 // MARK: - Drawing
 
 /// Maps reference coordinates (390 × 812, top-anchored, centred horizontally) to the view.
-private struct SceneMetrics {
+struct SceneMetrics {
     let scale: CGFloat
     let dx: CGFloat
 
