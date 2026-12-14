@@ -4,7 +4,8 @@
 //
 //  The one main screen: next alarm (normal vs adjusted), live line status, and plans.
 //  Swiping a plan card left/right sends a Shinkansen past in that direction.
-//  Behind it all sits the Fuji + konbini scene (day or night) chosen in Settings.
+//  Behind it all sits the Fuji + konbini scene (day or night) chosen in Settings, with
+//  Tokyo's live weather on top: snow, rain, or sweltering heat with a tumbleweed.
 //  The Settings button is the sky's sun (day) or moon (night); RootView grows it into the
 //  Settings screen with a circular reveal.
 //
@@ -36,6 +37,11 @@ struct HomeView: View {
         services.settings.sceneMode.appearance(at: sceneNow)
     }
 
+    /// Snow, rain or heat from Tokyo's live weather (or the effect picked in Settings).
+    private var weatherEffect: WeatherEffect {
+        services.settings.weatherMode.effect(live: services.weather.liveEffect(at: sceneNow))
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -62,7 +68,7 @@ struct HomeView: View {
         .scrollIndicators(.hidden)
         .background {
             // No painted moon: the Settings button is the moon.
-            SceneBackground(appearance: sceneAppearance, showsMoon: false)
+            SceneBackground(appearance: sceneAppearance, showsMoon: false, weather: weatherEffect)
                 .ignoresSafeArea()
         }
         .environment(\.sceneIsNight, sceneAppearance.isNight)
@@ -73,6 +79,8 @@ struct HomeView: View {
                 let second = Calendar.current.component(.second, from: .now)
                 try? await Task.sleep(for: .seconds(60 - second))
                 sceneNow = .now
+                // Throttled inside: really fetches at most every 20 min.
+                await services.weather.refresh()
             }
         }
         .onChange(of: scenePhase) { _, phase in

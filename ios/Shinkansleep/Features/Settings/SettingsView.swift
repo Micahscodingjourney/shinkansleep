@@ -2,7 +2,7 @@
 //  SettingsView.swift
 //  Shinkansleep — Features/Settings
 //
-//  Backend URL, permissions, test notification, the Home background, and the "demo delay"
+//  Backend URL, permissions, test notification, the Home background and weather, and the "demo delay"
 //  switch that feeds a fake 25 min delay so the feature can be shown without a real delay.
 //
 
@@ -51,10 +51,27 @@ struct SettingsView: View {
                         Text(mode.label).tag(mode)
                     }
                 }
+                Picker("Weather", selection: $settings.weatherMode) {
+                    ForEach(WeatherMode.allCases, id: \.self) { mode in
+                        Text(mode.label).tag(mode)
+                    }
+                }
+                if settings.weatherMode == .live {
+                    LabeledContent("Now in Tokyo") {
+                        if let reading = services.weather.reading, reading.isFresh(at: .now) {
+                            Label("\(reading.temperature, format: .number.precision(.fractionLength(0)))°C · \(reading.effect.label)",
+                                  systemImage: reading.effect.symbol)
+                        } else if services.weather.isFetching {
+                            ProgressView()
+                        } else {
+                            Text("Not available")
+                        }
+                    }
+                }
             } header: {
                 Text("Appearance")
             } footer: {
-                Text("Auto shows Mount Fuji by day from 6:00 to 17:59 and the night scene otherwise.")
+                Text("Auto shows Mount Fuji by day from 6:00 to 17:59 and the night scene otherwise. Live Tokyo brings snow when it snows in Tokyo, rain when it rains, and wilting plants and a tumbleweed from 30 °C. Weather by Open-Meteo.com.")
             }
 
             Section {
