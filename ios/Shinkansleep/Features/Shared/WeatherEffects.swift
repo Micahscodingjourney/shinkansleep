@@ -296,11 +296,11 @@ enum WeatherArt {
         let t = time.truncatingRemainder(dividingBy: cycle)
         guard t < rollTime else { return }
         let k = t / rollTime
-        let radius: CGFloat = 11
+        let radius: CGFloat = 13
         let x = -30 + CGFloat(k) * 460
         let hop = abs(sin(k * .pi * 5)) * (1 - 0.4 * k)
         let groundY: CGFloat = 266
-        let y = groundY - radius - CGFloat(hop) * 18
+        let y = groundY - radius - CGFloat(hop) * 22
 
         // Shadow on the pavement, smaller while in the air.
         let shadowWidth = radius * 2 * (1 - 0.4 * CGFloat(hop))
