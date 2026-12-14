@@ -1,0 +1,356 @@
+import SwiftUI
+
+// MARK: - Public view
+
+/// The Shinkansleep mascot: an original, generic bullet train drawn entirely with
+/// paths (no image assets). White body, blue stripe, an accent pinstripe, windows,
+/// cab window, bogies and a long aerodynamic nose.
+///
+/// The train faces right by default. Pass `facing: .left` (or use it inside
+/// `ShinkansenPassByView`, which does this for you) to mirror it.
+///
+///     ShinkansenView()                                   // 3 cars, green accent
+///     ShinkansenView(accent: .pink, cars: 1, isSleeping: true)
+///         .frame(width: 160)
+///
+/// The view keeps its own aspect ratio (`.fit`), so give it a width *or* a height.
+struct ShinkansenView: View {
+    var accent: Color
+    var cars: Int
+    var isSleeping: Bool
+    var facing: TrainDirection
+
+    init(
+        accent: Color = TrainPalette.green,
+        cars: Int = 3,
+        isSleeping: Bool = false,
+        facing: TrainDirection = .right
+    ) {
+        self.accent = accent
+        self.cars = min(max(cars, 1), 8)
+        self.isSleeping = isSleeping
+        self.facing = facing
+    }
+
+    var body: some View {
+        let cars = self.cars
+        let accent = self.accent
+        let facing = self.facing
+        let unitWidth = TrainGeometry.width(cars: cars)
+        let label: LocalizedStringKey = isSleeping ? "Sleeping bullet train" : "Bullet train"
+
+        Canvas { context, size in
+            TrainRenderer.draw(in: &context, size: size, cars: cars, accent: accent, facing: facing)
+        }
+        .aspectRatio(unitWidth / TrainGeometry.height, contentMode: .fit)
+        .overlay(alignment: .topLeading) {
+            if isSleeping {
+                GeometryReader { proxy in
+                    let scale = proxy.size.width / unitWidth
+                    let cab = TrainGeometry.cabPoint(cars: cars)
+                    let x = facing == .right ? cab.x : unitWidth - cab.x
+                    SleepyZsView(
+                        fontSize: max(9, proxy.size.height * 0.28),
+                        drift: facing.opposite.sign
+                    )
+                    .position(x: x * scale, y: cab.y * scale)
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+    }
+}
+
+// MARK: - Reusable silhouette shape
+
+/// The lead-car profile (nose to the right) as a `Shape`, stretched to the rect.
+/// Useful for icons, masks or tab-bar glyphs.
+struct ShinkansenSilhouette: Shape {
+    func path(in rect: CGRect) -> Path {
+        let unit = TrainShapes.noseCarBody
+        let sx = rect.width / TrainGeometry.carLength
+        let sy = rect.height / TrainGeometry.bodyHeight
+        return unit.applying(
+            CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: sx, y: sy)
+        )
+    }
+}
+
+// MARK: - Geometry (unit space)
+
+/// All train drawing happens in a unit space: each car is 100 x 22 units for the
+/// body, with bogies/wheels below; the whole train is 30 units tall.
+enum TrainGeometry {
+    static let carLength: CGFloat = 100
+    static let bodyHeight: CGFloat = 22
+    static let gap: CGFloat = 2.5
+    static let height: CGFloat = 30
+    /// Car bodies start 1 unit below the top so strokes are not clipped.
+    static let bodyTop: CGFloat = 1
+
+    static func width(cars: Int) -> CGFloat {
+        let n = CGFloat(max(cars, 1))
+        return n * carLength + (n - 1) * gap
+    }
+
+    static func aspectRatio(cars: Int) -> CGFloat {
+        width(cars: cars) / height
+    }
+
+    /// The top of the cab window of the lead car (train facing right), unit space.
+    static func cabPoint(cars: Int) -> CGPoint {
+        CGPoint(x: width(cars: cars) - carLength + 74, y: bodyTop + 1.5)
+    }
+}
+
+enum TrainShapes {
+    /// Lead car body, nose to the right, in car-local units (0...100 x 0...22).
+    static var noseCarBody: Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 0, y: 20))
+        p.addLine(to: CGPoint(x: 0, y: 4))
+        p.addQuadCurve(to: CGPoint(x: 4, y: 0), control: CGPoint(x: 0, y: 0))
+        p.addLine(to: CGPoint(x: 50, y: 0))
+        // Long, gently falling aerodynamic nose.
+        p.addCurve(
+            to: CGPoint(x: 100, y: 16.5),
+            control1: CGPoint(x: 74, y: 0),
+            control2: CGPoint(x: 96, y: 7.5)
+        )
+        // Rounded tip and chin.
+        p.addQuadCurve(to: CGPoint(x: 95, y: 22), control: CGPoint(x: 101.5, y: 21.5))
+        p.addLine(to: CGPoint(x: 2, y: 22))
+        p.addQuadCurve(to: CGPoint(x: 0, y: 20), control: CGPoint(x: 0, y: 22))
+        p.closeSubpath()
+        return p
+    }
+
+    static var middleCarBody: Path {
+        Path(roundedRect: CGRect(x: 0, y: 0, width: 100, height: 22), cornerRadius: 3.5, style: .continuous)
+    }
+
+    /// Wrap-around cab window on the nose, car-local units.
+    static var cabWindow: Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 67, y: 3.0))
+        p.addQuadCurve(to: CGPoint(x: 83.5, y: 6.9), control: CGPoint(x: 77, y: 3.2))
+        p.addLine(to: CGPoint(x: 82, y: 9.0))
+        p.addQuadCurve(to: CGPoint(x: 66.5, y: 6.4), control: CGPoint(x: 73.5, y: 8.6))
+        p.closeSubpath()
+        return p
+    }
+}
+
+// MARK: - Renderer
+
+/// Draws the train into a `GraphicsContext`. Plain (non-isolated) code so it can be
+/// called from any Canvas renderer.
+enum TrainRenderer {
+    enum CarKind { case lead, middle, tail }
+
+    static func draw(
+        in context: inout GraphicsContext,
+        size: CGSize,
+        cars: Int,
+        accent: Color,
+        facing: TrainDirection
+    ) {
+        let cars = max(cars, 1)
+        let w = TrainGeometry.width(cars: cars)
+        let h = TrainGeometry.height
+        let scale = min(size.width / w, size.height / h)
+        guard scale > 0, scale.isFinite else { return }
+
+        var ctx = context
+        ctx.translateBy(x: (size.width - w * scale) / 2, y: (size.height - h * scale) / 2)
+        ctx.scaleBy(x: scale, y: scale)
+        if facing == .left {
+            ctx.translateBy(x: w, y: 0)
+            ctx.scaleBy(x: -1, y: 1)
+        }
+
+        let length = TrainGeometry.carLength
+        let gap = TrainGeometry.gap
+        let top = TrainGeometry.bodyTop
+
+        // Soft ground shadow.
+        ctx.fill(
+            Path(ellipseIn: CGRect(x: 4, y: 28.3, width: w - 8, height: 1.6)),
+            with: .color(.black.opacity(0.10))
+        )
+
+        // Gangways between cars.
+        if cars > 1 {
+            for i in 0..<(cars - 1) {
+                let x = CGFloat(i) * (length + gap) + length
+                ctx.fill(
+                    Path(roundedRect: CGRect(x: x - 0.6, y: top + 4, width: gap + 1.2, height: 15), cornerRadius: 0.6),
+                    with: .color(TrainPalette.gangway)
+                )
+            }
+        }
+
+        for i in 0..<cars {
+            let kind: CarKind
+            if i == cars - 1 {
+                kind = .lead
+            } else if i == 0 {
+                kind = .tail
+            } else {
+                kind = .middle
+            }
+            var car = ctx
+            let originX = CGFloat(i) * (length + gap)
+            if kind == .tail {
+                car.translateBy(x: originX + length, y: top)
+                car.scaleBy(x: -1, y: 1)
+            } else {
+                car.translateBy(x: originX, y: top)
+            }
+            drawCar(in: &car, kind: kind, accent: accent)
+        }
+    }
+
+    private static func drawCar(in ctx: inout GraphicsContext, kind: CarKind, accent: Color) {
+        let hasNose = kind != .middle
+        let body = hasNose ? TrainShapes.noseCarBody : TrainShapes.middleCarBody
+
+        // Bogies + wheels (drawn first, body overlaps their tops).
+        for bx in [CGFloat(13), CGFloat(71)] {
+            ctx.fill(
+                Path(roundedRect: CGRect(x: bx, y: 19.5, width: 16, height: 5.5), cornerRadius: 1.4),
+                with: .color(TrainPalette.bogie)
+            )
+            for wx in [bx + 3.6, bx + 12.4] {
+                let r: CGFloat = 2.4
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: wx - r, y: 25.6 - r, width: r * 2, height: r * 2)),
+                    with: .color(TrainPalette.wheel)
+                )
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: wx - 0.8, y: 25.6 - 0.8, width: 1.6, height: 1.6)),
+                    with: .color(TrainPalette.hub)
+                )
+            }
+        }
+
+        // Body with a subtle bottom shade.
+        ctx.fill(
+            body,
+            with: .linearGradient(
+                Gradient(colors: [TrainPalette.body, TrainPalette.body, TrainPalette.bodyShade]),
+                startPoint: CGPoint(x: 0, y: 0),
+                endPoint: CGPoint(x: 0, y: 22)
+            )
+        )
+
+        // Livery, clipped to the body so it follows the nose.
+        var livery = ctx
+        livery.clip(to: body)
+        livery.fill(Path(CGRect(x: -1, y: 12.0, width: 103, height: 0.9)), with: .color(accent))
+        livery.fill(Path(CGRect(x: -1, y: 13.5, width: 103, height: 3.0)), with: .color(TrainPalette.blue))
+        livery.fill(Path(CGRect(x: -1, y: 20.0, width: 103, height: 2.5)), with: .color(TrainPalette.skirt))
+
+        // Doors.
+        let doors: [CGFloat] = hasNose ? [2.6] : [2.6, 93.6]
+        for dx in doors {
+            ctx.stroke(
+                Path(roundedRect: CGRect(x: dx, y: 3.5, width: 3.8, height: 16), cornerRadius: 0.8),
+                with: .color(TrainPalette.door),
+                lineWidth: 0.35
+            )
+        }
+
+        // Passenger windows.
+        let lastWindow: CGFloat = hasNose ? 47.6 : 88.6
+        for wx in stride(from: CGFloat(9), through: lastWindow, by: 5.5) {
+            let rect = CGRect(x: wx, y: 5.5, width: 3.6, height: 3.4)
+            ctx.fill(Path(roundedRect: rect, cornerRadius: 0.9), with: .color(TrainPalette.window))
+            ctx.fill(
+                Path(roundedRect: CGRect(x: wx + 0.5, y: 5.9, width: 1.1, height: 0.7), cornerRadius: 0.3),
+                with: .color(TrainPalette.windowGlint.opacity(0.8))
+            )
+        }
+
+        if hasNose {
+            // Cab window with a little glint.
+            let cab = TrainShapes.cabWindow
+            ctx.fill(
+                cab,
+                with: .linearGradient(
+                    Gradient(colors: [TrainPalette.window, TrainPalette.window.opacity(0.85)]),
+                    startPoint: CGPoint(x: 67, y: 3),
+                    endPoint: CGPoint(x: 83, y: 9)
+                )
+            )
+            var glint = Path()
+            glint.move(to: CGPoint(x: 70, y: 4.0))
+            glint.addQuadCurve(to: CGPoint(x: 79, y: 5.0), control: CGPoint(x: 75, y: 3.7))
+            ctx.stroke(glint, with: .color(TrainPalette.windowGlint.opacity(0.9)), lineWidth: 0.5)
+
+            // Headlight (lead) / tail light (rear car).
+            let light = kind == .lead ? TrainPalette.headlight : TrainPalette.taillight
+            ctx.fill(
+                Path(ellipseIn: CGRect(x: 93, y: 17.4, width: 3.6, height: 1.6)),
+                with: .color(light)
+            )
+        }
+
+        ctx.stroke(body, with: .color(TrainPalette.outline), lineWidth: 0.35)
+    }
+}
+
+// MARK: - Sleepy "z z" bubbles
+
+/// Little "z" bubbles that float up and fade. Static when Reduce Motion is on.
+struct SleepyZsView: View {
+    var fontSize: CGFloat
+    /// -1 drifts left as they rise, +1 drifts right.
+    var drift: CGFloat = -1
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Group {
+            if reduceMotion {
+                HStack(alignment: .bottom, spacing: fontSize * 0.2) {
+                    bubble("z", size: fontSize * 0.8)
+                    bubble("z", size: fontSize)
+                        .offset(y: -fontSize * 0.6)
+                }
+                .offset(x: drift * fontSize * 0.6, y: -fontSize * 0.9)
+            } else {
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+                    let t = timeline.date.timeIntervalSinceReferenceDate
+                    ZStack {
+                        ForEach(0..<3, id: \.self) { i in
+                            let raw = t / 2.4 + Double(i) / 3.0
+                            let p = raw - raw.rounded(.down)
+                            let cp = CGFloat(p)
+                            let wobble = CGFloat(sin(p * .pi * 2)) * fontSize * 0.25
+                            let dx: CGFloat = drift * cp * fontSize * 1.1 + wobble
+                            let dy: CGFloat = -cp * fontSize * 2.8
+                            bubble("z", size: fontSize)
+                                .scaleEffect(0.55 + 0.6 * cp)
+                                .offset(x: dx, y: dy)
+                                .opacity(sin(p * .pi))
+                        }
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func bubble(_ text: String, size: CGFloat) -> some View {
+        Text(text)
+            .font(.system(size: size, weight: .heavy, design: .rounded))
+            .foregroundStyle(TrainPalette.blue)
+            .padding(size * 0.18)
+            .background(Circle().fill(.white.opacity(0.9)))
+            .overlay(Circle().stroke(TrainPalette.blue.opacity(0.25), lineWidth: 1))
+    }
+}
