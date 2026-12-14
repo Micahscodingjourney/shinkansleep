@@ -2,10 +2,12 @@
 //  CelestialButton.swift
 //  Shinkansleep — Features/Shared
 //
-//  The Settings button on Home, drawn as part of the sky: a warm sun by day (and in
-//  Plain mode), a crescent moon with a few twinkling stars by night. The sun's rays turn
-//  slowly and it breathes a little; switching day/night spins one body out and the other in.
-//  Reduce Motion keeps it still.
+//  The Settings button on Home: one gear that is also the sky's sun or moon. The outline
+//  never changes. By day (and in Plain mode) it is warm gold, its teeth read as rays, a sun
+//  sits in its hole and the whole gear turns slowly. By night it cools to moonlight silver,
+//  stops turning, a shadow slides across the disc to leave a crescent, and a small star
+//  twinkles by the top-right tooth. Switching modes cross-fades the colours and springs the
+//  gear on by one tooth. Reduce Motion keeps it still and swaps with a short fade.
 //
 
 import SwiftUI
@@ -15,6 +17,11 @@ enum Celestial {
     static let sunCore = Color(hex: "#FFC94A")
     static let sunHalo = Color(hex: "#FFE7A3")
     static let moon = Color(hex: "#FFF6D8")
+
+    static let dayGearTop = Color(hex: "#F5B83D")
+    static let dayGearBottom = Color(hex: "#FFC94A")
+    static let nightGearTop = Color(hex: "#DCE5F7")
+    static let nightGearBottom = Color(hex: "#B9C9EA")
 
     /// The colour of the body shown for `appearance` (the reveal starts in this colour).
     static func color(for appearance: SceneAppearance) -> Color {
@@ -29,7 +36,7 @@ struct CelestialButton: View {
 
     var body: some View {
         Button(action: action) {
-            CelestialIcon(isNight: appearance.isNight)
+            CelestialGear(isNight: appearance.isNight)
                 .frame(width: size, height: size)
                 .contentShape(Circle())
         }
@@ -48,148 +55,191 @@ private struct CelestialPressStyle: ButtonStyle {
     }
 }
 
-// MARK: - Icon
+// MARK: - Gear
 
-/// Sun or moon, with a spin-and-fade between them when the scene flips.
-struct CelestialIcon: View {
+/// The sun/moon gear. Proportions are fractions of the side, so 44 pt gives an outer
+/// radius of 22 and a hole of radius 11.
+struct CelestialGear: View {
     var isNight: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
-        GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height)
-            ZStack {
-                if isNight {
-                    MoonBody(side: side)
-                        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(CelestialSwap()))
-                } else {
-                    SunBody(side: side)
-                        .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(CelestialSwap()))
-                }
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-        }
-        .animation(reduceMotion ? .easeInOut(duration: 0.3) : .spring(duration: 0.7, bounce: 0.25), value: isNight)
-        .accessibilityHidden(true)
+    /// Seconds for one idle turn by day.
+    private static let turnDuration: Double = 24
+    private static let degreesPerSecond = 360 / turnDuration
+
+    /// Idle angle reached when the gear last stopped.
+    @State private var restAngle: Double = 0
+    /// When the current daytime spin started.
+    @State private var spinStart = Date()
+    /// Whether the idle spin is running (lags `isNight` by one update so it stops smoothly).
+    @State private var spinning: Bool
+    /// Mode changes so far; each one advances the gear by one tooth.
+    @State private var modeSteps = 0
+
+    init(isNight: Bool) {
+        self.isNight = isNight
+        _spinning = State(initialValue: !isNight)
     }
-}
-
-/// The outgoing body spins away and shrinks; the incoming one spins in from the other side.
-private struct CelestialSwap: Transition {
-    func body(content: Content, phase: TransitionPhase) -> some View {
-        content
-            .rotationEffect(.degrees(phase.value * 120))
-            .scaleEffect(phase.isIdentity ? 1 : 0.3)
-            .opacity(phase.isIdentity ? 1 : 0)
-    }
-}
-
-// MARK: Sun
-
-private struct SunBody: View {
-    var side: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// Seconds for one full turn of the rays.
-    private let turnDuration: Double = 20
-    /// Seconds for one breath of the pulse.
-    private let pulseDuration: Double = 3
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
-            let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-            let angle = (time / turnDuration).truncatingRemainder(dividingBy: 1) * 360
-            let pulse = 1 + 0.06 * sin(time * 2 * .pi / pulseDuration)
-
-            ZStack {
-                // Soft halo
-                Circle()
-                    .fill(Celestial.sunHalo)
-                    .frame(width: side * 0.66, height: side * 0.66)
-                    .blur(radius: side * 0.08)
-                    .opacity(0.9)
-                    .scaleEffect(pulse)
-
-                // Eight rays
+            let now = timeline.date
+            GeometryReader { proxy in
+                let side = min(proxy.size.width, proxy.size.height)
                 ZStack {
-                    ForEach(0..<8, id: \.self) { index in
-                        Capsule()
-                            .fill(Celestial.sunCore)
-                            .frame(width: side * 0.07, height: side * 0.15)
-                            .offset(y: -side * 0.38)
-                            .rotationEffect(.degrees(Double(index) * 45))
-                    }
+                    gear(side: side, idle: idleAngle(at: now))
+                    star(side: side, time: now.timeIntervalSinceReferenceDate)
                 }
-                .rotationEffect(.degrees(angle))
-
-                // Core
-                Circle()
-                    .fill(RadialGradient(colors: [Celestial.sunHalo, Celestial.sunCore],
-                                         center: UnitPoint(x: 0.38, y: 0.35),
-                                         startRadius: 0, endRadius: side * 0.26))
-                    .frame(width: side * 0.46, height: side * 0.46)
-                    .scaleEffect(1 + (pulse - 1) * 0.5)
-                    .shadow(color: Celestial.sunCore.opacity(0.55), radius: side * 0.06)
+                .frame(width: proxy.size.width, height: proxy.size.height)
             }
-            .frame(width: side, height: side)
         }
+        .onChange(of: isNight) { _, night in
+            let now = Date()
+            if night {
+                restAngle = idleAngle(at: now)
+                spinning = false
+            } else {
+                spinStart = now
+                spinning = true
+            }
+            withAnimation(.spring(duration: 0.7, bounce: 0.3)) {
+                modeSteps += 1
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var fade: Animation {
+        reduceMotion ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.6)
+    }
+
+    private func idleAngle(at date: Date) -> Double {
+        guard !reduceMotion else { return 0 }
+        guard spinning else { return restAngle }
+        return restAngle + date.timeIntervalSince(spinStart) * Self.degreesPerSecond
+    }
+
+    private func gear(side: CGFloat, idle: Double) -> some View {
+        let ring = FillStyle(eoFill: true)
+        let discSide = side * 0.38
+        return ZStack {
+            GearShape()
+                .fill(LinearGradient(colors: [Celestial.dayGearTop, Celestial.dayGearBottom],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing), style: ring)
+                .shadow(color: Celestial.sunCore.opacity(0.45), radius: side * 0.06)
+                .opacity(isNight ? 0 : 1)
+            GearShape()
+                .fill(LinearGradient(colors: [Celestial.nightGearTop, Celestial.nightGearBottom],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing), style: ring)
+                .shadow(color: Celestial.nightGearTop.opacity(0.45), radius: side * 0.06)
+                .opacity(isNight ? 1 : 0)
+
+            CelestialDisc(isNight: isNight, fade: fade)
+                .frame(width: discSide, height: discSide)
+        }
+        .animation(fade, value: isNight)
+        .rotationEffect(.degrees(idle))
+        .rotationEffect(.degrees(reduceMotion ? 0 : Double(modeSteps) * 45))
+    }
+
+    /// A tiny star just outside the top-right tooth, only at night.
+    private func star(side: CGFloat, time: TimeInterval) -> some View {
+        let wave = reduceMotion ? 1 : 0.5 + 0.5 * sin(time * 1.8)
+        return TwinkleStar()
+            .fill(Color.white)
+            .frame(width: side * 0.16, height: side * 0.16)
+            .scaleEffect(reduceMotion ? 1 : 0.7 + 0.3 * wave)
+            .opacity(isNight ? 0.4 + 0.6 * wave : 0)
+            .animation(fade, value: isNight)
+            .position(x: side * 0.93, y: side * 0.07)
     }
 }
 
-// MARK: Moon
-
-private struct MoonBody: View {
-    var side: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// Tiny stars around the moon: position as a fraction of the button, size, twinkle phase.
-    private let stars: [(x: CGFloat, y: CGFloat, size: CGFloat, phase: Double)] = [
-        (0.16, 0.22, 0.16, 0.0),
-        (0.84, 0.74, 0.12, 2.1),
-        (0.22, 0.84, 0.10, 4.0),
-    ]
+/// The disc in the gear's hole: a sun by day; by night a moon with a shadow slid across it.
+private struct CelestialDisc: View {
+    var isNight: Bool
+    var fade: Animation
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: reduceMotion)) { timeline in
-            let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-
+        GeometryReader { proxy in
+            let d = min(proxy.size.width, proxy.size.height)
+            // Shadow comes from the upper right: well clear by day, ~45% across by night.
+            let reach = isNight ? 0.45 : 1.25
             ZStack {
-                // Glow
-                CrescentShape()
-                    .fill(Celestial.moon)
-                    .frame(width: side * 0.56, height: side * 0.56)
-                    .blur(radius: side * 0.09)
-                    .opacity(0.55)
-
-                CrescentShape()
-                    .fill(Celestial.moon)
-                    .frame(width: side * 0.56, height: side * 0.56)
-                    .shadow(color: Celestial.moon.opacity(0.6), radius: side * 0.04)
-
-                ForEach(stars.indices, id: \.self) { index in
-                    let star = stars[index]
-                    let wave = 0.5 + 0.5 * sin(time * 1.6 + star.phase)
-                    TwinkleStar()
-                        .fill(Color.white)
-                        .frame(width: side * star.size, height: side * star.size)
-                        .scaleEffect(reduceMotion ? 1 : 0.7 + 0.3 * wave)
-                        .opacity(reduceMotion ? 0.85 : 0.35 + 0.6 * wave)
-                        .position(x: side * star.x, y: side * star.y)
+                // Sun: halo with a warm core.
+                ZStack {
+                    Circle().fill(Celestial.sunHalo)
+                    Circle()
+                        .fill(RadialGradient(colors: [Celestial.sunHalo, Celestial.sunCore],
+                                             center: UnitPoint(x: 0.4, y: 0.38),
+                                             startRadius: 0, endRadius: d * 0.4))
+                        .padding(d * 0.14)
                 }
+                .opacity(isNight ? 0 : 1)
+
+                Circle()
+                    .fill(Celestial.moon)
+                    .opacity(isNight ? 1 : 0)
+
+                Circle()
+                    .fill(Color.black)
+                    .offset(x: d * reach * 0.87, y: -d * reach * 0.5)
+                    .blendMode(.destinationOut)
+                    .animation(fade, value: isNight)
             }
-            .frame(width: side, height: side)
+            .animation(fade, value: isNight)
+            .compositingGroup()
+            .frame(width: d, height: d)
         }
     }
 }
 
-/// A crescent opening to the upper right, like the one the night scene used to draw.
-struct CrescentShape: Shape {
+/// The shared gear silhouette: eight rounded teeth around a ring. Fill it with
+/// `FillStyle(eoFill: true)` so the centre stays a hole.
+struct GearShape: Shape {
+    var teeth = 8
+    /// Fractions of the outer radius.
+    var rootRadius: CGFloat = 0.74
+    var holeRadius: CGFloat = 0.5
+
     func path(in rect: CGRect) -> Path {
-        let disc = Path(ellipseIn: rect)
-        let bite = Path(ellipseIn: rect
-            .offsetBy(dx: rect.width * 0.32, dy: -rect.height * 0.22)
-            .insetBy(dx: rect.width * 0.04, dy: rect.height * 0.04))
-        return disc.subtracting(bite)
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let outer = min(rect.width, rect.height) / 2
+        let root = outer * rootRadius
+        let step = 2 * Double.pi / Double(teeth)
+        let tipHalf = step * 0.2
+        let baseHalf = step * 0.3
+
+        func point(_ radius: CGFloat, _ angle: Double) -> CGPoint {
+            CGPoint(x: center.x + radius * CGFloat(cos(angle)),
+                    y: center.y + radius * CGFloat(sin(angle)))
+        }
+
+        // Corners in order with the rounding radius for each; teeth start at the top.
+        var corners: [(point: CGPoint, rounding: CGFloat)] = []
+        for index in 0..<teeth {
+            let mid = -Double.pi / 2 + Double(index) * step
+            corners.append((point(root, mid - baseHalf), outer * 0.06))
+            corners.append((point(outer, mid - tipHalf), outer * 0.1))
+            corners.append((point(outer, mid + tipHalf), outer * 0.1))
+            corners.append((point(root, mid + baseHalf), outer * 0.06))
+        }
+
+        var path = Path()
+        let count = corners.count
+        let first = corners[0].point
+        let last = corners[count - 1].point
+        path.move(to: CGPoint(x: (first.x + last.x) / 2, y: (first.y + last.y) / 2))
+        for index in 0..<count {
+            let corner = corners[index]
+            let next = corners[(index + 1) % count].point
+            path.addArc(tangent1End: corner.point, tangent2End: next, radius: corner.rounding)
+        }
+        path.closeSubpath()
+
+        let hole = outer * holeRadius
+        path.addEllipse(in: CGRect(x: center.x - hole, y: center.y - hole, width: hole * 2, height: hole * 2))
+        return path
     }
 }
 
@@ -214,10 +264,10 @@ private struct TwinkleStar: Shape {
 
 // MARK: - Previews
 
-#Preview("Sun and moon") {
+#Preview("Sun and moon gear") {
     @Previewable @State var isNight = false
     VStack(spacing: 24) {
-        CelestialButton(appearance: isNight ? .night : .day) {}
+        CelestialButton(appearance: isNight ? .night : .day, size: 44) {}
             .padding(24)
             .background(isNight ? Color(hex: "#0F2350") : Color(hex: "#CFE3F7"), in: .rect(cornerRadius: 20))
         Toggle("Night", isOn: $isNight).padding(.horizontal, 60)
