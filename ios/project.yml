@@ -1,0 +1,109 @@
+# XcodeGen spec for Shinkansleep.
+#   brew install xcodegen
+#   cd ios && xcodegen && open Shinkansleep.xcodeproj
+name: Shinkansleep
+
+options:
+  bundleIdPrefix: com.shinkansleep
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    # Set your team here or in Xcode > Signing & Capabilities.
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  Shinkansleep:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Shinkansleep/App
+      - path: Shinkansleep/Core
+      - path: Shinkansleep/Services
+      - path: Shinkansleep/Features
+      - path: Shinkansleep/Animations
+      - path: Shinkansleep/Resources
+        excludes:
+          - Info.plist
+          - Shinkansleep.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shinkansleep.app
+        PRODUCT_NAME: Shinkansleep
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Shinkansleep/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Shinkansleep/Resources/Shinkansleep.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+    info:
+      path: Shinkansleep/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Shinkansleep
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSAlarmKitUsageDescription: "Shinkansleep sets your wake-up alarms and moves them later when your Shinkansen is delayed."
+        UIBackgroundModes:
+          - fetch
+          - remote-notification
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.shinkansleep.app.refresh
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            localhost:
+              NSExceptionAllowsInsecureHTTPLoads: true
+              NSIncludesSubdomains: false
+            127.0.0.1:
+              NSExceptionAllowsInsecureHTTPLoads: true
+    entitlements:
+      path: Shinkansleep/Resources/Shinkansleep.entitlements
+      properties:
+        aps-environment: development
+
+  ShinkansleepTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ShinkansleepTests
+    dependencies:
+      - target: Shinkansleep
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shinkansleep.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Shinkansleep:
+    build:
+      targets:
+        Shinkansleep: all
+        ShinkansleepTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - ShinkansleepTests
