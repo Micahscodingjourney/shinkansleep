@@ -117,7 +117,8 @@ input[type=range]{width:100%;accent-color:var(--green);height:32px}
 .perm button.done{background:var(--green)}
 
 .bgart{position:absolute;inset:0;pointer-events:none;transition:opacity .5s}
-.bgart svg{position:absolute;inset:0;width:100%;height:100%}
+.bgart svg,.bgart .wx{position:absolute;inset:0;width:100%;height:100%}
+.wxpick i{height:56px;display:grid;place-items:center;font-size:26px;font-style:normal;background:#ffffff14}
 .bgart [data-l]{transition:opacity .6s}
 .screen{--head:var(--ink);transition:background .6s}
 .top h2,.sect h3,.status{color:var(--head);transition:color .4s}
@@ -210,6 +211,9 @@ input[type=range]{width:100%;accent-color:var(--green);height:32px}
   </ul>
   <p style="margin-bottom:10px;color:#fff;font-weight:700">Background · Auto is day from 6:00 to 18:00</p>
   <div class="bgpick" id="bgpick"></div>
+  <p style="margin-bottom:10px;color:#fff;font-weight:700">Weather · follows Tokyo live</p>
+  <div class="bgpick wxpick" id="wxpick"></div>
+  <p class="note" id="wxNow" style="margin-top:-8px">Checking Tokyo…</p>
   <p class="note">A browser mock-up of the SwiftUI screens, with sample trains and a simulated delay. The real app runs on iPhone with iOS 26.</p>
  </section>
 
@@ -219,11 +223,13 @@ input[type=range]{width:100%;accent-color:var(--green);height:32px}
  <defs>
   <linearGradient id="gSkyL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F3EA"/><stop offset=".2" stop-color="#e3ecf7"/><stop offset=".34" stop-color="#F7F3EA"/></linearGradient>
   <linearGradient id="gSkyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2350"/><stop offset=".33" stop-color="#2a5cb0"/><stop offset="1" stop-color="#1f4fa0"/></linearGradient>
+  <linearGradient id="gWash" x1="0" y1="0" x2="0" y2="1"></linearGradient>
   <linearGradient id="gFuji" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9cc9"/><stop offset="1" stop-color="#a9bfdf"/></linearGradient>
  </defs>
  <rect data-l="skyL" width="390" height="812" fill="url(#gSkyL)"/>
  <rect data-l="skyB" width="390" height="812" fill="url(#gSkyB)"/>
  <g data-l="stars" fill="#fff" opacity=".5"><circle cx="40" cy="120" r="1.2"/><circle cx="300" cy="90" r="1"/><circle cx="350" cy="200" r="1.4"/><circle cx="90" cy="260" r="1"/><circle cx="220" cy="160" r="1.1"/><circle cx="180" cy="300" r=".9"/></g>
+ <rect id="wxWash" width="390" height="812" fill="url(#gWash)" style="opacity:0;transition:opacity .8s"/>
  <g data-l="fuji">
   <path d="M40 262 C120 250 170 200 205 150 L224 122 Q236 108 248 122 L267 150 C302 200 352 250 432 262 V300 H40 Z" fill="url(#gFuji)"/>
   <path d="M205 150 L224 122 Q236 108 248 122 L267 150 L255 160 L244 148 L236 162 L227 149 L216 162 Z" fill="#fff"/>
@@ -241,7 +247,7 @@ input[type=range]{width:100%;accent-color:var(--green);height:32px}
  </g>
 
  <g data-l="glow"><g fill="#ffe9a8"><rect x="22" y="218" width="40" height="44"/><rect x="69" y="218" width="40" height="44"/><rect x="116" y="218" width="40" height="44"/></g><ellipse cx="89" cy="270" rx="90" ry="10" fill="#ffe9a8" opacity=".35"/><circle cx="177" cy="212" r="10" fill="#ffe9a8" opacity=".5"/></g>
-</svg></div>
+</svg><canvas id="wx" class="wx"></canvas></div>
 
    <div class="notch"></div>
    <div class="status"><span id="clock">5:41</span><span>5G ▮▮▮</span></div>
@@ -523,6 +529,74 @@ document.querySelector('[data-open=settings]').addEventListener('click',()=>{go(
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeSettings('home')));
 document.querySelectorAll('.tab[data-go]').forEach(t=>t.addEventListener('click',e=>{if(setOpen){e.stopImmediatePropagation();closeSettings(t.dataset.go)}},true));
 
+// Tokyo weather: snow, rain, or sweltering heat (wilting plants + tumbleweed) over the scene.
+// Mirrors ios/Shinkansleep/Features/Shared/WeatherEffects.swift.
+const WX=[{id:'live',n:'Live Tokyo',e:'📡'},{id:'off',n:'Off',e:'⛅'},{id:'rain',n:'Rain',e:'🌧️'},{id:'snow',n:'Snow',e:'❄️'},{id:'heat',n:'Sweltering',e:'🥵'}];
+const WASH={
+ rain:[[['#8e9db3',.6,0],['#b7c1cf',.35,.3],['#b7c1cf',0,.42]],[['#0a1630',.45,0],['#0a1630',.25,1]]],
+ snow:[[['#d3dbe6',.75,0],['#e6ebf1',.4,.3],['#e6ebf1',0,.42]],[['#9fb2d1',.22,0],['#9fb2d1',.1,1]]],
+ heat:[[['#ffb066',.55,0],['#ffd8a0',.4,.3],['#ffe7c2',.15,.5],['#ffe7c2',0,.7]],[['#ff8a4c',.12,0],['#ff8a4c',.2,.33],['#ff8a4c',.06,1]]]};
+let wxMode='live',wxLive=null,wxEffect='clear',wxNight=false;
+const wxc=$('wx'),wx=wxc.getContext('2d');
+function rnd(i,s){let x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)}
+const fr=v=>v-Math.floor(v);
+function classify(code,t,ft){if((code>=71&&code<=77)||code==85||code==86)return'snow';if((code>=51&&code<=67)||(code>=80&&code<=82)||code>=95)return'rain';return(t>=30||ft>=33)?'heat':'clear'}
+function mixC(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join()})`}
+function setWash(){const sc=$('screen'),night=sc.dataset.bg==='blue',g=$('gWash'),r=$('wxWash');wxNight=night;
+ if(wxEffect==='clear'){r.style.opacity=0;return}
+ g.innerHTML=WASH[wxEffect][night?1:0].map(([c,o,l])=>`<stop offset="${l}" stop-color="${c}" stop-opacity="${o}"/>`).join('');r.style.opacity=1}
+function setWx(id){wxMode=WX.some(w=>w.id===id)?id:'live';wxEffect=wxMode==='live'?(wxLive?wxLive.effect:'clear'):wxMode==='off'?'clear':wxMode;
+ document.querySelectorAll('#wxpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wx===wxMode));
+ $('wxNow').textContent=wxMode!=='live'?'Showing '+WX.find(w=>w.id===wxMode).n.toLowerCase()+' on purpose.':wxLive?`Tokyo now: ${Math.round(wxLive.t)}°C, ${({clear:'nothing special',rain:'raining',snow:'snowing',heat:'sweltering'})[wxLive.effect]}.`:'Checking Tokyo…';
+ try{localStorage.setItem('ss-wx',wxMode)}catch(e){}setWash()}
+async function fetchWx(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=temperature_2m,apparent_temperature,weather_code&timezone=Asia%2FTokyo');const c=(await r.json()).current;wxLive={t:c.temperature_2m,effect:classify(c.weather_code,c.temperature_2m,c.apparent_temperature)}}catch(e){wxLive=null;$('wxNow').textContent='This preview cannot reach the weather service, so Live shows the plain scene. The app checks Tokyo live. Tap Rain, Snow or Sweltering to see them.';return}setWx(wxMode)}
+function sizeWx(){const r=wxc.getBoundingClientRect();wxc.width=r.width*devicePixelRatio;wxc.height=r.height*devicePixelRatio}
+function drawWx(time){const W=wxc.width/devicePixelRatio,H=wxc.height/devicePixelRatio;wx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);wx.clearRect(0,0,W,H);
+ if(wxEffect==='clear')return;const sc=$('screen'),night=sc.dataset.bg==='blue',scen=sc.dataset.bg!=='cream';if(night!==wxNight)setWash();
+ const s=Math.max(W/390,H/812),dx=(W-390*s)/2,X=x=>dx+x*s,Y=y=>y*s;
+ const ell=(x,y,w,h)=>{wx.beginPath();wx.ellipse(X(x+w/2),Y(y+h/2),w/2*s,h/2*s,0,0,7)};
+ if(wxEffect==='rain'){
+  wx.fillStyle=night?'rgba(58,74,107,.7)':'rgba(154,166,184,.75)';
+  [[20,46,120,4],[230,80,100,3],[380,30,90,5]].forEach(([st,y,w,sp])=>{const x=(st+time*sp)%630-120;wx.beginPath();wx.roundRect(X(x),Y(y),w*s,w*.24*s,w*.12*s);[[.1,-.12,.32,.3],[.34,-.22,.36,.4],[.6,-.1,.28,.28]].forEach(([a,b,c,d])=>{wx.ellipse(X(x+w*(a+c/2)),Y(y+w*(b+d/2)),w*c/2*s,w*d/2*s,0,0,7)});wx.fill()});
+  const sl=.2;wx.lineCap='round';
+  for(let i=0;i<120;i++){const d=rnd(i,1),len=(11+12*d)*s,sp=(520+420*d)*s,h=H+len,y=(rnd(i,2)*h+time*sp)%h-len,x=rnd(i,3)*(W+sl*H)-sl*y;
+   wx.strokeStyle=night?`rgba(255,255,255,${.2+.3*d})`:`rgba(95,127,174,${.3+.35*d})`;wx.lineWidth=(.8+.9*d)*s;wx.beginPath();wx.moveTo(x,y);wx.lineTo(x-sl*len,y+len);wx.stroke()}
+  if(scen)for(let i=0;i<16;i++){const p=.55+.5*rnd(i,10),q=time/p+rnd(i,11),k=fr(q),x=rnd(i+Math.floor(q)*31,12)*400-5,y=267+rnd(i,13)*7,r=1+k*6;
+   wx.strokeStyle=night?`rgba(255,255,255,${.55*(1-k)})`:`rgba(95,127,174,${.55*(1-k)})`;wx.lineWidth=.8*s;ell(x-r,y-r*.35,r*2,r*.7);wx.stroke()}
+ }else if(wxEffect==='snow'){
+  if(scen){wx.save();wx.shadowColor='rgba(127,156,201,.35)';wx.shadowBlur=3*s;wx.shadowOffsetY=s;wx.fillStyle='#fff';wx.beginPath();
+   wx.roundRect(X(10),Y(181),158*s,7*s,3.5*s);[[24,178,26,8],[70,177,34,9],[126,178,28,8]].forEach(([x,y,w,h])=>{wx.moveTo(X(x+w),Y(y+h/2));wx.ellipse(X(x+w/2),Y(y+h/2),w/2*s,h/2*s,0,0,7)});
+   wx.roundRect(X(166),Y(206),23*s,5*s,2.5*s);wx.roundRect(X(-10),Y(263),420*s,5*s,2*s);wx.fill();wx.restore()}
+  for(let i=0;i<80;i++){const d=rnd(i,1),r=(1.2+2.6*d)*s,sp=(16+36*d)*s,h=H+r*2+20,y=(rnd(i,2)*h+time*sp)%h-r-10,x=rnd(i,5)*W+Math.sin(time*(.5+.8*rnd(i,3))+rnd(i,4)*6.283)*(5+10*d)*s;
+   wx.beginPath();wx.arc(x,y,r,0,7);wx.fillStyle=`rgba(255,255,255,${.6+.4*d})`;wx.fill();if(!night){wx.strokeStyle='rgba(169,188,216,.7)';wx.lineWidth=.6*s;wx.stroke()}}
+ }else{
+  wx.lineCap='round';wx.lineJoin='round';
+  for(let i=0;i<6;i++){const k=fr(time*.22+i/6),by=262-k*90,sx=rnd(i,20)*120-20,w=150+rnd(i,21)*120;wx.strokeStyle=night?`rgba(255,178,122,${Math.sin(k*Math.PI)*.25})`:`rgba(240,160,80,${Math.sin(k*Math.PI)*.45})`;wx.lineWidth=1.4*s;wx.beginPath();
+   for(let st=0;st<=w;st+=4){const x=sx+st,y=by+Math.sin(x*.09+time*3+i)*2.2;st?wx.lineTo(X(x),Y(y)):wx.moveTo(X(x),Y(y))}wx.stroke()}
+  if(!scen)return;
+  [[198,0,1],[224,1.7,-1]].forEach(([px,ph,lean])=>{const wl=.55+.45*Math.sin(time*.9+ph),top=253,tip=[px+lean*(4+13*wl),top-(24-15*wl)];
+   wx.strokeStyle=mixC('#3f7f3a','#9a6a2c',wl);wx.lineWidth=2*s;wx.beginPath();wx.moveTo(X(px),Y(top));wx.quadraticCurveTo(X(px),Y(top-22),X(tip[0]),Y(tip[1]));wx.stroke();
+   wx.fillStyle=mixC('#5fa857','#c98f3a',wl);
+   [[.35,-1],[.6,1],[1,lean]].forEach(([t,side])=>{const u=1-t,lx=u*u*px+2*u*t*px+t*t*tip[0],ly=u*u*top+2*u*t*(top-22)+t*t*tip[1],sag=(20+75*wl)*Math.PI/180;
+    wx.save();wx.translate(X(lx),Y(ly));wx.rotate(side>0?sag:Math.PI-sag);wx.beginPath();wx.ellipse(5*s,0,5*s,2.5*s,0,0,7);wx.fill();wx.restore()});
+   const k=fr(time*.7+ph);wx.fillStyle=`rgba(125,183,240,${.9*(1-k)})`;ell(tip[0]-1.2,tip[1]+2+k*14,2.4,3.2);wx.fill();
+   const q=fr(time*.5+ph*.3),b=top-4-q*26;wx.strokeStyle=`rgba(255,255,255,${.7*Math.sin(q*Math.PI)})`;wx.lineWidth=1.4*s;wx.beginPath();wx.moveTo(X(px-6),Y(b+8));wx.bezierCurveTo(X(px-10),Y(b+3),X(px-2),Y(b-3),X(px-6),Y(b-8));wx.stroke();
+   wx.fillStyle='#c8734a';wx.beginPath();wx.moveTo(X(px-8),Y(top+1));wx.lineTo(X(px+8),Y(top+1));wx.lineTo(X(px+6),Y(266));wx.lineTo(X(px-6),Y(266));wx.fill();
+   wx.fillStyle='#b5633d';wx.beginPath();wx.roundRect(X(px-9.5),Y(top-2),19*s,4*s,1.5*s);wx.fill()});
+  const t=time%12;if(t>=6.5)return;const k=t/6.5,R=13,x=-30+k*460,hop=Math.abs(Math.sin(k*Math.PI*5))*(1-.4*k),y=266-R-hop*22,sw=R*2*(1-.4*hop);
+  wx.fillStyle='rgba(138,106,58,.25)';ell(x-sw/2,267,sw,3);wx.fill();
+  if(hop<.25){const pf=1-hop/.25;for(let j=1;j<=3;j++){const r=(2+j)*pf;wx.fillStyle=`rgba(217,194,154,${.5*pf/j})`;ell(x-j*7-r,266-r*1.2,r*2,r*2);wx.fill()}}
+  wx.save();wx.translate(X(x),Y(y));wx.rotate(x/R);const r=R*s;wx.strokeStyle='#a07a44';wx.lineWidth=1.2*s;wx.beginPath();
+  wx.ellipse(0,0,r,r,0,0,7);wx.moveTo(r*.9,0);wx.ellipse(0,0,r*.9,r*.55,0,0,7);wx.moveTo(r*.5,0);wx.ellipse(0,0,r*.5,r*.95,0,0,7);
+  for(let i=0;i<9;i++){const a=rnd(i,30)*6.283,b=a+1.2+rnd(i,31)*1.8,ra=r*(.3+.7*rnd(i,32)),rb=r*(.3+.7*rnd(i,33)),m=(a+b)/2;wx.moveTo(Math.cos(a)*ra,Math.sin(a)*ra);wx.quadraticCurveTo(Math.cos(m)*r*1.15,Math.sin(m)*r*1.15,Math.cos(b)*rb,Math.sin(b)*rb)}wx.stroke();
+  wx.strokeStyle='#7e5c2e';wx.lineWidth=s;wx.beginPath();for(let i=0;i<10;i++){const a=i/10*6.283+rnd(i,34)*.4;wx.moveTo(Math.cos(a)*r*.9,Math.sin(a)*r*.9);wx.lineTo(Math.cos(a)*r*1.2,Math.sin(a)*r*1.2)}wx.stroke();wx.restore()}}
+(function wxLoop(now){drawWx(reduce?2.6:now/1000);requestAnimationFrame(wxLoop)})(0);
+sizeWx();addEventListener('resize',sizeWx);
+$('wxpick').innerHTML=WX.map(w=>`<button class="press" data-wx="${w.id}" aria-pressed="false"><i>${w.e}</i>${w.n}</button>`).join('');
+document.querySelectorAll('#wxpick button').forEach(b=>b.addEventListener('click',()=>setWx(b.dataset.wx)));
+document.querySelectorAll('#bgpick button').forEach(b=>b.addEventListener('click',()=>setTimeout(setWash,0)));
+let savedWx='live';try{savedWx=localStorage.getItem('ss-wx')||savedWx}catch(e){}
+setWx(new URLSearchParams(location.search).get('wx')||savedWx);fetchWx();setInterval(fetchWx,20*60*1000);
 
 }
 </script>
