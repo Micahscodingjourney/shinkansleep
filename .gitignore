@@ -1,0 +1,7 @@
+node_modules/
+backend/dist/
+ios/*.xcodeproj/
+ios/Shinkansleep/Resources/Info.plist
+ios/Shinkansleep/Resources/*.entitlements
+.DS_Store
+xcuserdata/
