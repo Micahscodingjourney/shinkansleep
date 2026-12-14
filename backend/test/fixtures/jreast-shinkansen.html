@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  RECONSTRUCTED FIXTURE. The real page (https://traininfo.jreast.co.jp/train_info/e/shinkansen.aspx)
+  could not be fetched from the build sandbox (egress to that host blocked). This file mirrors the
+  page's general shape: a site header/menu that also names every line, then one status row per
+  Shinkansen line with an icon (alt text = status) and an optional detail sentence.
+  Replace with a real capture:  curl -A "Shinkansleep/0.1 (status checker)" <url> > this file
+  and re-run `npm test` (test/jreast.test.ts asserts only structure-independent facts).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Train Operation Information (Shinkansen) | JR-EAST</title>
+  <script>var tracking = "Tohoku Shinkansen delayed";</script>
+</head>
+<body>
+  <header>
+    <h1>JR-EAST Train Operation Information</h1>
+  </header>
+  <div class="area_menu">
+    <ul>
+      <li><a href="#tohoku">Tohoku Shinkansen</a></li>
+      <li><a href="#yamagata">Yamagata Shinkansen</a></li>
+      <li><a href="#akita">Akita Shinkansen</a></li>
+      <li><a href="#joetsu">Joetsu Shinkansen</a></li>
+      <li><a href="#hokuriku">Hokuriku Shinkansen</a></li>
+    </ul>
+  </div>
+  <div id="contents">
+    <p class="update">Updated: 06:42, December 15, 2026</p>
+    <table class="tbl_status">
+      <tbody>
+        <tr id="tohoku">
+          <th class="line_name">Tohoku Shinkansen</th>
+          <td class="status"><img src="/train_info/e/img/icon_normal.png" alt="Normal operation"></td>
+          <td class="detail"></td>
+        </tr>
+        <tr id="yamagata">
+          <th class="line_name">Yamagata Shinkansen</th>
+          <td class="status"><img src="/train_info/e/img/icon_delay.png" alt="Delay"></td>
+          <td class="detail">Due to snow, some trains between Fukushima and Shinjo are delayed by up to 40 minutes.</td>
+        </tr>
+        <tr id="akita">
+          <th class="line_name">Akita Shinkansen</th>
+          <td class="status"><img src="/train_info/e/img/icon_suspend.png" alt="Service suspended"></td>
+          <td class="detail">Due to strong winds, operations between Omagari and Akita have been suspended. Resumption is expected around 9:00.</td>
+        </tr>
+        <tr id="joetsu">
+          <th class="line_name">Joetsu Shinkansen</th>
+          <td class="status"><img src="/train_info/e/img/icon_normal.png" alt="Normal operation"></td>
+          <td class="detail"></td>
+        </tr>
+        <tr id="hokuriku">
+          <th class="line_name">Hokuriku Shinkansen</th>
+          <td class="status"><img src="/train_info/e/img/icon_other.png" alt="Information"></td>
+          <td class="detail">Some trains will be operated with a reduced number of cars today.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">Delays of less than 30 minutes are not shown. Train services are subject to change.</p>
+  </div>
+  <footer>Copyright East Japan Railway Company</footer>
+</body>
+</html>
