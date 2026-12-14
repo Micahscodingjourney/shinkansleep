@@ -12,6 +12,10 @@ struct SettingsView: View {
     @Environment(AppServices.self) private var services
     @Environment(\.dismiss) private var dismiss
 
+    /// How to close when shown as an overlay (Home's circular reveal) rather than a sheet.
+    /// When nil, Settings dismisses itself through the environment.
+    var onClose: (() -> Void)? = nil
+
     @State private var health: HealthState = .idle
     @State private var notificationsAllowed: Bool?
 
@@ -125,7 +129,7 @@ struct SettingsView: View {
                     .foregroundStyle(Theme.secondaryInk)
                 Button("Show the intro again") {
                     settings.hasCompletedOnboarding = false
-                    dismiss()
+                    close()
                 }
             } header: {
                 Text("About")
@@ -138,7 +142,7 @@ struct SettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+                Button("Done") { close() }
             }
         }
         .task {
@@ -173,6 +177,14 @@ struct SettingsView: View {
         case .some(true): "Allowed"
         case .some(false): "Off"
         case .none: "…"
+        }
+    }
+
+    private func close() {
+        if let onClose {
+            onClose()
+        } else {
+            dismiss()
         }
     }
 

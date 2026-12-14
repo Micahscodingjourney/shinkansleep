@@ -5,17 +5,29 @@
 //  The one main screen: next alarm (normal vs adjusted), live line status, and plans.
 //  Swiping a plan card left/right sends a Shinkansen past in that direction.
 //  Behind it all sits the Fuji + konbini scene (day or night) chosen in Settings.
+//  The Settings button is the sky's sun (day) or moon (night); RootView grows it into the
+//  Settings screen with a circular reveal.
 //
 
 import SwiftUI
 
+/// What Home tells RootView about the Settings reveal.
+struct SettingsReveal: Equatable {
+    var isPresented = false
+    /// The sun/moon button's frame in the global coordinate space.
+    var origin: CGRect = .zero
+    /// The scene behind Home when Settings was opened (picks the reveal's starting colour).
+    var appearance: SceneAppearance = .day
+}
+
 struct HomeView: View {
+    @Binding var settingsReveal: SettingsReveal
+
     @Environment(AppServices.self) private var services
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var editorTarget: EditorTarget?
-    @State private var showSettings = false
     @State private var passBy = PassByState()
     /// Re-read every minute so Auto flips between day and night on time.
     @State private var sceneNow = Date.now
@@ -49,7 +61,8 @@ struct HomeView: View {
         }
         .scrollIndicators(.hidden)
         .background {
-            SceneBackground(appearance: sceneAppearance)
+            // No painted moon: the Settings button is the moon.
+            SceneBackground(appearance: sceneAppearance, showsMoon: false)
                 .ignoresSafeArea()
         }
         .environment(\.sceneIsNight, sceneAppearance.isNight)
@@ -71,14 +84,23 @@ struct HomeView: View {
         .trainPassBy(passBy)
         .navigationTitle("Shinkansleep")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape.fill")
+            ToolbarItem(placement: .topBarLeading) {
+                CelestialButton(appearance: sceneAppearance, size: 44) {
+                    settingsReveal.appearance = sceneAppearance
+                    settingsReveal.isPresented = true
                 }
-                .accessibilityLabel("Settings")
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { frame in
+                    settingsReveal.origin = frame
+                }
+                // The sun/moon swells into the reveal, then comes back when Settings closes.
+                .scaleEffect(settingsReveal.isPresented && !reduceMotion ? 1.6 : 1)
+                .opacity(settingsReveal.isPresented ? 0 : 1)
+                .animation(reduceMotion ? .easeInOut(duration: 0.25) : .spring(duration: 0.45, bounce: 0.2),
+                           value: settingsReveal.isPresented)
             }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     editorTarget = .new
@@ -96,8 +118,8 @@ struct HomeView: View {
                 }
             }
         }
-        .sheet(isPresented: $showSettings) {
-            NavigationStack { SettingsView() }
+        .sensoryFeedback(.impact(weight: .light), trigger: settingsReveal.isPresented) { _, isOpen in
+            isOpen
         }
     }
 
@@ -214,6 +236,7 @@ private struct EmptyPlansView: View {
 }
 
 #Preview {
-    NavigationStack { HomeView() }
+    @Previewable @State var reveal = SettingsReveal()
+    NavigationStack { HomeView(settingsReveal: $reveal) }
         .environment(AppServices.shared)
 }
