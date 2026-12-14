@@ -60,6 +60,8 @@ extension EnvironmentValues {
 /// Full-screen background. Apply with `.background { SceneBackground(appearance:).ignoresSafeArea() }`.
 struct SceneBackground: View {
     var appearance: SceneAppearance
+    /// Draw the night sky's moon. Home turns it off because its Settings button is the moon.
+    var showsMoon: Bool = true
 
     var body: some View {
         ZStack {
@@ -68,7 +70,7 @@ struct SceneBackground: View {
                 SceneLayers(isNight: false)
                     .transition(.opacity)
             case .night:
-                SceneLayers(isNight: true)
+                SceneLayers(isNight: true, showsMoon: showsMoon)
                     .transition(.opacity)
             case .plain:
                 Theme.cream
@@ -84,12 +86,13 @@ struct SceneBackground: View {
 /// Sky, then the moving bits (clouds or stars), then the scenery on top.
 private struct SceneLayers: View {
     var isNight: Bool
+    var showsMoon: Bool = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
             Canvas { context, size in
-                SceneArt.drawSky(in: &context, size: size, isNight: isNight)
+                SceneArt.drawSky(in: &context, size: size, isNight: isNight, showsMoon: showsMoon)
             }
             TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: reduceMotion)) { timeline in
                 Canvas { context, size in
@@ -141,7 +144,7 @@ private enum SceneArt {
 
     // MARK: Sky
 
-    static func drawSky(in context: inout GraphicsContext, size: CGSize, isNight: Bool) {
+    static func drawSky(in context: inout GraphicsContext, size: CGSize, isNight: Bool, showsMoon: Bool) {
         let m = SceneMetrics(size: size)
         let full = Path(CGRect(origin: .zero, size: size))
         if isNight {
@@ -151,7 +154,9 @@ private enum SceneArt {
                 .init(color: nightSkyBottom, location: 1),
             ])
             context.fill(full, with: .linearGradient(gradient, startPoint: m.p(0, 0), endPoint: m.p(0, 812)))
-            drawMoon(in: &context, metrics: m)
+            if showsMoon {
+                drawMoon(in: &context, metrics: m)
+            }
         } else {
             let gradient = Gradient(stops: [
                 .init(color: daySkyTop, location: 0),
