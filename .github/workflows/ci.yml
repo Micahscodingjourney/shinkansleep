@@ -1,0 +1,46 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci || npm install
+      - run: npx tsc --noEmit
+      - run: npm test
+  core:
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test pure-Swift Core on Linux
+        run: |
+          if [ ! -d ios/Shinkansleep/Core ]; then echo "no Core yet"; exit 0; fi
+          mkdir -p /tmp/pkg/Sources/Shinkansleep /tmp/pkg/Tests/ShinkansleepTests
+          cp ios/Shinkansleep/Core/*.swift /tmp/pkg/Sources/Shinkansleep/
+          cp ios/ShinkansleepTests/*.swift /tmp/pkg/Tests/ShinkansleepTests/
+          cat > /tmp/pkg/Package.swift <<'PKG'
+          // swift-tools-version:6.0
+          import PackageDescription
+          let package = Package(name: "Shinkansleep",
+            targets: [.target(name: "Shinkansleep"),
+                      .testTarget(name: "ShinkansleepTests", dependencies: ["Shinkansleep"])])
+          PKG
+          cd /tmp/pkg && swift test
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app
+        run: |
+          if [ ! -f ios/project.yml ]; then echo "no app yet"; exit 0; fi
+          brew install xcodegen
+          cd ios && xcodegen
+          xcodebuild -project Shinkansleep.xcodeproj -scheme Shinkansleep \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
