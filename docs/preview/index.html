@@ -115,6 +115,22 @@ input[type=range]{width:100%;accent-color:var(--green);height:32px}
 .perm b{display:block}.perm span{font-size:13px;color:var(--sub)}
 .perm button{margin-left:auto;padding:8px 14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:14px}
 .perm button.done{background:var(--green)}
+
+.bgart{position:absolute;inset:0;pointer-events:none;transition:opacity .5s}
+.bgart svg{position:absolute;inset:0;width:100%;height:100%}
+.bgart [data-l]{transition:opacity .6s}
+.screen{--head:var(--ink);transition:background .6s}
+.top h2,.sect h3,.status{color:var(--head);transition:color .4s}
+.screen[data-bg=blue],.screen[data-bg=combo]{--head:#fff;--sub2:#c9d6f2}
+.screen[data-bg=blue] .sect span,.screen[data-bg=combo] .sect span,.screen[data-bg=blue] .hint,.screen[data-bg=combo] .hint{color:var(--sub2)}
+.screen[data-bg=blue] .view>.why,.screen[data-bg=combo] .view>.why{color:var(--sub2)}
+.screen:not([data-bg=cream]) #home .hero{margin-top:150px}
+.screen:not([data-bg=cream]) #home .top{position:relative}
+.bgpick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.bgpick button{display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:700;color:#c8d0e6;width:76px}
+.bgpick i{width:56px;height:84px;border-radius:14px;box-shadow:inset 0 0 0 2px #ffffff22;display:block;overflow:hidden}
+.bgpick button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--amber)}
+.bgpick button[aria-pressed=true]{color:#fff}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center;padding-top:24px;gap:24px}.intro{text-align:left}}
 @media(max-width:420px){.phone{width:100%;height:760px;border-radius:44px;padding:8px}.screen{border-radius:36px}.runner{width:440px}.tile{width:46px;height:64px;font-size:42px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -172,11 +188,39 @@ input[type=range]{width:100%;accent-color:var(--green);height:32px}
    <li><b>2</b><span>Tap the left or right half of the big alarm card.</span></li>
    <li><b>3</b><span>Open Settings and drag the demo delay. The alarm clock flips later and your train naps.</span></li>
   </ul>
+  <p style="margin-bottom:10px;color:#fff;font-weight:700">Background</p>
+  <div class="bgpick" id="bgpick"></div>
   <p class="note">A browser mock-up of the SwiftUI screens, with sample trains and a simulated delay. The real app runs on iPhone with iOS 26.</p>
  </section>
 
  <div class="phone">
-  <div class="screen" id="screen">
+  <div class="screen" id="screen" data-bg="cream">
+   <div class="bgart" aria-hidden="true"><svg viewBox="0 0 390 812" preserveAspectRatio="xMidYMin slice">
+ <defs>
+  <linearGradient id="gSkyL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F3EA"/><stop offset=".2" stop-color="#e3ecf7"/><stop offset=".34" stop-color="#F7F3EA"/></linearGradient>
+  <linearGradient id="gSkyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2350"/><stop offset=".33" stop-color="#2a5cb0"/><stop offset="1" stop-color="#1f4fa0"/></linearGradient>
+  <linearGradient id="gFuji" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9cc9"/><stop offset="1" stop-color="#a9bfdf"/></linearGradient>
+ </defs>
+ <rect data-l="skyL" width="390" height="812" fill="url(#gSkyL)"/>
+ <rect data-l="skyB" width="390" height="812" fill="url(#gSkyB)"/>
+ <g data-l="stars" fill="#fff" opacity=".5"><circle cx="40" cy="120" r="1.2"/><circle cx="300" cy="90" r="1"/><circle cx="350" cy="200" r="1.4"/><circle cx="90" cy="260" r="1"/><circle cx="220" cy="160" r="1.1"/><circle cx="180" cy="300" r=".9"/></g>
+ <g data-l="fuji">
+  <path d="M40 262 C120 250 170 200 205 150 L224 122 Q236 108 248 122 L267 150 C302 200 352 250 432 262 V300 H40 Z" fill="url(#gFuji)"/>
+  <path d="M205 150 L224 122 Q236 108 248 122 L267 150 L255 160 L244 148 L236 162 L227 149 L216 162 Z" fill="#fff"/>
+  <path d="M-20 262 C80 252 160 258 220 254 C300 250 340 258 420 254 V300 H-20 Z" fill="#c4d3ea"/>
+ </g>
+ <g data-l="konbini">
+  <rect x="14" y="186" width="150" height="80" rx="3" fill="#eef1f6"/>
+  <rect x="14" y="186" width="150" height="22" fill="#2f6fc4"/>
+  <rect x="14" y="208" width="150" height="4" fill="#fff"/>
+  <text x="89" y="202" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="M PLUS Rounded 1c,sans-serif" letter-spacing="1.5">コンビニ · 24h</text>
+  <g fill="#cfe0f3" stroke="#b8c6da" stroke-width="1.5"><rect x="22" y="218" width="40" height="44"/><rect x="69" y="218" width="40" height="44"/><rect x="116" y="218" width="40" height="44"/></g>
+  <g fill="#fff6d8"><rect x="25" y="222" width="34" height="6"/><rect x="72" y="222" width="34" height="6"/><rect x="119" y="222" width="34" height="6"/></g>
+  <rect x="176" y="214" width="3" height="52" fill="#9aa6b8"/><rect x="168" y="210" width="19" height="5" rx="2.5" fill="#9aa6b8"/>
+  <rect x="-10" y="266" width="420" height="10" fill="#d8dde6"/>
+ </g>
+</svg></div>
+
    <div class="notch"></div>
    <div class="status"><span id="clock">5:41</span><span>5G ▮▮▮</span></div>
 
@@ -407,6 +451,24 @@ document.querySelectorAll('.perm button').forEach(b=>b.addEventListener('click',
 
 const tick=()=>{const n=new Date();$('clock').textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')};tick();setInterval(tick,30000);
 drawLines();drawDays();check();render();
+// background variants
+const BG=[
+ {id:'cream',n:'Cream',bg:'#F7F3EA',l:[],sw:'#F7F3EA'},
+ {id:'fuji',n:'Fuji',bg:'#F7F3EA',l:['skyL','fuji'],o:{fuji:.7},sw:'linear-gradient(#F7F3EA 55%,#a9bfdf 55% 60%,#dfe9f6 60%)'},
+ {id:'konbini',n:'Konbini',bg:'#F7F3EA',l:['skyL','fuji','konbini'],o:{fuji:.6,konbini:.85},sw:'linear-gradient(#F7F3EA 50%,#2f6fc4 50% 58%,#eef1f6 58%)'},
+ {id:'blue',n:'Blue hour',bg:'#1f4fa0',l:['skyB','stars','fuji'],o:{fuji:.6},sw:'linear-gradient(#0f2350,#5d8fd6)'},
+ {id:'combo',n:'All three',bg:'#1f4fa0',l:['skyB','stars','fuji','konbini'],o:{fuji:.55,konbini:.8},sw:'linear-gradient(#0f2350 50%,#2f6fc4 50% 58%,#5d8fd6 58%)'}];
+function setBg(id){const v=BG.find(b=>b.id===id)||BG[0];const sc=$('screen');sc.dataset.bg=v.id;sc.style.background=v.bg;
+ document.querySelectorAll('.bgart [data-l]').forEach(g=>{const on=v.l.includes(g.dataset.l);g.style.opacity=on?((v.o||{})[g.dataset.l]??1):0});
+ document.querySelectorAll('#bgpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===v.id));
+ try{localStorage.setItem('ss-bg',v.id)}catch(e){}
+ if(location.hash.slice(1)!==v.id)history.replaceState(null,'','#'+v.id);}
+$('bgpick').innerHTML=BG.map(b=>`<button data-bg="${b.id}" aria-pressed="false"><i style="background:${b.sw}"></i>${b.n}</button>`).join('');
+document.querySelectorAll('#bgpick button').forEach(b=>b.addEventListener('click',()=>{setBg(b.dataset.bg);passBy(1)}));
+let saved='fuji';try{saved=localStorage.getItem('ss-bg')||saved}catch(e){}
+setBg(BG.some(b=>b.id===location.hash.slice(1))?location.hash.slice(1):saved);
+addEventListener('hashchange',()=>setBg(location.hash.slice(1)));
+
 }
 </script>
 </body>
