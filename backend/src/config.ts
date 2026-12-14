@@ -1,0 +1,33 @@
+import type { ApnsConfig } from "./push/apns.js";
+
+export interface Config {
+  port: number;
+  odptConsumerKey: string | null;
+  mockStatus: string | null;
+  /** Comma list of providers to disable, e.g. "jreast" (handy offline). */
+  disabledProviders: Set<string>;
+  apns: ApnsConfig | null;
+  pushIntervalMs: number;
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const { APNS_KEY_ID, APNS_TEAM_ID, APNS_KEY_P8, APNS_BUNDLE_ID, APNS_ENV } = env;
+  const apns: ApnsConfig | null =
+    APNS_KEY_ID && APNS_TEAM_ID && APNS_KEY_P8
+      ? {
+          keyId: APNS_KEY_ID,
+          teamId: APNS_TEAM_ID,
+          keyP8: APNS_KEY_P8,
+          bundleId: APNS_BUNDLE_ID || "com.shinkansleep.app",
+          env: APNS_ENV === "production" ? "production" : "sandbox",
+        }
+      : null;
+  return {
+    port: Number(env.PORT) || 8787,
+    odptConsumerKey: env.ODPT_CONSUMER_KEY?.trim() || null,
+    mockStatus: env.MOCK_STATUS?.trim() || null,
+    disabledProviders: new Set((env.DISABLE_PROVIDERS ?? "").split(",").map((s) => s.trim()).filter(Boolean)),
+    apns,
+    pushIntervalMs: Math.max(30_000, Number(env.PUSH_INTERVAL_MS) || 60_000),
+  };
+}
