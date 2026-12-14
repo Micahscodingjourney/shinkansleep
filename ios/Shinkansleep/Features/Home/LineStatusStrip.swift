@@ -14,12 +14,14 @@ struct LineStatusStrip: View {
     var fetchError: String?
     var demo: Bool
 
+    @Environment(\.sceneIsNight) private var sceneIsNight
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text("Live status")
                     .font(.system(.headline, design: .rounded))
-                    .foregroundStyle(Theme.ink)
+                    .foregroundStyle(sceneIsNight ? Color.white : Theme.ink)
                     .accessibilityAddTraits(.isHeader)
                 if demo {
                     Text("DEMO")
@@ -32,6 +34,7 @@ struct LineStatusStrip: View {
                 Spacer()
                 if isRefreshing {
                     ProgressView()
+                        .tint(sceneIsNight ? Color.white : nil)
                         .accessibilityLabel("Refreshing")
                 }
             }
@@ -49,7 +52,7 @@ struct LineStatusStrip: View {
             if let fetchError {
                 Label("Can't reach the delay server — alarms stay at your normal time.", systemImage: "wifi.exclamationmark")
                     .font(.system(.footnote, design: .rounded))
-                    .foregroundStyle(Theme.secondaryInk)
+                    .foregroundStyle(sceneIsNight ? Color(hex: "#C9D6F2") : Theme.secondaryInk)
                     .accessibilityHint(fetchError)
             }
         }
