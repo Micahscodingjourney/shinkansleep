@@ -20,6 +20,7 @@ final class AppServices {
     let alarms: AlarmService
     let refresh: RefreshCoordinator
     let push: PushService
+    let weather: WeatherService
 
     @ObservationIgnored private var started = false
 
@@ -37,6 +38,7 @@ final class AppServices {
         self.alarms = alarms
         self.refresh = refresh
         self.push = push
+        self.weather = WeatherService()
 
         // After every refresh: queue the next BG refresh and tell the backend our wake times.
         refresh.onRefreshFinished = { [weak alarms, weak push] in
@@ -58,6 +60,7 @@ final class AppServices {
         alarms.refreshAuthorization()
         alarms.startObserving()
         Task { await refresh.refresh(trigger: .launch) }
+        Task { await weather.refresh() }
     }
 
     // MARK: Plan actions used by the UI
