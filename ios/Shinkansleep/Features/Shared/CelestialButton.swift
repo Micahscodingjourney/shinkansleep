@@ -142,16 +142,16 @@ struct CelestialGear: View {
         .rotationEffect(.degrees(reduceMotion ? 0 : Double(modeSteps) * 45))
     }
 
-    /// A tiny star just outside the top-right tooth, only at night.
+    /// A small four-point star inside the ring, beside the crescent, only at night (matches the owner's sketch).
     private func star(side: CGFloat, time: TimeInterval) -> some View {
         let wave = reduceMotion ? 1 : 0.5 + 0.5 * sin(time * 1.8)
         return TwinkleStar()
-            .fill(Color.white)
-            .frame(width: side * 0.16, height: side * 0.16)
+            .fill(Celestial.moon)
+            .frame(width: side * 0.14, height: side * 0.14)
             .scaleEffect(reduceMotion ? 1 : 0.7 + 0.3 * wave)
             .opacity(isNight ? 0.4 + 0.6 * wave : 0)
             .animation(fade, value: isNight)
-            .position(x: side * 0.93, y: side * 0.07)
+            .position(x: side * 0.60, y: side * 0.45)
     }
 }
 
