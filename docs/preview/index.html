@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shinkansleep preview</title>
+<meta name="claude:search" content="An interactive phone mock-up of Shinkansleep, an alarm app that lets you sleep longer when your Shinkansen bullet train is delayed. Swipe train cards left or right to send a bullet train whooshing across the screen with smoke, simulate a delay and watch the split-flap alarm clock flip later. Cream app screens inside a phone frame on a night-blue backdrop with Mount Fuji.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--night:#13234a;--cream:#F7F3EA;--blue:#1F4FA0;--green:#00A68A;--amber:#E8A317;--red:#D23B3B;--ink:#1f2433;--sub:#5c6173;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:#eef1f8;font:16px/1.55 "M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.stage{position:relative;max-width:1240px;margin:0 auto;padding:32px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:center;min-height:100vh}
+.sky{position:fixed;inset:auto 0 0 0;height:42vh;pointer-events:none;z-index:0}
+.intro{position:relative;z-index:1;max-width:440px}
+.intro h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800;color:#fff}
+.intro p{margin:0 0 18px;color:#c8d0e6}
+.try{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.try li{display:flex;gap:12px;align-items:flex-start;color:#e3e8f5}
+.try b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:14px}
+.note{font-size:13px;color:#93a0c4}
+.phone{position:relative;z-index:1;width:390px;height:812px;border-radius:56px;background:#0b0f1c;padding:12px;box-shadow:0 30px 80px #0008,inset 0 0 0 2px #2a3352}
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--cream);color:var(--ink)}
+.notch{position:absolute;top:10px;left:50%;translate:-50% 0;width:120px;height:34px;border-radius:20px;background:#0b0f1c;z-index:30}
+.status{display:flex;justify-content:space-between;padding:16px 30px 0;font-size:15px;font-weight:700;height:50px}
+.view{position:absolute;inset:50px 0 0;overflow-y:auto;padding:8px 18px 110px;scrollbar-width:none;transition:opacity .25s,translate .3s}
+.view::-webkit-scrollbar{display:none}
+.view[hidden]{display:block;opacity:0;pointer-events:none;translate:30px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 14px}
+.top h2{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em}
+.icon{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px #0001}
+.cardx{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 4px 18px #1f243314;margin-bottom:14px;position:relative;touch-action:pan-y;user-select:none}
+.hero{padding:18px 18px 14px;overflow:hidden}
+.hero small{color:var(--sub);font-weight:500}
+.board{display:flex;gap:5px;margin:10px 0 6px;perspective:400px}
+.tile{width:54px;height:72px;border-radius:9px;background:#1d2233;color:#fff;font-size:50px;font-weight:800;display:grid;place-items:center;position:relative;box-shadow:inset 0 -36px 0 #0000001f}
+.tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#0b0f1c}
+.tile.colon{width:20px;background:none;color:var(--ink);box-shadow:none}.tile.colon::after{display:none}
+.tile.flip{animation:flip .42s ease-in-out}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.was{color:var(--sub);text-decoration:line-through;font-weight:700;margin-left:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;font-size:14px;font-weight:700}
+.pill.sleep{background:#00a68a1f;color:#007a66}
+.pill.ok{background:#1f4fa014;color:var(--blue)}
+.pill.warn{background:#e8a31726;color:#9a6a00}
+.pill.bad{background:#d23b3b1f;color:var(--red)}
+.mascot{display:block;width:210px;margin:4px 0 -4px auto;pointer-events:none}
+.zz{position:absolute;right:200px;bottom:34px;font-weight:800;color:var(--blue);opacity:0;pointer-events:none}
+.sleeping .zz{animation:zz 2.4s infinite}
+.sleeping .zz.b{animation-delay:1.2s;right:184px}
+@keyframes zz{0%{opacity:0;translate:0 0;scale:.7}30%{opacity:1}100%{opacity:0;translate:10px -40px;scale:1.2}}
+.why{font-size:14px;color:var(--sub);margin:8px 0 0}
+.sect{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px}
+.sect h3{margin:0;font-size:18px;font-weight:800}
+.sect span{font-size:13px;color:var(--sub)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:700;box-shadow:0 2px 8px #1f24330f}
+.dot{width:10px;height:10px;border-radius:50%}
+.plan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;transition:translate .35s cubic-bezier(.3,1.4,.5,1)}
+.plan.drag{transition:none}
+.badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px}
+.plan h4{margin:0;font-size:17px}
+.plan p{margin:0;font-size:14px;color:var(--sub)}
+.toggle{width:52px;height:32px;border-radius:99px;background:#d6d3cb;position:relative;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:translate .25s}
+.toggle[aria-checked=true]{background:var(--green)}.toggle[aria-checked=true]::after{translate:20px 0}
+.hint{font-size:12px;color:var(--sub);text-align:center;margin:-4px 0 10px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:18px;background:var(--blue);color:#fff;font-weight:800;font-size:17px;transition:scale .15s}
+.cta:active,.press:active{scale:.95}
+.cta.alt{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:86px;background:#fffffff0;backdrop-filter:blur(10px);display:flex;justify-content:space-around;padding-top:10px;border-top:1px solid #0000000d;z-index:10}
+.tab{display:grid;justify-items:center;font-size:20px;line-height:1.2;font-weight:700;color:#9a9db0;width:80px}
+.tab span{font-size:11px}.tab[aria-current=true]{color:var(--blue)}
+.field{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:0 2px 8px #1f24330d}
+.field label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin-bottom:6px}
+.field input[type=text],.field input[type=time]{width:100%;font:inherit;font-size:17px;font-weight:700;border:0;background:none;color:var(--ink);padding:0}
+.lines{display:flex;flex-wrap:wrap;gap:8px}
+.lchip{padding:8px 12px;border-radius:12px;background:#f1eee6;font-size:14px;font-weight:700}
+.lchip[aria-pressed=true]{color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;justify-content:space-between}
+.step button{width:40px;height:40px;border-radius:12px;background:#f1eee6;font-size:22px;font-weight:800;color:var(--blue)}
+.step b{font-size:18px}
+input[type=range]{width:100%;accent-color:var(--green);height:32px}
+.days{display:flex;gap:6px}
+.days button{flex:1;height:40px;border-radius:12px;background:#f1eee6;font-weight:800;font-size:14px}
+.days button[aria-pressed=true]{background:var(--blue);color:#fff}
+.warnbox{background:#e8a3171f;color:#8a5f00;border-radius:14px;padding:10px 12px;font-size:14px;margin:4px 0 12px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.srow p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.toast{position:absolute;top:56px;left:10px;right:10px;background:#ffffffee;backdrop-filter:blur(12px);border-radius:22px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px #0002;z-index:40;translate:0 calc(-100% - 90px);transition:translate .45s cubic-bezier(.3,1.3,.5,1)}
+.toast.on{translate:0 0}
+.toast .appi{flex:none;width:38px;height:38px;border-radius:10px;background:var(--blue);display:grid;place-items:center}
+.toast b{font-size:14px}.toast div div{font-size:14px;color:#333}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.runner{position:absolute;top:40%;left:0;width:520px;will-change:transform;filter:drop-shadow(0 10px 12px #1f243340)}
+.speed{position:absolute;height:3px;border-radius:3px;background:#1f4fa033}
+.shake{animation:shake .5s}
+@keyframes shake{20%{translate:-3px 1px}40%{translate:3px -1px}60%{translate:-2px 0}80%{translate:2px 1px}}
+.ob{position:absolute;inset:0;background:var(--cream);z-index:20;display:flex;flex-direction:column;padding:70px 26px 40px;transition:opacity .4s}
+.ob.gone{opacity:0;pointer-events:none}
+.obs{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -26px}
+.obs::-webkit-scrollbar{display:none}
+.obp{flex:0 0 100%;scroll-snap-align:center;padding:0 26px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.obp h2{font-size:32px;line-height:1.1;margin:22px 0 10px;font-weight:800}
+.obp p{color:var(--sub);margin:0}
+.dots{display:flex;justify-content:center;gap:8px;margin:14px 0 18px}
+.dots i{width:8px;height:8px;border-radius:99px;background:#cfcabd;transition:width .3s}
+.dots i.on{width:26px;background:var(--blue)}
+.perm{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border-radius:18px;padding:14px;margin-top:10px}
+.perm b{display:block}.perm span{font-size:13px;color:var(--sub)}
+.perm button{margin-left:auto;padding:8px 14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:14px}
+.perm button.done{background:var(--green)}
+
+.bgart{position:absolute;inset:0;pointer-events:none;transition:opacity .5s}
+.bgart svg{position:absolute;inset:0;width:100%;height:100%}
+.bgart [data-l]{transition:opacity .6s}
+.screen{--head:var(--ink);transition:background .6s}
+.top h2,.sect h3,.status{color:var(--head);transition:color .4s}
+.screen[data-bg=blue],.screen[data-bg=combo]{--head:#fff;--sub2:#c9d6f2}
+.screen[data-bg=blue] .sect span,.screen[data-bg=combo] .sect span,.screen[data-bg=blue] .hint,.screen[data-bg=combo] .hint{color:var(--sub2)}
+.screen[data-bg=blue] .view>.why,.screen[data-bg=combo] .view>.why{color:var(--sub2)}
+.screen:not([data-bg=cream]) #home .hero{margin-top:150px}
+.screen:not([data-bg=cream]) #home .top{position:relative}
+.bgpick{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.bgpick button{display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:700;color:#c8d0e6;width:76px}
+.bgpick i{width:56px;height:84px;border-radius:14px;box-shadow:inset 0 0 0 2px #ffffff22;display:block;overflow:hidden}
+.bgpick button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--amber)}
+.bgpick button[aria-pressed=true]{color:#fff}
+
+.cel{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;flex:none;transition:scale .3s,opacity .3s}
+.cel .spin{animation:spin 30s linear infinite;transform-origin:0 0;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.cel .gd,.cel .gn{transition:opacity .6s}.cel .gn{opacity:0}
+.cel .ring{opacity:0;transition:opacity .5s}
+.cel .core{fill:url(#gSun);transition:r .6s cubic-bezier(.4,0,.2,1),fill .6s}
+.cel .shade{transform:translate(18px,-18px);transition:transform .6s .1s cubic-bezier(.4,0,.2,1)}
+.cel .star{fill:#E6EAFF;opacity:0;transform:scale(.2);transform-box:fill-box;transform-origin:center;transition:opacity .4s .35s,transform .5s .35s cubic-bezier(.3,1.6,.5,1)}
+.screen[data-bg=blue] .cel .spin{transform:rotate(22.5deg);animation-play-state:paused}
+.screen[data-bg=blue] .cel .gd{opacity:0}.screen[data-bg=blue] .cel .gn{opacity:1}
+.screen[data-bg=blue] .cel .ring{opacity:1}
+.screen[data-bg=blue] .cel .core{r:9.4px;fill:#DCE1FA}
+.screen[data-bg=blue] .cel .shade{transform:none}
+.screen[data-bg=blue] .cel .star{opacity:1;transform:none;animation:tw 2.4s 1s ease-in-out infinite}
+@keyframes spin{to{rotate:360deg}}
+@keyframes tw{50%{opacity:.35;scale:.7}}
+.cel.gone{scale:1.6;opacity:0}
+#settings{z-index:15;background:var(--cream);inset:0;padding-top:58px;--head:var(--ink);--sub2:var(--sub)}
+#settings:not([hidden]) ~ .tabbar{z-index:5}
+.burst{position:absolute;inset:0;z-index:14;pointer-events:none;clip-path:circle(0 at 50% 50%)}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center;padding-top:24px;gap:24px}.intro{text-align:left}}
+@media(max-width:420px){.phone{width:100%;height:760px;border-radius:44px;padding:8px}.screen{border-radius:36px}.runner{width:440px}.tile{width:46px;height:64px;font-size:42px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="train" viewBox="0 0 1040 120">
+   <g id="car">
+    <path d="M10 30 H330 V104 H10 Z" fill="#fff"/>
+   </g>
+   <!-- rear car -->
+   <path d="M6 104 V44 C6 30 30 24 70 24 H330 V104 Z" fill="#fff" stroke="#d9dce4" stroke-width="2"/>
+   <!-- middle car -->
+   <rect x="336" y="24" width="320" height="80" rx="6" fill="#fff" stroke="#d9dce4" stroke-width="2"/>
+   <!-- lead car with long nose -->
+   <path d="M662 24 H860 C930 24 990 50 1034 92 C1040 98 1036 104 1026 104 H662 Z" fill="#fff" stroke="#d9dce4" stroke-width="2"/>
+   <!-- blue stripe -->
+   <path d="M6 78 H1012 C1020 82 1026 86 1030 90 L1028 94 H6 Z" fill="#1F4FA0"/>
+   <path class="acc" d="M6 72 H990 L996 75 H6 Z" fill="#00A68A"/>
+   <!-- windows -->
+   <g fill="#2b3550">
+    <rect x="40" y="40" width="270" height="18" rx="5"/>
+    <rect x="356" y="40" width="280" height="18" rx="5"/>
+    <rect x="682" y="40" width="160" height="18" rx="5"/>
+   </g>
+   <path d="M880 34 C920 36 952 50 972 64 H900 C890 54 884 44 880 34 Z" fill="#2b3550"/>
+   <g fill="#e6e8ee"><rect x="22" y="36" width="8" height="40" rx="3"/><rect x="348" y="36" width="6" height="40" rx="3"/><rect x="668" y="36" width="6" height="40" rx="3"/></g>
+   <circle cx="1014" cy="88" r="4" fill="#ffe9a8"/>
+   <circle cx="14" cy="88" r="3.5" fill="#e53935"/>
+   <!-- bogies -->
+   <g fill="#3a3f4f">
+    <rect x="40" y="104" width="70" height="10" rx="5"/><rect x="230" y="104" width="70" height="10" rx="5"/>
+    <rect x="370" y="104" width="70" height="10" rx="5"/><rect x="560" y="104" width="70" height="10" rx="5"/>
+    <rect x="700" y="104" width="70" height="10" rx="5"/><rect x="880" y="104" width="70" height="10" rx="5"/>
+   </g>
+  </symbol>
+ </defs>
+</svg>
+
+<svg class="sky" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <path d="M0 400 V300 L380 300 L620 110 Q660 80 700 110 L940 300 H1440 V400 Z" fill="#1b2f5e"/>
+ <path d="M585 138 L620 110 Q660 80 700 110 L735 138 L700 150 L670 132 L640 152 Z" fill="#e9eef8"/>
+ <rect x="0" y="330" width="1440" height="70" fill="#0e1a38"/>
+ <rect x="0" y="336" width="1440" height="4" fill="#3b5089"/>
+</svg>
+
+<main class="stage">
+ <section class="intro">
+  <h1>Shinkansleep</h1>
+  <p>Your Shinkansen is running late, so why are you awake? This is a clickable preview of the iOS app: an alarm that moves later when your train is confirmed delayed.</p>
+  <ul class="try">
+   <li><b>1</b><span>Swipe a train card left or right. The bullet train blows past in that direction.</span></li>
+   <li><b>2</b><span>Tap the left or right half of the big alarm card.</span></li>
+   <li><b>3</b><span>Tap the sun, or the moon at night, to open Settings. Drag the demo delay there. The alarm clock flips later and your train naps.</span></li>
+  </ul>
+  <p style="margin-bottom:10px;color:#fff;font-weight:700">Background · Auto is day from 6:00 to 18:00</p>
+  <div class="bgpick" id="bgpick"></div>
+  <p class="note">A browser mock-up of the SwiftUI screens, with sample trains and a simulated delay. The real app runs on iPhone with iOS 26.</p>
+ </section>
+
+ <div class="phone">
+  <div class="screen" id="screen" data-bg="cream">
+   <div class="bgart" aria-hidden="true"><svg viewBox="0 0 390 812" preserveAspectRatio="xMidYMin slice">
+ <defs>
+  <linearGradient id="gSkyL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F3EA"/><stop offset=".2" stop-color="#e3ecf7"/><stop offset=".34" stop-color="#F7F3EA"/></linearGradient>
+  <linearGradient id="gSkyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2350"/><stop offset=".33" stop-color="#2a5cb0"/><stop offset="1" stop-color="#1f4fa0"/></linearGradient>
+  <linearGradient id="gFuji" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9cc9"/><stop offset="1" stop-color="#a9bfdf"/></linearGradient>
+ </defs>
+ <rect data-l="skyL" width="390" height="812" fill="url(#gSkyL)"/>
+ <rect data-l="skyB" width="390" height="812" fill="url(#gSkyB)"/>
+ <g data-l="stars" fill="#fff" opacity=".5"><circle cx="40" cy="120" r="1.2"/><circle cx="300" cy="90" r="1"/><circle cx="350" cy="200" r="1.4"/><circle cx="90" cy="260" r="1"/><circle cx="220" cy="160" r="1.1"/><circle cx="180" cy="300" r=".9"/></g>
+ <g data-l="fuji">
+  <path d="M40 262 C120 250 170 200 205 150 L224 122 Q236 108 248 122 L267 150 C302 200 352 250 432 262 V300 H40 Z" fill="url(#gFuji)"/>
+  <path d="M205 150 L224 122 Q236 108 248 122 L267 150 L255 160 L244 148 L236 162 L227 149 L216 162 Z" fill="#fff"/>
+  <path d="M-20 262 C80 252 160 258 220 254 C300 250 340 258 420 254 V300 H-20 Z" fill="#c4d3ea"/>
+ </g>
+ <g data-l="konbini">
+  <rect x="14" y="186" width="150" height="80" rx="3" fill="#eef1f6"/>
+  <rect x="14" y="186" width="150" height="22" fill="#2f6fc4"/>
+  <rect x="14" y="208" width="150" height="4" fill="#fff"/>
+  <text x="89" y="202" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="M PLUS Rounded 1c,sans-serif" letter-spacing="1.5">コンビニ · 24h</text>
+  <g fill="#cfe0f3" stroke="#b8c6da" stroke-width="1.5"><rect x="22" y="218" width="40" height="44"/><rect x="69" y="218" width="40" height="44"/><rect x="116" y="218" width="40" height="44"/></g>
+  <g fill="#fff6d8"><rect x="25" y="222" width="34" height="6"/><rect x="72" y="222" width="34" height="6"/><rect x="119" y="222" width="34" height="6"/></g>
+  <rect x="176" y="214" width="3" height="52" fill="#9aa6b8"/><rect x="168" y="210" width="19" height="5" rx="2.5" fill="#9aa6b8"/>
+  <rect x="-10" y="266" width="420" height="10" fill="#d8dde6"/>
+ </g>
+
+ <g data-l="glow"><g fill="#ffe9a8"><rect x="22" y="218" width="40" height="44"/><rect x="69" y="218" width="40" height="44"/><rect x="116" y="218" width="40" height="44"/></g><ellipse cx="89" cy="270" rx="90" ry="10" fill="#ffe9a8" opacity=".35"/><circle cx="177" cy="212" r="10" fill="#ffe9a8" opacity=".5"/></g>
+</svg></div>
+
+   <div class="notch"></div>
+   <div class="status"><span id="clock">5:41</span><span>5G ▮▮▮</span></div>
+
+   <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="appi"><svg width="30" height="12"><use href="#train"/></svg></div>
+    <div><b>Shinkansleep · now</b><div id="toastText"></div></div>
+   </div>
+
+   <!-- HOME -->
+   <section class="view" id="home" aria-label="Home">
+    <div class="top" style="justify-content:flex-start;gap:10px"><button class="cel press" id="cel" aria-label="Settings"><svg viewBox="-30 -30 60 60" width="52" height="52" aria-hidden="true">
+ <defs>
+  <linearGradient id="gDay" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2C25C"/><stop offset="1" stop-color="#D98F2B"/></linearGradient>
+  <linearGradient id="gNight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9B6F2"/><stop offset="1" stop-color="#6F7FD0"/></linearGradient>
+  <radialGradient id="gSun" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#FBE7A1"/><stop offset="1" stop-color="#EDB84A"/></radialGradient>
+  <mask id="mCut"><rect x="-30" y="-30" width="60" height="60" fill="#fff"/><circle class="shade" cx="3.6" cy="-2.6" r="7" fill="#000"/></mask>
+ </defs>
+ <g class="spin"><path class="gd" d="M0.00 -24.10 L0.63 -24.09 L1.26 -24.04 L1.89 -23.96 L2.50 -23.79 L3.09 -23.43 L3.59 -22.64 L3.91 -21.11 L4.06 -19.11 L4.22 -17.58 L4.49 -16.77 L4.85 -16.37 L5.24 -16.14 L5.65 -15.95 L6.06 -15.78 L6.47 -15.61 L6.88 -15.44 L7.29 -15.27 L7.70 -15.12 L8.15 -15.01 L8.68 -15.04 L9.44 -15.41 L10.64 -16.38 L12.16 -17.69 L13.47 -18.55 L14.39 -18.75 L15.05 -18.59 L15.61 -18.27 L16.11 -17.89 L16.59 -17.48 L17.04 -17.04 L17.48 -16.59 L17.89 -16.11 L18.27 -15.61 L18.59 -15.05 L18.75 -14.39 L18.55 -13.47 L17.69 -12.16 L16.38 -10.64 L15.41 -9.44 L15.04 -8.68 L15.01 -8.15 L15.12 -7.70 L15.27 -7.29 L15.44 -6.88 L15.61 -6.47 L15.78 -6.06 L15.95 -5.65 L16.14 -5.24 L16.37 -4.85 L16.77 -4.49 L17.58 -4.22 L19.11 -4.06 L21.11 -3.91 L22.64 -3.59 L23.43 -3.09 L23.79 -2.50 L23.96 -1.89 L24.04 -1.26 L24.09 -0.63 L24.10 -0.00 L24.09 0.63 L24.04 1.26 L23.96 1.89 L23.79 2.50 L23.43 3.09 L22.64 3.59 L21.11 3.91 L19.11 4.06 L17.58 4.22 L16.77 4.49 L16.37 4.85 L16.14 5.24 L15.95 5.65 L15.78 6.06 L15.61 6.47 L15.44 6.88 L15.27 7.29 L15.12 7.70 L15.01 8.15 L15.04 8.68 L15.41 9.44 L16.38 10.64 L17.69 12.16 L18.55 13.47 L18.75 14.39 L18.59 15.05 L18.27 15.61 L17.89 16.11 L17.48 16.59 L17.04 17.04 L16.59 17.48 L16.11 17.89 L15.61 18.27 L15.05 18.59 L14.39 18.75 L13.47 18.55 L12.16 17.69 L10.64 16.38 L9.44 15.41 L8.68 15.04 L8.15 15.01 L7.70 15.12 L7.29 15.27 L6.88 15.44 L6.47 15.61 L6.06 15.78 L5.65 15.95 L5.24 16.14 L4.85 16.37 L4.49 16.77 L4.22 17.58 L4.06 19.11 L3.91 21.11 L3.59 22.64 L3.09 23.43 L2.50 23.79 L1.89 23.96 L1.26 24.04 L0.63 24.09 L0.00 24.10 L-0.63 24.09 L-1.26 24.04 L-1.89 23.96 L-2.50 23.79 L-3.09 23.43 L-3.59 22.64 L-3.91 21.11 L-4.06 19.11 L-4.22 17.58 L-4.49 16.77 L-4.85 16.37 L-5.24 16.14 L-5.65 15.95 L-6.06 15.78 L-6.47 15.61 L-6.88 15.44 L-7.29 15.27 L-7.70 15.12 L-8.15 15.01 L-8.68 15.04 L-9.44 15.41 L-10.64 16.38 L-12.16 17.69 L-13.47 18.55 L-14.39 18.75 L-15.05 18.59 L-15.61 18.27 L-16.11 17.89 L-16.59 17.48 L-17.04 17.04 L-17.48 16.59 L-17.89 16.11 L-18.27 15.61 L-18.59 15.05 L-18.75 14.39 L-18.55 13.47 L-17.69 12.16 L-16.38 10.64 L-15.41 9.44 L-15.04 8.68 L-15.01 8.15 L-15.12 7.70 L-15.27 7.29 L-15.44 6.88 L-15.61 6.47 L-15.78 6.06 L-15.95 5.65 L-16.14 5.24 L-16.37 4.85 L-16.77 4.49 L-17.58 4.22 L-19.11 4.06 L-21.11 3.91 L-22.64 3.59 L-23.43 3.09 L-23.79 2.50 L-23.96 1.89 L-24.04 1.26 L-24.09 0.63 L-24.10 0.00 L-24.09 -0.63 L-24.04 -1.26 L-23.96 -1.89 L-23.79 -2.50 L-23.43 -3.09 L-22.64 -3.59 L-21.11 -3.91 L-19.11 -4.06 L-17.58 -4.22 L-16.77 -4.49 L-16.37 -4.85 L-16.14 -5.24 L-15.95 -5.65 L-15.78 -6.06 L-15.61 -6.47 L-15.44 -6.88 L-15.27 -7.29 L-15.12 -7.70 L-15.01 -8.15 L-15.04 -8.68 L-15.41 -9.44 L-16.38 -10.64 L-17.69 -12.16 L-18.55 -13.47 L-18.75 -14.39 L-18.59 -15.05 L-18.27 -15.61 L-17.89 -16.11 L-17.48 -16.59 L-17.04 -17.04 L-16.59 -17.48 L-16.11 -17.89 L-15.61 -18.27 L-15.05 -18.59 L-14.39 -18.75 L-13.47 -18.55 L-12.16 -17.69 L-10.64 -16.38 L-9.44 -15.41 L-8.68 -15.04 L-8.15 -15.01 L-7.70 -15.12 L-7.29 -15.27 L-6.88 -15.44 L-6.47 -15.61 L-6.06 -15.78 L-5.65 -15.95 L-5.24 -16.14 L-4.85 -16.37 L-4.49 -16.77 L-4.22 -17.58 L-4.06 -19.11 L-3.91 -21.11 L-3.59 -22.64 L-3.09 -23.43 L-2.50 -23.79 L-1.89 -23.96 L-1.26 -24.04 L-0.63 -24.09Z" fill="url(#gDay)"/><path class="gn" d="M0.00 -24.10 L0.63 -24.09 L1.26 -24.04 L1.89 -23.96 L2.50 -23.79 L3.09 -23.43 L3.59 -22.64 L3.91 -21.11 L4.06 -19.11 L4.22 -17.58 L4.49 -16.77 L4.85 -16.37 L5.24 -16.14 L5.65 -15.95 L6.06 -15.78 L6.47 -15.61 L6.88 -15.44 L7.29 -15.27 L7.70 -15.12 L8.15 -15.01 L8.68 -15.04 L9.44 -15.41 L10.64 -16.38 L12.16 -17.69 L13.47 -18.55 L14.39 -18.75 L15.05 -18.59 L15.61 -18.27 L16.11 -17.89 L16.59 -17.48 L17.04 -17.04 L17.48 -16.59 L17.89 -16.11 L18.27 -15.61 L18.59 -15.05 L18.75 -14.39 L18.55 -13.47 L17.69 -12.16 L16.38 -10.64 L15.41 -9.44 L15.04 -8.68 L15.01 -8.15 L15.12 -7.70 L15.27 -7.29 L15.44 -6.88 L15.61 -6.47 L15.78 -6.06 L15.95 -5.65 L16.14 -5.24 L16.37 -4.85 L16.77 -4.49 L17.58 -4.22 L19.11 -4.06 L21.11 -3.91 L22.64 -3.59 L23.43 -3.09 L23.79 -2.50 L23.96 -1.89 L24.04 -1.26 L24.09 -0.63 L24.10 -0.00 L24.09 0.63 L24.04 1.26 L23.96 1.89 L23.79 2.50 L23.43 3.09 L22.64 3.59 L21.11 3.91 L19.11 4.06 L17.58 4.22 L16.77 4.49 L16.37 4.85 L16.14 5.24 L15.95 5.65 L15.78 6.06 L15.61 6.47 L15.44 6.88 L15.27 7.29 L15.12 7.70 L15.01 8.15 L15.04 8.68 L15.41 9.44 L16.38 10.64 L17.69 12.16 L18.55 13.47 L18.75 14.39 L18.59 15.05 L18.27 15.61 L17.89 16.11 L17.48 16.59 L17.04 17.04 L16.59 17.48 L16.11 17.89 L15.61 18.27 L15.05 18.59 L14.39 18.75 L13.47 18.55 L12.16 17.69 L10.64 16.38 L9.44 15.41 L8.68 15.04 L8.15 15.01 L7.70 15.12 L7.29 15.27 L6.88 15.44 L6.47 15.61 L6.06 15.78 L5.65 15.95 L5.24 16.14 L4.85 16.37 L4.49 16.77 L4.22 17.58 L4.06 19.11 L3.91 21.11 L3.59 22.64 L3.09 23.43 L2.50 23.79 L1.89 23.96 L1.26 24.04 L0.63 24.09 L0.00 24.10 L-0.63 24.09 L-1.26 24.04 L-1.89 23.96 L-2.50 23.79 L-3.09 23.43 L-3.59 22.64 L-3.91 21.11 L-4.06 19.11 L-4.22 17.58 L-4.49 16.77 L-4.85 16.37 L-5.24 16.14 L-5.65 15.95 L-6.06 15.78 L-6.47 15.61 L-6.88 15.44 L-7.29 15.27 L-7.70 15.12 L-8.15 15.01 L-8.68 15.04 L-9.44 15.41 L-10.64 16.38 L-12.16 17.69 L-13.47 18.55 L-14.39 18.75 L-15.05 18.59 L-15.61 18.27 L-16.11 17.89 L-16.59 17.48 L-17.04 17.04 L-17.48 16.59 L-17.89 16.11 L-18.27 15.61 L-18.59 15.05 L-18.75 14.39 L-18.55 13.47 L-17.69 12.16 L-16.38 10.64 L-15.41 9.44 L-15.04 8.68 L-15.01 8.15 L-15.12 7.70 L-15.27 7.29 L-15.44 6.88 L-15.61 6.47 L-15.78 6.06 L-15.95 5.65 L-16.14 5.24 L-16.37 4.85 L-16.77 4.49 L-17.58 4.22 L-19.11 4.06 L-21.11 3.91 L-22.64 3.59 L-23.43 3.09 L-23.79 2.50 L-23.96 1.89 L-24.04 1.26 L-24.09 0.63 L-24.10 0.00 L-24.09 -0.63 L-24.04 -1.26 L-23.96 -1.89 L-23.79 -2.50 L-23.43 -3.09 L-22.64 -3.59 L-21.11 -3.91 L-19.11 -4.06 L-17.58 -4.22 L-16.77 -4.49 L-16.37 -4.85 L-16.14 -5.24 L-15.95 -5.65 L-15.78 -6.06 L-15.61 -6.47 L-15.44 -6.88 L-15.27 -7.29 L-15.12 -7.70 L-15.01 -8.15 L-15.04 -8.68 L-15.41 -9.44 L-16.38 -10.64 L-17.69 -12.16 L-18.55 -13.47 L-18.75 -14.39 L-18.59 -15.05 L-18.27 -15.61 L-17.89 -16.11 L-17.48 -16.59 L-17.04 -17.04 L-16.59 -17.48 L-16.11 -17.89 L-15.61 -18.27 L-15.05 -18.59 L-14.39 -18.75 L-13.47 -18.55 L-12.16 -17.69 L-10.64 -16.38 L-9.44 -15.41 L-8.68 -15.04 L-8.15 -15.01 L-7.70 -15.12 L-7.29 -15.27 L-6.88 -15.44 L-6.47 -15.61 L-6.06 -15.78 L-5.65 -15.95 L-5.24 -16.14 L-4.85 -16.37 L-4.49 -16.77 L-4.22 -17.58 L-4.06 -19.11 L-3.91 -21.11 L-3.59 -22.64 L-3.09 -23.43 L-2.50 -23.79 L-1.89 -23.96 L-1.26 -24.04 L-0.63 -24.09Z" fill="url(#gNight)"/></g>
+ <circle class="ring" r="12.6" fill="#101845"/>
+ <g mask="url(#mCut)"><circle class="core" r="12"/></g>
+ <path class="star" d="M5.6 -6.6 L6.6 -3.9 L9.3 -2.9 L6.6 -1.9 L5.6 0.8 L4.6 -1.9 L1.9 -2.9 L4.6 -3.9 Z"/>
+</svg></button><h2>Good morning</h2></div>
+
+    <article class="cardx hero" id="hero" aria-label="Next alarm">
+     <small id="heroLabel">Next alarm · Tomorrow</small>
+     <div class="board" id="board"></div>
+     <div id="heroPills"></div>
+     <p class="why" id="heroWhy"></p>
+     <svg class="mascot" viewBox="0 0 1040 120"><use href="#train"/></svg>
+     <span class="zz">z</span><span class="zz b">z</span>
+    </article>
+
+    <div class="sect"><h3>Live status</h3><span id="updated">Updated just now</span></div>
+    <div class="chips" id="chips"></div>
+
+    <div class="sect"><h3>Your trains</h3><span>Swipe me ⟷</span></div>
+    <div id="plans"></div>
+    <p class="hint">Swipe a card left or right</p>
+    <button class="cta press" data-go="editor">＋ Add a train</button>
+   </section>
+
+   <!-- EDITOR -->
+   <section class="view" id="editor" hidden aria-label="New train">
+    <div class="top"><button class="icon press" data-go="home" aria-label="Back">‹</button><h2>New train</h2><span style="width:44px"></span></div>
+    <div class="field"><label for="eLabel">Name</label><input id="eLabel" type="text" value="Weekend trip to Kanazawa"></div>
+    <div class="field"><label>Line</label><div class="lines" id="lineChips"></div></div>
+    <div class="row2">
+     <div class="field"><label for="eDep">Departs</label><input id="eDep" type="time" value="08:12"></div>
+     <div class="field"><label for="eWake">Normal wake</label><input id="eWake" type="time" value="06:30"></div>
+    </div>
+    <div class="field"><label>Time to get ready</label><div class="step"><button class="press" id="prepMinus" aria-label="Less">−</button><b id="prepVal">50 min</b><button class="press" id="prepPlus" aria-label="More">＋</button></div></div>
+    <div class="field"><label for="eCap">Most extra sleep: <span id="capVal">30 min</span></label><input id="eCap" type="range" min="0" max="90" step="5" value="30"></div>
+    <div class="field"><label>Days</label><div class="days" id="days"></div></div>
+    <div class="warnbox" id="eWarn" hidden></div>
+    <button class="cta press" id="save">Save and set alarm</button>
+   </section>
+
+   <!-- SETTINGS -->
+   <section class="view" id="settings" hidden aria-label="Settings">
+    <div class="top"><button class="icon press" data-close aria-label="Close settings">✕</button><h2>Settings</h2><span style="width:44px"></span></div>
+    <div class="field">
+     <div class="srow"><div><b>Demo delay</b><p>Pretend your next train is late</p></div><button class="toggle" id="demoT" role="switch" aria-checked="false" aria-label="Demo delay"></button></div>
+     <div id="demoBox" hidden style="margin-top:12px">
+      <label for="demoMin">Delay: <span id="demoVal">25 min</span></label>
+      <input id="demoMin" type="range" min="0" max="90" step="5" value="25">
+      <div class="lines" style="margin-top:6px"><button class="lchip press" id="suspend">Simulate suspension</button></div>
+     </div>
+    </div>
+    <div class="field"><label>Status server</label><b>shinkansleep.example/v1/status</b></div>
+    <div class="field"><div class="srow"><div><b>Train animations</b><p>The bullet train whooshes by</p></div><button class="toggle" id="animT" role="switch" aria-checked="true" aria-label="Train animations"></button></div></div>
+    <button class="cta alt press" id="testN">Send a test notification</button>
+    <p class="why" style="margin-top:14px">Shinkansleep plays it safe: if delay data is missing, old or unclear, your alarm rings at the normal time.</p>
+   </section>
+
+   <nav class="tabbar">
+    <button class="tab" data-go="home" aria-current="true">🚄<span>Home</span></button>
+    <button class="tab" data-go="editor">＋<span>New train</span></button>
+    <button class="tab" data-open="settings">⚙︎<span>Settings</span></button>
+   </nav>
+
+   <!-- ONBOARDING -->
+   <div class="ob" id="ob">
+    <div class="obs" id="obs">
+     <div class="obp"><svg viewBox="0 0 1040 120" style="width:100%"><use href="#train"/></svg><h2>Shinkansen late?<br>Sleep in.</h2><p>We watch your line and move your alarm later when your train is confirmed delayed.</p></div>
+     <div class="obp"><h2>Allow two things</h2><p>So we can ring and tell you when we move it.</p>
+      <div class="perm"><span style="font-size:26px">⏰</span><div><b>Alarms</b><span>Rings even on silent</span></div><button class="press">Allow</button></div>
+      <div class="perm"><span style="font-size:26px">🔔</span><div><b>Notifications</b><span>"Sleep 20 more min"</span></div><button class="press">Allow</button></div></div>
+     <div class="obp"><svg viewBox="0 0 1040 120" style="width:100%;transform:scaleX(-1)"><use href="#train"/></svg><h2>Always safe</h2><p>No data, old data or a suspended line? Your alarm rings at your normal time. We never make you miss the train.</p></div>
+    </div>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    <button class="cta press" id="obNext">Next</button>
+   </div>
+
+   <div class="burst" id="burst" aria-hidden="true"></div>
+   <div class="fx" id="fx"><canvas id="smoke"></canvas></div>
+  </div>
+ </div>
+</main>
+
+<script>
+{
+const LINES=[
+ {id:'tohoku',j:'東',n:'Tōhoku',t:'Hayabusa',c:'#00A68A',k:'normal'},
+ {id:'tokaido',j:'海',n:'Tōkaidō',t:'Nozomi',c:'#1F4FA0',k:'unknown'},
+ {id:'joetsu',j:'越',n:'Jōetsu',t:'Toki',c:'#E05A8B',k:'normal'},
+ {id:'hokuriku',j:'陸',n:'Hokuriku',t:'Kagayaki',c:'#B8862B',k:'normal'},
+ {id:'yamagata',j:'山',n:'Yamagata',t:'Tsubasa',c:'#7C4DFF',k:'notice'},
+ {id:'akita',j:'秋',n:'Akita',t:'Komachi',c:'#D23B3B',k:'normal'},
+ {id:'sanyo',j:'陽',n:"San'yō",t:'Sakura',c:'#3F7FBF',k:'unknown'},
+ {id:'kyushu',j:'九',n:'Kyūshū',t:'Mizuho',c:'#C0392B',k:'unknown'}];
+const L=id=>LINES.find(l=>l.id===id);
+const KIND={normal:['Normal','#00A68A'],delayed:['Delayed','#E8A317'],suspended:['Suspended','#D23B3B'],notice:['Notice','#1F4FA0'],unknown:['No live data','#8a8fa3']};
+const plans=[
+ {label:'Commute to Sendai',line:'tohoku',dep:'07:05',wake:'06:00',prep:45,cap:30,on:true,days:'Mon–Fri'},
+ {label:'Tokyo meetings',line:'tokaido',dep:'08:30',wake:'06:45',prep:60,cap:30,on:true,days:'Tue, Thu'}];
+const st={delay:0,demo:false,suspended:false,anim:true,shown:'',dir:1};
+const $=id=>document.getElementById(id);
+const toM=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+const fmt=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// WakePlanner, same rules as the Swift Core
+function decide(p){
+ const wake=toM(p.wake);
+ if(p.line!=='tohoku'||!st.demo) return {at:wake,extra:0,why:p.line==='tokaido'?'No public feed for this line yet, so the alarm stays at your normal time.':'Train on time. Alarm at your normal time.',kind:L(p.line).k};
+ if(st.suspended) return {at:wake,extra:0,why:'Line suspended. Alarm stays at your normal time so you can plan.',kind:'suspended'};
+ const d=st.delay;
+ if(d<10) return {at:wake,extra:0,why:d?`Only ${d} min late. Not worth the risk, alarm unchanged.`:'Train on time. Alarm at your normal time.',kind:d?'delayed':'normal'};
+ let dep=toM(p.dep); if(dep<wake) dep+=1440;
+ const latest=Math.max(0,dep+d-p.prep-wake);
+ const raw=Math.min(d,p.cap,latest);const extra=Math.floor(raw/5)*5;
+ const capped=raw<d;
+ return {at:wake+extra,extra,kind:'delayed',why:`Your ${L(p.line).t} is ${d} min late. ${capped?`Capped so you still have ${p.prep} min to get ready.`:''}`};
+}
+
+function renderBoard(t){
+ const b=$('board');const old=st.shown;st.shown=t;
+ if(!b.children.length) b.innerHTML=[...t].map(ch=>`<div class="tile${ch===':'?' colon':''}">${ch}</div>`).join('');
+ [...t].forEach((ch,i)=>{const el=b.children[i];if(old&&old[i]!==ch){setTimeout(()=>{el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');setTimeout(()=>el.textContent=ch,210)},i*90)}else el.textContent=ch});
+}
+
+function render(){
+ const p=plans[0],d=decide(p);
+ renderBoard(fmt(d.at));
+ $('heroLabel').textContent=`Next alarm · Tomorrow · ${p.label}`;
+ const k=KIND[d.kind];
+ $('heroPills').innerHTML=(d.extra?`<span class="pill sleep">+${d.extra} min sleep 😴</span><span class="was">${p.wake}</span>`:'')+(d.kind==='suspended'?'<span class="pill bad">Line suspended</span>':(!d.extra?'<span class="pill ok">On time</span>':''));
+ $('heroWhy').textContent=d.why;
+ $('hero').classList.toggle('sleeping',d.extra>0);
+ $('chips').innerHTML=LINES.map(l=>{let kk=l.k;if(l.id==='tohoku'&&st.demo)kk=st.suspended?'suspended':st.delay>=10?'delayed':st.delay?'delayed':'normal';const [lab,col]=KIND[kk];const extra=l.id==='tohoku'&&st.demo&&st.delay&&!st.suspended?` +${st.delay}m`:'';return `<div class="chip"><span class="dot" style="background:${col}"></span>${l.n}<span style="color:${col};font-weight:500">${lab}${extra}</span></div>`}).join('');
+ $('plans').innerHTML=plans.map((p,i)=>{const d=decide(p),l=L(p.line);return `<article class="cardx plan" data-i="${i}"><div class="badge" style="background:${l.c}">${l.j}</div><div><h4>${p.label}</h4><p>${l.n} · departs ${p.dep} · ${p.days}</p><p style="color:${d.extra?'#007a66':'var(--sub)'};font-weight:700">${d.extra?`Ringing ${fmt(d.at)} · +${d.extra} min 😴`:`Alarm ${p.wake}`}</p></div><button class="toggle" role="switch" aria-checked="${p.on}" aria-label="Enable ${p.label}" data-t="${i}"></button></article>`}).join('');
+ bindSwipes();
+}
+
+// navigation
+function go(v){document.querySelectorAll('.view').forEach(s=>{if(s.id==='settings'&&setOpen)return;s.hidden=s.id!==v});document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.go===v));}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+
+// pass-by
+const fx=$('fx'),cv=$('smoke'),cx=cv.getContext('2d');let parts=[],running=false;
+function sizeCv(){const r=fx.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+function loop(){
+ const r=fx.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);
+ parts=parts.filter(p=>p.life<1);
+ for(const p of parts){p.life+=p.v;p.x+=p.dx;p.y+=p.dy;p.dx*=.96;const a=(1-p.life)*.55;cx.fillStyle=`rgba(${p.g},${p.g},${p.g+8},${a})`;cx.beginPath();cx.arc(p.x,p.y,p.r*(1+p.life*2.2),0,7);cx.fill()}
+ if(parts.length||running) requestAnimationFrame(loop);
+}
+function passBy(dir){
+ if(!st.anim)return;
+ const r=fx.getBoundingClientRect();
+ if(reduce){const t=document.createElement('div');t.className='runner';t.style.cssText+=`width:160px;left:${r.width/2-80}px;opacity:0;transition:opacity .4s`;t.innerHTML='<svg viewBox="0 0 1040 120"><use href="#train"/></svg>';fx.append(t);requestAnimationFrame(()=>t.style.opacity=1);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),400)},700);return}
+ sizeCv();
+ const w=r.width<400?440:520,y=r.height*(0.34+Math.random()*.2);
+ const el=document.createElement('div');el.className='runner';el.style.top=y+'px';el.style.width=w+'px';
+ el.innerHTML=`<svg viewBox="0 0 1040 120" style="width:100%;${dir<0?'transform:scaleX(-1)':''}"><use href="#train"/></svg>`;
+ fx.append(el);
+ const from=dir>0?-w-20:r.width+20,to=dir>0?r.width+20:-w-20;
+ const lines=[...Array(6)].map((_,i)=>{const s=document.createElement('div');s.className='speed';s.style.top=(y+10+i*14)+'px';s.style.width=(60+Math.random()*90)+'px';fx.append(s);return s});
+ const anim=el.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:900,easing:'cubic-bezier(.55,0,.35,1)'});
+ lines.forEach((s,i)=>s.animate([{transform:`translateX(${from+w*.3}px)`,opacity:0},{opacity:1,offset:.4},{transform:`translateX(${to}px)`,opacity:0}],{duration:900,delay:i*25,easing:'cubic-bezier(.55,0,.35,1)'}));
+ running=true;loop();
+ const t0=performance.now();
+ (function emit(){const k=(performance.now()-t0)/900;if(k>1){running=false;return}
+  const m=new DOMMatrix(getComputedStyle(el).transform).m41;const tail=dir>0?m+10:m+w-10;
+  for(let i=0;i<3;i++)parts.push({x:tail,y:y+w*0.09+Math.random()*w*.12,dx:-dir*(1+Math.random()*2),dy:-(Math.random()*.6),r:6+Math.random()*10,life:0,v:.012+Math.random()*.012,g:225+Math.floor(Math.random()*25)});
+  requestAnimationFrame(emit)})();
+ if(navigator.vibrate)try{navigator.vibrate([10,300,20])}catch(e){}
+ $('screen').querySelector('.view:not([hidden])')?.classList.add('shake');setTimeout(()=>document.querySelectorAll('.shake').forEach(e=>e.classList.remove('shake')),500);
+ anim.onfinish=()=>{el.remove();lines.forEach(s=>s.remove())};
+}
+
+// swipe on plan cards
+function bindSwipes(){
+ document.querySelectorAll('.plan').forEach(c=>{
+  let x0=null,dx=0;
+  c.addEventListener('pointerdown',e=>{if(e.target.closest('.toggle'))return;x0=e.clientX;dx=0;c.classList.add('drag');c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;c.style.translate=`${dx*.6}px 0`});
+  const end=()=>{if(x0===null)return;x0=null;c.classList.remove('drag');c.style.translate='0 0';if(Math.abs(dx)>44)passBy(dx>0?1:-1)};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  c.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')passBy(-1);if(e.key==='ArrowRight')passBy(1)});c.tabIndex=0;
+ });
+ document.querySelectorAll('[data-t]').forEach(t=>t.addEventListener('click',()=>{const p=plans[t.dataset.t];p.on=!p.on;t.setAttribute('aria-checked',p.on);toast(p.on?`Alarm on for ${p.label}.`:`Alarm off for ${p.label}.`)}));
+}
+$('hero').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();passBy(e.clientX<r.left+r.width/2?-1:1)});
+
+// toast
+let tt;function toast(s){$('toastText').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3200)}
+
+// settings
+function setDemo(){render();const d=decide(plans[0]);
+ if(!st.demo)return;
+ if(st.suspended)toast('Tōhoku Shinkansen is suspended. Alarm stays at 06:00.');
+ else if(d.extra)toast(`Your Hayabusa is ${st.delay} min late. Sleep ${d.extra} more min 😴`);
+ else toast('Train on time. Alarm at 06:00.');}
+$('demoT').addEventListener('click',()=>{st.demo=!st.demo;$('demoT').setAttribute('aria-checked',st.demo);$('demoBox').hidden=!st.demo;st.suspended=false;setDemo();if(st.demo)passBy(1)});
+$('demoMin').addEventListener('input',e=>{st.delay=+e.target.value;st.suspended=false;$('demoVal').textContent=st.delay+' min';render()});
+$('demoMin').addEventListener('change',setDemo);
+$('suspend').addEventListener('click',()=>{st.suspended=!st.suspended;$('suspend').setAttribute('aria-pressed',st.suspended);$('suspend').style.background=st.suspended?'#D23B3B':'';$('suspend').style.color=st.suspended?'#fff':'';setDemo()});
+$('animT').addEventListener('click',()=>{st.anim=!st.anim;$('animT').setAttribute('aria-checked',st.anim)});
+$('testN').addEventListener('click',()=>{toast('Your Hayabusa is 25 min late. Sleep 20 more min 😴');passBy(-1)});
+
+// editor
+let eLine='hokuriku',prep=50;const sel=new Set(['Sa','Su']);
+function drawLines(){$('lineChips').innerHTML=LINES.map(l=>`<button class="lchip press" aria-pressed="${l.id===eLine}" data-l="${l.id}" style="${l.id===eLine?`background:${l.c}`:''}">${l.n}</button>`).join('');document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{eLine=b.dataset.l;drawLines();check()}))}
+const D=['Mo','Tu','We','Th','Fr','Sa','Su'];
+function drawDays(){$('days').innerHTML=D.map(d=>`<button class="press" aria-pressed="${sel.has(d)}" data-d="${d}">${d[0]}</button>`).join('');document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{sel.has(b.dataset.d)?sel.delete(b.dataset.d):sel.add(b.dataset.d);drawDays()}))}
+function check(){let dep=toM($('eDep').value),w=toM($('eWake').value);if(dep<w)dep+=1440;const ok=w+prep<=dep;$('eWarn').hidden=ok;$('eWarn').textContent=ok?'':`Waking at ${$('eWake').value} with ${prep} min to get ready misses the ${$('eDep').value} train.`}
+$('prepMinus').addEventListener('click',()=>{prep=Math.max(5,prep-5);$('prepVal').textContent=prep+' min';check()});
+$('prepPlus').addEventListener('click',()=>{prep=Math.min(180,prep+5);$('prepVal').textContent=prep+' min';check()});
+$('eCap').addEventListener('input',e=>$('capVal').textContent=e.target.value+' min');
+$('eDep').addEventListener('input',check);$('eWake').addEventListener('input',check);
+$('save').addEventListener('click',()=>{const days=D.filter(d=>sel.has(d));plans.push({label:$('eLabel').value||'My train',line:eLine,dep:$('eDep').value,wake:$('eWake').value,prep,cap:+$('eCap').value,on:true,days:days.length?days.join(', '):'Once'});render();go('home');passBy(1);toast(`Alarm set for ${$('eWake').value}. We'll watch the ${L(eLine).n} line.`)});
+
+// onboarding
+let obi=0;const obs=$('obs');
+function obTo(i){obi=i;obs.children[i].scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest',inline:'center'});[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===i));$('obNext').textContent=i===2?'Set my first train':'Next'}
+obs.addEventListener('scroll',()=>{const i=Math.round(obs.scrollLeft/obs.clientWidth);if(i!==obi){obi=i;[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===i));$('obNext').textContent=i===2?'Set my first train':'Next'}});
+$('obNext').addEventListener('click',()=>{if(obi<2){obTo(obi+1);passBy(1)}else{$('ob').classList.add('gone');passBy(1)}});
+document.querySelectorAll('.perm button').forEach(b=>b.addEventListener('click',()=>{b.textContent='✓';b.classList.add('done')}));
+
+const tick=()=>{const n=new Date();$('clock').textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0')};tick();setInterval(tick,30000);
+drawLines();drawDays();check();render();
+// background variants
+const BG=[
+ {id:'auto',n:'Auto',sw:'linear-gradient(135deg,#F7F3EA 50%,#1f4fa0 50%)'},
+ {id:'day',n:'Day',bg:'#F7F3EA',l:['skyL','fuji','konbini'],o:{fuji:.6,konbini:.85},sw:'linear-gradient(#e3ecf7 40%,#2f6fc4 40% 50%,#F7F3EA 50%)'},
+ {id:'night',n:'Night',bg:'#1f4fa0',night:1,l:['skyB','stars','fuji','konbini','glow'],o:{fuji:.55,konbini:.8,glow:.9},sw:'linear-gradient(#0f2350 40%,#ffe9a8 40% 50%,#1f4fa0 50%)'},
+ {id:'cream',n:'Plain',bg:'#F7F3EA',l:[],sw:'#F7F3EA'}];
+function setBg(id){let pick=BG.find(b=>b.id===id)||BG[0];const h=new Date().getHours();const v=pick.id==='auto'?BG.find(b=>b.id===(h>=6&&h<18?'day':'night')):pick;const sc=$('screen');sc.dataset.bg=v.night?'blue':v.id;sc.style.background=v.bg;
+ document.querySelectorAll('.bgart [data-l]').forEach(g=>{const on=v.l.includes(g.dataset.l);g.style.opacity=on?((v.o||{})[g.dataset.l]??1):0});
+ document.querySelectorAll('#bgpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===pick.id));
+ try{localStorage.setItem('ss-bg2',pick.id)}catch(e){}
+ if(location.hash.slice(1)!==pick.id)history.replaceState(null,'','#'+pick.id);}
+$('bgpick').innerHTML=BG.map(b=>`<button data-bg="${b.id}" aria-pressed="false"><i style="background:${b.sw}"></i>${b.n}</button>`).join('');
+document.querySelectorAll('#bgpick button').forEach(b=>b.addEventListener('click',()=>{setBg(b.dataset.bg);passBy(1)}));
+let saved='auto';try{saved=localStorage.getItem('ss-bg2')||saved}catch(e){}
+setBg(BG.some(b=>b.id===location.hash.slice(1))?location.hash.slice(1):saved);
+addEventListener('hashchange',()=>setBg(location.hash.slice(1)));
+// sun/moon settings reveal
+function center(){const sr=$('screen').getBoundingClientRect(),b=$('cel').getBoundingClientRect();return [b.left+b.width/2-sr.left,b.top+b.height/2-sr.top,sr]}
+function far([x,y,sr]){return Math.hypot(Math.max(x,sr.width-x),Math.max(y,sr.height-y))+10}
+let setOpen=false;
+function openSettings(){if(setOpen)return;setOpen=true;const c=center(),R=far(c),at=`at ${c[0]}px ${c[1]}px`;
+ const night=$('screen').dataset.bg==='blue';const b=$('burst');b.style.background=night?'radial-gradient(circle '+R+'px '+at+',#DCE1FA,#8C9BDF 30%,#F7F3EA)':'radial-gradient(circle '+R+'px '+at+',#FBE7A1,#EDB84A 25%,#F7F3EA 70%)';
+ const v=$('settings');v.hidden=false;$('cel').classList.add('gone');
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.open==='settings'));
+ if(reduce){v.animate([{opacity:0},{opacity:1}],{duration:250});return}
+ if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+ b.animate([{clipPath:`circle(22px ${at})`,opacity:1},{clipPath:`circle(${R}px ${at})`,opacity:1,offset:.7},{clipPath:`circle(${R}px ${at})`,opacity:0}],{duration:800,easing:'cubic-bezier(.3,1.25,.5,1)'});
+ v.animate([{clipPath:`circle(0px ${at})`,opacity:.4},{clipPath:`circle(${R}px ${at})`,opacity:1}],{duration:620,delay:160,easing:'cubic-bezier(.3,1.15,.5,1)',fill:'backwards'});}
+function closeSettings(to){if(!setOpen)return;setOpen=false;const c=center(),R=far(c),at=`at ${c[0]}px ${c[1]}px`;const v=$('settings');
+ const done=()=>{v.hidden=true;v.style.clipPath='';$('cel').classList.remove('gone');go(to||'home')};
+ if(reduce){done();return}
+ const a=v.animate([{clipPath:`circle(${R}px ${at})`},{clipPath:`circle(22px ${at})`,opacity:.6}],{duration:450,easing:'cubic-bezier(.6,0,.4,1)'});
+ setTimeout(()=>$('cel').classList.remove('gone'),300);a.onfinish=done;}
+$('cel').addEventListener('click',()=>{go('home');openSettings()});
+document.querySelector('[data-open=settings]').addEventListener('click',()=>{go('home');setTimeout(openSettings,30)});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeSettings('home')));
+document.querySelectorAll('.tab[data-go]').forEach(t=>t.addEventListener('click',e=>{if(setOpen){e.stopImmediatePropagation();closeSettings(t.dataset.go)}},true));
+
+
+}
+</script>
+</body>
+</html>
