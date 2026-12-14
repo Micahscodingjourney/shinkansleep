@@ -188,7 +188,7 @@ input[type=range]{width:100%;accent-color:var(--green);height:32px}
    <li><b>2</b><span>Tap the left or right half of the big alarm card.</span></li>
    <li><b>3</b><span>Open Settings and drag the demo delay. The alarm clock flips later and your train naps.</span></li>
   </ul>
-  <p style="margin-bottom:10px;color:#fff;font-weight:700">Background</p>
+  <p style="margin-bottom:10px;color:#fff;font-weight:700">Background · Auto is day from 6:00 to 18:00</p>
   <div class="bgpick" id="bgpick"></div>
   <p class="note">A browser mock-up of the SwiftUI screens, with sample trains and a simulated delay. The real app runs on iPhone with iOS 26.</p>
  </section>
@@ -219,6 +219,8 @@ input[type=range]{width:100%;accent-color:var(--green);height:32px}
   <rect x="176" y="214" width="3" height="52" fill="#9aa6b8"/><rect x="168" y="210" width="19" height="5" rx="2.5" fill="#9aa6b8"/>
   <rect x="-10" y="266" width="420" height="10" fill="#d8dde6"/>
  </g>
+<g data-l="moon"><circle cx="330" cy="70" r="16" fill="#fff6d8"/><circle cx="338" cy="64" r="14" fill="#16316e"/></g>
+ <g data-l="glow"><g fill="#ffe9a8"><rect x="22" y="218" width="40" height="44"/><rect x="69" y="218" width="40" height="44"/><rect x="116" y="218" width="40" height="44"/></g><ellipse cx="89" cy="270" rx="90" ry="10" fill="#ffe9a8" opacity=".35"/><circle cx="177" cy="212" r="10" fill="#ffe9a8" opacity=".5"/></g>
 </svg></div>
 
    <div class="notch"></div>
@@ -453,19 +455,18 @@ const tick=()=>{const n=new Date();$('clock').textContent=n.getHours()+':'+Strin
 drawLines();drawDays();check();render();
 // background variants
 const BG=[
- {id:'cream',n:'Cream',bg:'#F7F3EA',l:[],sw:'#F7F3EA'},
- {id:'fuji',n:'Fuji',bg:'#F7F3EA',l:['skyL','fuji'],o:{fuji:.7},sw:'linear-gradient(#F7F3EA 55%,#a9bfdf 55% 60%,#dfe9f6 60%)'},
- {id:'konbini',n:'Konbini',bg:'#F7F3EA',l:['skyL','fuji','konbini'],o:{fuji:.6,konbini:.85},sw:'linear-gradient(#F7F3EA 50%,#2f6fc4 50% 58%,#eef1f6 58%)'},
- {id:'blue',n:'Blue hour',bg:'#1f4fa0',l:['skyB','stars','fuji'],o:{fuji:.6},sw:'linear-gradient(#0f2350,#5d8fd6)'},
- {id:'combo',n:'All three',bg:'#1f4fa0',l:['skyB','stars','fuji','konbini'],o:{fuji:.55,konbini:.8},sw:'linear-gradient(#0f2350 50%,#2f6fc4 50% 58%,#5d8fd6 58%)'}];
-function setBg(id){const v=BG.find(b=>b.id===id)||BG[0];const sc=$('screen');sc.dataset.bg=v.id;sc.style.background=v.bg;
+ {id:'auto',n:'Auto',sw:'linear-gradient(135deg,#F7F3EA 50%,#1f4fa0 50%)'},
+ {id:'day',n:'Day',bg:'#F7F3EA',l:['skyL','fuji','konbini'],o:{fuji:.6,konbini:.85},sw:'linear-gradient(#e3ecf7 40%,#2f6fc4 40% 50%,#F7F3EA 50%)'},
+ {id:'night',n:'Night',bg:'#1f4fa0',night:1,l:['skyB','stars','moon','fuji','konbini','glow'],o:{fuji:.55,konbini:.8,glow:.9},sw:'linear-gradient(#0f2350 40%,#ffe9a8 40% 50%,#1f4fa0 50%)'},
+ {id:'cream',n:'Plain',bg:'#F7F3EA',l:[],sw:'#F7F3EA'}];
+function setBg(id){let pick=BG.find(b=>b.id===id)||BG[0];const h=new Date().getHours();const v=pick.id==='auto'?BG.find(b=>b.id===(h>=6&&h<18?'day':'night')):pick;const sc=$('screen');sc.dataset.bg=v.night?'blue':v.id;sc.style.background=v.bg;
  document.querySelectorAll('.bgart [data-l]').forEach(g=>{const on=v.l.includes(g.dataset.l);g.style.opacity=on?((v.o||{})[g.dataset.l]??1):0});
- document.querySelectorAll('#bgpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===v.id));
- try{localStorage.setItem('ss-bg',v.id)}catch(e){}
- if(location.hash.slice(1)!==v.id)history.replaceState(null,'','#'+v.id);}
+ document.querySelectorAll('#bgpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===pick.id));
+ try{localStorage.setItem('ss-bg2',pick.id)}catch(e){}
+ if(location.hash.slice(1)!==pick.id)history.replaceState(null,'','#'+pick.id);}
 $('bgpick').innerHTML=BG.map(b=>`<button data-bg="${b.id}" aria-pressed="false"><i style="background:${b.sw}"></i>${b.n}</button>`).join('');
 document.querySelectorAll('#bgpick button').forEach(b=>b.addEventListener('click',()=>{setBg(b.dataset.bg);passBy(1)}));
-let saved='fuji';try{saved=localStorage.getItem('ss-bg')||saved}catch(e){}
+let saved='auto';try{saved=localStorage.getItem('ss-bg2')||saved}catch(e){}
 setBg(BG.some(b=>b.id===location.hash.slice(1))?location.hash.slice(1):saved);
 addEventListener('hashchange',()=>setBg(location.hash.slice(1)));
 
