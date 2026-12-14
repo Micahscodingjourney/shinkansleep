@@ -93,4 +93,18 @@ describe("API", () => {
     const res = await setup().app.request("/v1/devices", post(body));
     expect(res.status).toBe(400);
   });
+
+  it("serves the privacy and support pages for the App Store listing", async () => {
+    const store = new InMemoryDeviceStore();
+    const p = new FakeProvider("jreast", ["tohoku"], () => []);
+    const app = createApp({ aggregator: new StatusAggregator([p], { logger: quiet }), store, supportEmail: "help@<x>.test" });
+    for (const path of ["/privacy", "/support"]) {
+      const res = await app.request(path);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toContain("text/html");
+      const html = await res.text();
+      expect(html).toContain("help@&#60;x&#62;.test");
+      expect(html).not.toContain("help@<x>");
+    }
+  });
 });

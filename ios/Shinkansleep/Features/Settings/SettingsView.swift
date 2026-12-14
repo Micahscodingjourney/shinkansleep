@@ -75,6 +75,7 @@ struct SettingsView: View {
             }
 
             Section {
+                #if DEBUG
                 TextField("http://localhost:8787", text: $settings.backendURLString)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
@@ -89,6 +90,7 @@ struct SettingsView: View {
                         .font(.system(.footnote, design: .rounded))
                         .foregroundStyle(Theme.amber)
                 }
+                #endif
                 Button {
                     checkHealth()
                 } label: {
@@ -106,7 +108,11 @@ struct SettingsView: View {
             } header: {
                 Text("Delay server")
             } footer: {
+                #if DEBUG
                 Text("On a real iPhone, use your Mac's local IP (e.g. http://192.168.1.20:8787) instead of localhost.")
+                #else
+                Text("Live delays come from JR East's public status page, which reports delays of 30 min or more on JR East Shinkansen lines.")
+                #endif
             }
 
             Section {

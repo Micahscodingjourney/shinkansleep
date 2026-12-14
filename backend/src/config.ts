@@ -8,6 +8,8 @@ export interface Config {
   disabledProviders: Set<string>;
   apns: ApnsConfig | null;
   pushIntervalMs: number;
+  /** Contact address shown on the /privacy and /support pages. */
+  supportEmail: string | null;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -28,6 +30,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     mockStatus: env.MOCK_STATUS?.trim() || null,
     disabledProviders: new Set((env.DISABLE_PROVIDERS ?? "").split(",").map((s) => s.trim()).filter(Boolean)),
     apns,
+    supportEmail: env.SUPPORT_EMAIL?.trim() || null,
     pushIntervalMs: Math.max(30_000, Number(env.PUSH_INTERVAL_MS) || 60_000),
   };
 }
