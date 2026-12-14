@@ -4,16 +4,25 @@
 //
 //  The one main screen: next alarm (normal vs adjusted), live line status, and plans.
 //  Swiping a plan card left/right sends a Shinkansen past in that direction.
+//  Behind it all sits the Fuji + konbini scene (day or night) chosen in Settings.
 //
 
 import SwiftUI
 
 struct HomeView: View {
     @Environment(AppServices.self) private var services
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var editorTarget: EditorTarget?
     @State private var showSettings = false
     @State private var passBy = PassByState()
+    /// Re-read every minute so Auto flips between day and night on time.
+    @State private var sceneNow = Date.now
+
+    private var sceneAppearance: SceneAppearance {
+        services.settings.sceneMode.appearance(at: sceneNow)
+    }
 
     var body: some View {
         ScrollView {
@@ -23,6 +32,8 @@ struct HomeView: View {
                 }
                 .onTapGesture { passBy.fire(passBy.direction.opposite) }
                 .accessibilityAction(named: "Send a train past") { passBy.fire(.right) }
+                // Leave room for Fuji and the konbini to show above the card.
+                .padding(.top, sceneAppearance.showsScenery ? 150 : 0)
 
                 LineStatusStrip(lines: watchedLines,
                                 statuses: services.statusCache.statuses,
@@ -34,9 +45,26 @@ struct HomeView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 32)
+            .animation(reduceMotion ? nil : .spring(duration: 0.5), value: sceneAppearance)
         }
         .scrollIndicators(.hidden)
-        .creamBackground()
+        .background {
+            SceneBackground(appearance: sceneAppearance)
+                .ignoresSafeArea()
+        }
+        .environment(\.sceneIsNight, sceneAppearance.isNight)
+        .toolbarColorScheme(sceneAppearance.isNight ? .dark : nil, for: .navigationBar)
+        .task {
+            // Wake at each minute boundary; the loop ends when the view goes away.
+            while !Task.isCancelled {
+                let second = Calendar.current.component(.second, from: .now)
+                try? await Task.sleep(for: .seconds(60 - second))
+                sceneNow = .now
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { sceneNow = .now }
+        }
         .refreshable {
             await services.refresh.refresh(trigger: .manual)
         }
@@ -80,7 +108,7 @@ struct HomeView: View {
         HStack {
             Text("Your trains")
                 .font(.system(.title2, design: .rounded, weight: .bold))
-                .foregroundStyle(Theme.ink)
+                .foregroundStyle(sceneAppearance.isNight ? Color.white : Theme.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
         }
