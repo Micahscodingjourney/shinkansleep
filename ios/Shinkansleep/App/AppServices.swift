@@ -1,0 +1,88 @@
+//
+//  AppServices.swift
+//  Shinkansleep — App
+//
+//  The app's object graph. One instance, shared by SwiftUI (via .environment), the
+//  UIApplicationDelegate (push) and the background-refresh handler.
+//
+
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class AppServices {
+    static let shared = AppServices()
+
+    let settings: AppSettings
+    let planStore: PlanStore
+    let statusCache: StatusCache
+    let alarms: AlarmService
+    let refresh: RefreshCoordinator
+    let push: PushService
+
+    @ObservationIgnored private var started = false
+
+    private init() {
+        let settings = AppSettings()
+        let planStore = PlanStore()
+        let statusCache = StatusCache()
+        let alarms = AlarmService()
+        let refresh = RefreshCoordinator(planStore: planStore, statusCache: statusCache,
+                                         alarms: alarms, settings: settings)
+        let push = PushService(settings: settings, planStore: planStore, alarms: alarms, refresh: refresh)
+        self.settings = settings
+        self.planStore = planStore
+        self.statusCache = statusCache
+        self.alarms = alarms
+        self.refresh = refresh
+        self.push = push
+
+        // After every refresh: queue the next BG refresh and tell the backend our wake times.
+        refresh.onRefreshFinished = { [weak alarms, weak push] in
+            guard let alarms, let push else { return }
+            BackgroundRefresh.scheduleNext(before: BackgroundRefresh.referenceWake(from: Array(alarms.scheduled.values)))
+            await push.syncRegistration()
+        }
+        // An alarm rang and was stopped → schedule the plan's next occurrence.
+        alarms.onAlarmsFinished = { [weak refresh] _ in
+            guard let refresh else { return }
+            Task { await refresh.refresh(trigger: .alarmFinished, fetch: false) }
+        }
+    }
+
+    /// Call once when the UI appears.
+    func start() {
+        guard !started else { return }
+        started = true
+        alarms.refreshAuthorization()
+        alarms.startObserving()
+        Task { await refresh.refresh(trigger: .launch) }
+    }
+
+    // MARK: Plan actions used by the UI
+
+    func save(_ plan: TrainPlan) async {
+        if planStore.plan(id: plan.id) != nil {
+            planStore.update(plan)
+        } else {
+            planStore.add(plan)
+        }
+        if !alarms.isAuthorized {
+            await alarms.requestAuthorization()
+        }
+        await refresh.refresh(trigger: .planChanged, fetch: false)
+    }
+
+    func delete(planID: UUID) async {
+        alarms.cancel(planID: planID)
+        planStore.delete(id: planID)
+        await refresh.refresh(trigger: .planChanged, fetch: false)
+    }
+
+    func setEnabled(_ isEnabled: Bool, planID: UUID) async {
+        planStore.setEnabled(isEnabled, id: planID)
+        if !isEnabled { alarms.cancel(planID: planID) }
+        await refresh.refresh(trigger: .planChanged, fetch: false)
+    }
+}

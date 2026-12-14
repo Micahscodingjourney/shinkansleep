@@ -1,0 +1,25 @@
+//
+//  ShinkansleepApp.swift
+//  Shinkansleep — App
+//
+//  Shinkansen + sleep: an alarm that lets you sleep a little longer when your
+//  Shinkansen is confirmed late. See docs/ARCHITECTURE.md.
+//
+
+import SwiftUI
+
+@main
+struct ShinkansleepApp: App {
+    @UIApplicationDelegateAdaptor(ShinkansleepAppDelegate.self) private var appDelegate
+    @State private var services = AppServices.shared
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(services)
+        }
+        .backgroundTask(.appRefresh(BackgroundRefresh.taskIdentifier)) {
+            await BackgroundRefresh.handleAppRefresh()
+        }
+    }
+}
