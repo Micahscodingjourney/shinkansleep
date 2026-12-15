@@ -51,14 +51,13 @@ final class ScreenshotTests: XCTestCase {
         snapshot("04-Heat", timeWaitingForIdle: 0)
     }
 
-    /// The train editor, opened from the first plan card.
+    /// The train editor for the first train. The app opens it itself (`-openEditor`): the plan
+    /// cards sit below the fold on a 6.9" screen, and a scripted scroll + tap proved flaky.
     func test05AlarmEditor() {
-        let app = launch(["-scene", "day"])
-        waitForDelayedHome(app)
-        let card = app.descendants(matching: .any).matching(identifier: "planCard").firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: 10), "No plan card on Home")
-        card.tap()
-        XCTAssertTrue(app.navigationBars["Edit train"].waitForExistence(timeout: 10), "Editor did not open")
+        let app = launch(["-scene", "day", "-openEditor"])
+        let title = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == 'Edit train' OR identifier == 'Edit train'")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 20), "Editor did not open")
         settle()
         snapshot("05-Alarm-Editor", timeWaitingForIdle: 0)
     }

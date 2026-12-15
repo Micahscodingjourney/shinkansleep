@@ -68,7 +68,7 @@ the note for App Review. Edit the files, then run `upload_metadata`.
 
 - Add or change a shot in `ScreenshotTests.swift`. Name it with a number so it sorts in App Store order.
 - Screenshot mode (`Shinkansleep/App/ScreenshotMode.swift`) is turned on by the `-ShinkansleepScreenshots`
-  launch argument. Options: `-scene day|night|plain`, `-weather off|rain|snow|heat`, `-onboarding`, and
+  launch argument. Options: `-scene day|night|plain`, `-weather off|rain|snow|heat`, `-onboarding`, `-openEditor` (opens the first train's editor), and
   `-passBy <seconds>` to freeze the passing Shinkansen at that moment of its 0.9 s run.
   It uses its own wiped storage with two sample trains and Demo delay on, and never calls AlarmKit,
   so no permission prompt covers the screen. Normal launches are not affected.

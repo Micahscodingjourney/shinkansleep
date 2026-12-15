@@ -75,6 +75,13 @@ struct HomeView: View {
         .environment(\.sceneIsNight, sceneAppearance.isNight)
         .toolbarColorScheme(sceneAppearance.isNight ? .dark : nil, for: .navigationBar)
         .task {
+            // App Store screenshots (`-openEditor`): show the editor for the first train.
+            guard ScreenshotMode.isActive, ScreenshotMode.flag("openEditor"),
+                  let first = services.planStore.plans.first else { return }
+            try? await Task.sleep(for: .seconds(1))
+            editorTarget = .edit(first)
+        }
+        .task {
             // Wake at each minute boundary; the loop ends when the view goes away.
             while !Task.isCancelled {
                 let second = Calendar.current.component(.second, from: .now)
