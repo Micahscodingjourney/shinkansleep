@@ -106,8 +106,12 @@ Dates are ISO-8601 UTC. Line ids are the `ShinkansenLine` raw values.
   `https://traininfo.jreast.co.jp/train_info/e/shinkansen.aspx` (HTML, categorical status,
   only reports delays ≥ 30 min, free text). Parse status + extract "N minutes" if present.
 - **ODPT** (`api.odpt.org`, needs `ODPT_CONSUMER_KEY`): `odpt:TrainInformation` where available.
-- **JR Central/West/Kyushu** (tokaido, sanyo, kyushu, nishiKyushu): no public API → provider
-  stub returning `unknown` (fail-safe) with a TODO; pluggable later.
+- **JR West** (sanyo, hokuriku west of Jōetsumyōkō): `trafficinfo.westjr.co.jp/api/v1/trafficinfo.json`.
+- **JR Central** (tokaido; also sanyo and kyushu through trains): JSON under
+  `traininfo.jr-central.co.jp/shinkansen/var/train_info/`, incl. every running train's delay.
+- **JR Kyushu** (kyushu, nishiKyushu): `www.jrkyushu.co.jp/trains/info/data/IDS2Web.xml`.
+- **JR Hokkaido** (hokkaido): `www3.jrhokkaido.co.jp/webunkou/json/senku/senku_24_en.json`.
+  Details and merge rules: `backend/README.md`.
 - **Mock** provider for demos/tests, driven by env `MOCK_STATUS` JSON.
 Cache results 60 s. Never throw to the client: a failing provider yields `kind: "unknown"`.
 

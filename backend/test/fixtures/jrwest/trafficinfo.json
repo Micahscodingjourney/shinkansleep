@@ -1,0 +1,383 @@
+{
+ "createdAt": "2026-12-15T10:17:11.113433368+09:00",
+ "areaTrafficInfos": [
+  {
+   "id": 4,
+   "iconType": "0000",
+   "isFutureTraffics": false,
+   "dailyData": [
+    {
+     "date": "2026-12-15",
+     "iconType": "0000",
+     "placeTrafficInfos": [
+      {
+       "id": 8,
+       "iconType": "0000",
+       "routeMapUrl": {
+        "overview": "/routemap/routemap_small_s_shinkansen_20261215_20261215101711.gif",
+        "detail": "/routemap/routemap_s_shinkansen_20261215_20261215101711.gif"
+       },
+       "shinkansenTrafficInfos": [
+        {
+         "id": 101,
+         "lineName": "山陽新幹線",
+         "iconIds": [
+          49
+         ],
+         "iconType": "0000",
+         "shinkansenTrafficInfoDetails": [
+          {
+           "trafficId": 15110,
+           "iconType": "0000",
+           "conditionName": "お知らせ",
+           "sections": [
+            {
+             "segment": "山陽新幹線",
+             "conditionName": "お知らせ",
+             "upAndDown": "下り",
+             "startStation": "新大阪",
+             "endStation": "博多"
+            }
+           ],
+           "cause": "地震",
+           "supplementary": "令和８年熊本地震　「みずほ・さくら」号　一部列車　行先変更（熊本行き）",
+           "isChangedDestination": false,
+           "publicationDate": "2026-12-15T04:00:00+09:00",
+           "versionDetail": [
+            {
+             "id": 39919,
+             "title": "令和８年熊本地震　「みずほ・さくら」号　一部列車　行先変更（熊本行き）",
+             "updatedAt": "2026-12-15T04:00:00+09:00",
+             "body": "令和８年熊本地震の影響により、九州新幹線に直通する「みずほ・さくら」号の一部の列車は、当面の間、行き先を熊本行きとして運転しています。\n\n※詳しくは「九州新幹線のご案内（運行情報）」をご覧ください。",
+             "effectLines": [
+              {
+               "id": 101,
+               "lineName": "山陽新幹線",
+               "iconIds": [
+                49
+               ],
+               "sections": [
+                {
+                 "segment": "山陽新幹線",
+                 "conditionName": "お知らせ",
+                 "upAndDown": "下り",
+                 "startStation": "新大阪",
+                 "endStation": "博多"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "noEffectLineTrafficInfos": []
+      }
+     ]
+    },
+    {
+     "date": "2026-12-16",
+     "iconType": "",
+     "placeTrafficInfos": [
+      {
+       "id": 8,
+       "iconType": "",
+       "routeMapUrl": {
+        "overview": "/routemap/default/routemap_small_s_shinkansen.gif",
+        "detail": "/routemap/default/routemap_s_shinkansen.gif"
+       },
+       "shinkansenTrafficInfos": [],
+       "noEffectLineTrafficInfos": []
+      }
+     ]
+    },
+    {
+     "date": "2026-12-17",
+     "iconType": "",
+     "placeTrafficInfos": [
+      {
+       "id": 8,
+       "iconType": "",
+       "routeMapUrl": {
+        "overview": "/routemap/default/routemap_small_s_shinkansen.gif",
+        "detail": "/routemap/default/routemap_s_shinkansen.gif"
+       },
+       "shinkansenTrafficInfos": [],
+       "noEffectLineTrafficInfos": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "iconType": "0003",
+   "isFutureTraffics": false,
+   "dailyData": [
+    {
+     "date": "2026-12-15",
+     "iconType": "0003",
+     "placeTrafficInfos": [
+      {
+       "id": 9,
+       "iconType": "0003",
+       "routeMapUrl": {
+        "overview": "/routemap/routemap_small_h_shinkansen_20261215_20261215101711.gif",
+        "detail": "/routemap/routemap_h_shinkansen_20261215_20261215101711.gif"
+       },
+       "shinkansenTrafficInfos": [
+        {
+         "id": 103,
+         "lineName": "北陸新幹線",
+         "iconIds": [
+          49
+         ],
+         "iconType": "0003",
+         "shinkansenTrafficInfoDetails": [
+          {
+           "trafficId": 15113,
+           "iconType": "0003",
+           "conditionName": "一部列車遅延",
+           "sections": [
+            {
+             "conditionName": "一部列車遅延",
+             "upAndDown": "上り",
+             "startStation": "敦賀",
+             "endStation": "富山"
+            }
+           ],
+           "cause": "接続待ち合わせ",
+           "isChangedDestination": false,
+           "publicationDate": "2026-12-15T10:14:00+09:00",
+           "versionDetail": [
+            {
+             "id": 39956,
+             "title": "【北陸新幹線】接続待ち合わせによる列車の遅れ",
+             "updatedAt": "2026-12-15T10:14:00+09:00",
+             "body": "敦賀駅での特急列車からの接続待ち合わせによる運転状況は次の通りです。\n\n【敦賀・金沢⇒東京方面】\n・はくたか５６０号（東京行き）　約１０分遅れ\n\n【敦賀⇒金沢・富山方面】\n・つるぎ４号（富山行き）　約２０分遅れ\n・つるぎ６号（富山行き）　約４０分遅れ\n・つるぎ８号（富山行き）　約２０分遅れ\n\n※遅延時分が変わる場合がありますのでご注意ください。",
+             "effectLines": [
+              {
+               "id": 103,
+               "lineName": "北陸新幹線",
+               "iconIds": [
+                49
+               ],
+               "sections": [
+                {
+                 "conditionName": "一部列車遅延",
+                 "upAndDown": "上り",
+                 "startStation": "敦賀",
+                 "endStation": "富山"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "id": 39955,
+             "title": "【北陸新幹線】接続待ち合わせによる列車の遅れ",
+             "updatedAt": "2026-12-15T10:13:00+09:00",
+             "body": "敦賀駅での特急列車からの接続待ち合わせによる運転状況は次の通りです。\n\n【敦賀・金沢⇒東京方面】\n・はくたか５６０号（東京行き）　約１０分遅れ\n\n【敦賀⇒金沢・富山方面】\n・つるぎ４号（富山行き）　約２０分遅れ\n・つるぎ６号（富山行き）　約４０分遅れ\n・つるぎ８号（富山行き）　約２０分の遅れ見込み\n\n※遅延時分が変わる場合がありますのでご注意ください。",
+             "effectLines": [
+              {
+               "id": 103,
+               "lineName": "北陸新幹線",
+               "iconIds": [
+                49
+               ],
+               "sections": [
+                {
+                 "conditionName": "一部列車遅延",
+                 "upAndDown": "上り",
+                 "startStation": "敦賀",
+                 "endStation": "富山"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "id": 39954,
+             "title": "【北陸新幹線】接続待ち合わせによる列車の遅れ",
+             "updatedAt": "2026-12-15T09:59:00+09:00",
+             "body": "敦賀駅での特急列車からの接続待ち合わせによる運転状況は次の通りです。\n\n【敦賀⇒金沢・富山方面】\n・つるぎ４号（富山行き）　約２０分遅れ\n・つるぎ６号（富山行き）　約４０分遅れ\n・つるぎ８号（富山行き）　約２０分の遅れ見込み\n\n※遅延時分が変わる場合がありますのでご注意ください。",
+             "effectLines": [
+              {
+               "id": 103,
+               "lineName": "北陸新幹線",
+               "iconIds": [
+                49
+               ],
+               "sections": [
+                {
+                 "conditionName": "一部列車遅延",
+                 "upAndDown": "上り",
+                 "startStation": "敦賀",
+                 "endStation": "富山"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "id": 39953,
+             "title": "【北陸新幹線】接続待ち合わせによる列車の遅れ",
+             "updatedAt": "2026-12-15T09:55:00+09:00",
+             "body": "敦賀駅での特急列車からの接続待ち合わせによる運転状況は次の通りです。\n\n【敦賀⇒金沢・富山方面】\n・つるぎ４号（富山行き）　約２０分遅れ\n・つるぎ６号（富山行き）　約４０分の遅れ見込み\n・つるぎ８号（富山行き）　約２０分の遅れ見込み\n\n※遅延時分が変わる場合がありますのでご注意ください。",
+             "effectLines": [
+              {
+               "id": 103,
+               "lineName": "北陸新幹線",
+               "iconIds": [
+                49
+               ],
+               "sections": [
+                {
+                 "conditionName": "一部列車遅延",
+                 "upAndDown": "上り",
+                 "startStation": "敦賀",
+                 "endStation": "富山"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "id": 39951,
+             "title": "【北陸新幹線】接続待ち合わせによる列車の遅れ",
+             "updatedAt": "2026-12-15T09:42:00+09:00",
+             "body": "敦賀駅での特急列車からの接続待ち合わせによる運転状況は次の通りです。\n\n【敦賀⇒金沢・富山方面】\n・つるぎ４号（富山行き）　約２０分遅れ\n・つるぎ６号（富山行き）　約４０分の遅れ見込み\n・つるぎ８号（富山行き）　約１５分の遅れ見込み\n\n※遅延時分が変わる場合がありますのでご注意ください。",
+             "effectLines": [
+              {
+               "id": 103,
+               "lineName": "北陸新幹線",
+               "iconIds": [
+                49
+               ],
+               "sections": [
+                {
+                 "conditionName": "一部列車遅延",
+                 "upAndDown": "上り",
+                 "startStation": "敦賀",
+                 "endStation": "富山"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "id": 39939,
+             "title": "【北陸新幹線】接続待ち合わせによる列車の遅れ",
+             "updatedAt": "2026-12-15T09:02:00+09:00",
+             "body": "敦賀駅での特急列車からの接続待ち合わせによる運転状況は次の通りです。\n\n【敦賀⇒金沢・富山方面】\n・つるぎ２号（富山行き）　約１０分遅れ\n・つるぎ４号（富山行き）　約２０分遅れ\n・つるぎ６号（富山行き）　約２０分の遅れ見込み\n・つるぎ８号（富山行き）　約１５分の遅れ見込み\n\n※遅延時分が変わる場合がありますのでご注意ください。",
+             "effectLines": [
+              {
+               "id": 103,
+               "lineName": "北陸新幹線",
+               "iconIds": [
+                49
+               ],
+               "sections": [
+                {
+                 "conditionName": "一部列車遅延",
+                 "upAndDown": "上り",
+                 "startStation": "敦賀",
+                 "endStation": "富山"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "id": 39936,
+             "title": "【北陸新幹線】接続待ち合わせによる列車の遅れ",
+             "updatedAt": "2026-12-15T08:24:00+09:00",
+             "body": "敦賀駅での特急列車からの接続待ち合わせによる運転状況は次の通りです。\n\n【敦賀⇒金沢・富山方面】\n・つるぎ２号（富山行き）　約１０分遅れ\n・つるぎ４号（富山行き）　約２０分の遅れ見込み\n・つるぎ６号（富山行き）　約２０分の遅れ見込み\n・つるぎ８号（富山行き）　約１５分の遅れ見込み\n\n※遅延時分が変わる場合がありますのでご注意ください。",
+             "effectLines": [
+              {
+               "id": 103,
+               "lineName": "北陸新幹線",
+               "iconIds": [
+                49
+               ],
+               "sections": [
+                {
+                 "conditionName": "一部列車遅延",
+                 "upAndDown": "上り",
+                 "startStation": "敦賀",
+                 "endStation": "富山"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "id": 39926,
+             "title": "【北陸新幹線】接続待ち合わせによる遅れ見込み",
+             "updatedAt": "2026-12-15T07:13:00+09:00",
+             "body": "敦賀駅での特急列車からの接続待ち合わせによる運転状況は次の通りです。\n\n【敦賀⇒金沢・富山方面】\n・つるぎ２号（富山行き）　約１０分の遅れ見込み\n・つるぎ４号（富山行き）　約２０分の遅れ見込み\n・つるぎ６号（富山行き）　約２０分の遅れ見込み\n・つるぎ８号（富山行き）　約１５分の遅れ見込み\n\n※遅延時分が変わる場合がありますのでご注意ください。",
+             "effectLines": [
+              {
+               "id": 103,
+               "lineName": "北陸新幹線",
+               "iconIds": [
+                49
+               ],
+               "sections": [
+                {
+                 "conditionName": "遅れ見込み",
+                 "upAndDown": "上り",
+                 "startStation": "敦賀",
+                 "endStation": "富山"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ],
+       "noEffectLineTrafficInfos": []
+      }
+     ]
+    },
+    {
+     "date": "2026-12-16",
+     "iconType": "",
+     "placeTrafficInfos": [
+      {
+       "id": 9,
+       "iconType": "",
+       "routeMapUrl": {
+        "overview": "/routemap/default/routemap_small_h_shinkansen.gif",
+        "detail": "/routemap/default/routemap_h_shinkansen.gif"
+       },
+       "shinkansenTrafficInfos": [],
+       "noEffectLineTrafficInfos": []
+      }
+     ]
+    },
+    {
+     "date": "2026-12-17",
+     "iconType": "",
+     "placeTrafficInfos": [
+      {
+       "id": 9,
+       "iconType": "",
+       "routeMapUrl": {
+        "overview": "/routemap/default/routemap_small_h_shinkansen.gif",
+        "detail": "/routemap/default/routemap_h_shinkansen.gif"
+       },
+       "shinkansenTrafficInfos": [],
+       "noEffectLineTrafficInfos": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

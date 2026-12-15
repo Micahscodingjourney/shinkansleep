@@ -1,0 +1,35 @@
+{
+  "suspensionInfoIsEnabled" : true,
+  "suspensionInfo" : {
+    "datetime" : 1797297493,
+    "bounds" : {
+      "1" : [ ],
+      "2" : [ {
+        "train" : "10",
+        "trainNumber" : "613",
+        "partFlag" : true,
+        "stopSection" : {
+          "start" : "51",
+          "end" : "56"
+        }
+      }, {
+        "train" : "11",
+        "trainNumber" : "769",
+        "partFlag" : true,
+        "stopSection" : {
+          "start" : "51",
+          "end" : "56"
+        }
+      }, {
+        "train" : "11",
+        "trainNumber" : "771",
+        "partFlag" : true,
+        "stopSection" : {
+          "start" : "51",
+          "end" : "56"
+        }
+      } ]
+    }
+  },
+  "plannedSuspensionIsEnabled" : true
+}

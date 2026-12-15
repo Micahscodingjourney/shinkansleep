@@ -13,7 +13,7 @@ Line ids are the `ShinkansenLine` raw values:
 | `kind` | `"normal" \| "delayed" \| "suspended" \| "notice" \| "unknown"` | `notice` = operator message that is neither a delay nor a suspension (e.g. fewer cars) |
 | `delayMinutes` | int \| null | best estimate (largest number in the operator text); `null` when the source gives none. JR East only reports delays ≥ 30 min. |
 | `message` | string \| null | operator text (English when available) or an explanation for `unknown` |
-| `source` | string | `jreast`, `odpt`, `mock`, `unsupported`, or `none` |
+| `source` | string | `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `odpt`, `mock`, or `none` |
 | `fetchedAt` | string | when the backend fetched the source data. May be up to 10 min old if the source is briefly failing; the app must treat data older than 10 min as stale. |
 
 `unknown` means "do not shift the alarm" (no feed for this line, source failing, or ambiguous).
@@ -29,9 +29,9 @@ curl http://localhost:8787/v1/status
 {
   "generatedAt": "2026-12-14T21:50:00.000Z",
   "lines": [
-    { "line": "tokaido", "kind": "unknown", "delayMinutes": null,
-      "message": "No public live status feed from JR Central yet; your alarm will ring at the normal time.",
-      "source": "unsupported", "fetchedAt": "2026-12-14T21:50:00.000Z" },
+    { "line": "tokaido", "kind": "normal", "delayMinutes": null,
+      "message": "Operating normally. 70 trains running; typical delay 0 min, longest 3 min",
+      "source": "jrcentral", "fetchedAt": "2026-12-14T21:49:30.000Z" },
     { "line": "tohoku", "kind": "normal", "delayMinutes": null,
       "message": "Normal operation", "source": "jreast", "fetchedAt": "2026-12-14T21:49:30.000Z" },
     { "line": "yamagata", "kind": "delayed", "delayMinutes": 40,

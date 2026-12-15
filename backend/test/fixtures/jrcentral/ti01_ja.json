@@ -1,0 +1,14 @@
+{
+  "screen" : {
+    "tableLayoutFlag" : false,
+    "message" : null,
+    "noticeList" : [ {
+      "noticeTitle" : "■山陽新幹線　一部列車の行先変更及び区間運休について■（１２月１５日　５時００分現在）",
+      "contents" : "令和８年熊本地震の影響により、山陽新幹線から九州新幹線に直通する一部の列車で、行先変更及び区間運休が発生しています。<br>詳細は、ＪＲ西日本及びＪＲ九州のホームページでご確認ください。",
+      "links" : [ "<a href=\"https://trafficinfo.westjr.co.jp/sanyo.html\">JR西日本列車運行情報（山陽新幹線等）</a>", "<a href=\"https://www.jrkyushu.co.jp/trains/info\">JR九州運行状況（九州新幹線等）</a>" ],
+      "pdfFlag" : false,
+      "pdfTitle" : null,
+      "pdfFile" : null
+    } ]
+  }
+}

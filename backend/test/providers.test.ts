@@ -1,23 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { MockProvider } from "../src/providers/mock.js";
 import { OdptProvider, parseOdpt, railwayToLine } from "../src/providers/odpt.js";
-import { UnsupportedProvider } from "../src/providers/unsupported.js";
 import { buildProviders } from "../src/services.js";
 import { loadConfig } from "../src/config.js";
 
 const at = new Date("2026-12-14T21:50:00Z");
-
-describe("UnsupportedProvider", () => {
-  it("returns unknown for tokaido/sanyo/kyushu/nishiKyushu with an explanation", async () => {
-    const res = await new UnsupportedProvider(undefined, () => at).fetchStatuses();
-    expect(res.map((r) => r.line)).toEqual(["tokaido", "sanyo", "kyushu", "nishiKyushu"]);
-    for (const r of res) {
-      expect(r.kind).toBe("unknown");
-      expect(r.message).toMatch(/No public live status feed/);
-    }
-    expect(res[0]!.message).toMatch(/JR Central/);
-  });
-});
 
 describe("MockProvider", () => {
   it("accepts object form", async () => {
@@ -73,8 +60,12 @@ describe("OdptProvider", () => {
 
 describe("buildProviders", () => {
   it("skips ODPT without a key and adds mock when configured", () => {
-    expect(buildProviders(loadConfig({})).map((p) => p.name)).toEqual(["jreast", "unsupported"]);
-    const cfg = loadConfig({ ODPT_CONSUMER_KEY: "k", MOCK_STATUS: '{"tohoku":{"kind":"normal"}}', DISABLE_PROVIDERS: "jreast" });
-    expect(buildProviders(cfg).map((p) => p.name)).toEqual(["mock", "odpt", "unsupported"]);
+    expect(buildProviders(loadConfig({})).map((p) => p.name)).toEqual(["jrwest", "jrcentral", "jrkyushu", "jrhokkaido", "jreast"]);
+    const cfg = loadConfig({
+      ODPT_CONSUMER_KEY: "k",
+      MOCK_STATUS: '{"tohoku":{"kind":"normal"}}',
+      DISABLE_PROVIDERS: "jreast,jrwest,jrcentral,jrkyushu,jrhokkaido",
+    });
+    expect(buildProviders(cfg).map((p) => p.name)).toEqual(["mock", "odpt"]);
   });
 });

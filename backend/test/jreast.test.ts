@@ -6,7 +6,8 @@ const at = new Date("2026-12-14T21:50:00Z");
 const fixture = readFileSync(new URL("./fixtures/jreast-shinkansen.html", import.meta.url), "utf8");
 const byLine = (html: string) => Object.fromEntries(parseJrEastHtml(html, at).map((s) => [s.line, s]));
 
-describe("parseJrEastHtml — fixture", () => {
+// Real page saved from traininfo.jreast.co.jp on 2026-12-15 10:17 JST (all lines normal).
+describe("parseJrEastHtml — real page", () => {
   const s = byLine(fixture);
 
   it("returns all JR East lines incl. hokkaido, all sourced from jreast", () => {
@@ -17,22 +18,31 @@ describe("parseJrEastHtml — fixture", () => {
     }
   });
 
-  it("maps each row to the right kind", () => {
-    expect(s.tohoku).toMatchObject({ kind: "normal", delayMinutes: null });
-    expect(s.joetsu).toMatchObject({ kind: "normal", delayMinutes: null });
-    expect(s.yamagata).toMatchObject({ kind: "delayed", delayMinutes: 40 });
-    expect(s.akita).toMatchObject({ kind: "suspended", delayMinutes: null });
-    expect(s.hokuriku!.kind).toBe("notice");
+  it("every line is normal, with a clean message", () => {
+    for (const line of ["tohoku", "yamagata", "akita", "joetsu", "hokuriku"]) {
+      expect(s[line]).toMatchObject({ kind: "normal", delayMinutes: null, message: "Normal operation" });
+    }
   });
 
-  it("ignores <script> text and menu links", () => {
-    expect(s.tohoku!.message).not.toMatch(/delayed/i);
-    expect(s.yamagata!.message).toMatch(/Fukushima and Shinjo/);
+  it("regression: the intro paragraph naming 'Akita Shinkansen' is not read as Akita's status", () => {
+    expect(s.akita!.message).not.toMatch(/30 minutes|Delay certificate/);
   });
 
-  it("hokkaido shares tohoku status", () => {
-    expect(s.hokkaido!.kind).toBe(s.tohoku!.kind);
+  it("hokkaido shares tohoku status (the footer link to JR Hokkaido is ignored)", () => {
+    expect(s.hokkaido!.kind).toBe("normal");
     expect(s.hokkaido!.message).toMatch(/Shares T.hoku/);
+    expect(s.hokkaido!.message).not.toMatch(/Opens in a new window/);
+  });
+
+  it("reads a delayed row in the same markup", () => {
+    // The real page with Yamagata's status box swapped for a delay (no live delay was on the page that day).
+    const row = /(Yamagata Shinkansen<\/span>[\s\S]*?<div class="rosen_infoBox">)[\s\S]*?(<\/div>\s*<\/div>\s*<\/div>)/;
+    const html = fixture.replace(row, '$1<div class="status delay"><p class="statusIcon"><img src="/x.svg" alt="Delays"></p><p>Delays of up to 40 minutes between Fukushima and Shinjo due to snow.</p></div>$2');
+    expect(html).not.toBe(fixture);
+    const r = byLine(html);
+    expect(r.yamagata).toMatchObject({ kind: "delayed", delayMinutes: 40 });
+    expect(r.yamagata!.message).toMatch(/Fukushima and Shinjo/);
+    expect(r.tohoku!.kind).toBe("normal");
   });
 });
 

@@ -67,6 +67,23 @@ describe("StatusAggregator", () => {
     expect(snap.lines.find((l) => l.line === "tohoku")!).toMatchObject({ kind: "delayed", source: "odpt" });
   });
 
+  it("a disruption from a later provider beats an earlier provider's normal/notice", async () => {
+    const west = new FakeProvider("jrwest", ["hokuriku", "sanyo"], () => [status("hokuriku", "normal", null, "jrwest"), status("sanyo", "notice", null, "jrwest")]);
+    const east = new FakeProvider("jreast", ["hokuriku"], () => [status("hokuriku", "delayed", 40, "jreast")]);
+    const central = new FakeProvider("jrcentral", ["sanyo"], () => [status("sanyo", "normal", null, "jrcentral")]);
+    const snap = await new StatusAggregator([west, central, east], { logger: quiet }).getAll();
+    expect(snap.lines.find((l) => l.line === "hokuriku")!).toMatchObject({ kind: "delayed", source: "jreast" });
+    // notice and normal rank the same: priority order decides
+    expect(snap.lines.find((l) => l.line === "sanyo")!).toMatchObject({ kind: "notice", source: "jrwest" });
+  });
+
+  it("an authoritative provider (mock) wins even over a disruption", async () => {
+    const mock = Object.assign(new FakeProvider("mock", ["tohoku"], () => [status("tohoku", "normal", null, "mock")]), { authoritative: true });
+    const real = new FakeProvider("jreast", ["tohoku"], () => [status("tohoku", "suspended", null, "jreast")]);
+    const snap = await new StatusAggregator([mock, real], { logger: quiet }).getAll();
+    expect(snap.lines.find((l) => l.line === "tohoku")!.source).toBe("mock");
+  });
+
   it("times out slow providers", async () => {
     const p = new FakeProvider("slow", ["tohoku"], () => new Promise(() => {}));
     // provider ignores the abort signal entirely; aggregator must still settle

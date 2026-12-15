@@ -1,0 +1,10 @@
+{
+  "suspensionInfoIsEnabled" : true,
+  "serviceStatusInfo" : {
+    "datetime" : 1797297480,
+    "updateFlag" : false,
+    "serviceStatusIsEnabled" : false,
+    "serviceHistoryIsEnabled" : false,
+    "data" : [ ]
+  }
+}
