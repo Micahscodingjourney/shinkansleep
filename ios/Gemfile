@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+# App Store screenshots, metadata and TestFlight uploads. See fastlane/README.md.
+gem "fastlane", "~> 2.230"
