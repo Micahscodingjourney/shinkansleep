@@ -20,7 +20,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
     # Set your team here or in Xcode > Signing & Capabilities.
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: "PQ9B59WU25"
 
 targets:
   Shinkansleep:
@@ -52,8 +52,8 @@ targets:
         Debug:
           SHINKANSLEEP_BACKEND_URL: "http://localhost:8787"
         Release:
-          # The hosted delay server (HTTPS). Replace before archiving for TestFlight / the App Store.
-          SHINKANSLEEP_BACKEND_URL: "https://CHANGE-ME.example.com"
+          # The hosted delay server (HTTPS, Render).
+          SHINKANSLEEP_BACKEND_URL: "https://shinkansleep.onrender.com"
     preBuildScripts:
       - name: Check release backend URL
         basedOnDependencyAnalysis: false
