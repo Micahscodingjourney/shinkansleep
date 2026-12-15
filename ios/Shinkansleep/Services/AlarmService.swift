@@ -140,7 +140,12 @@ enum AlarmKitBridge {
             tintColor: Color(red: 0x1F / 255, green: 0x4F / 255, blue: 0xA0 / 255)
         )
         // AlarmKit plays a bundled file only when the name includes its extension.
-        let sound: AlertConfiguration.AlertSound = soundFile.map { .named($0) } ?? .default
+        let sound: AlertConfiguration.AlertSound
+        if let soundFile {
+            sound = .named(soundFile)
+        } else {
+            sound = .default
+        }
 
         let configuration = AlarmManager.AlarmConfiguration<ShinkansleepAlarmMetadata>(
             countdownDuration: countdown,
