@@ -1,0 +1,21 @@
+{
+  "id": "tohoku-power-en",
+  "line": "tohoku",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "suspended",
+    "delayMinutes": null,
+    "message": "Due to a power outage between Omiya and Utsunomiya, service on the Tohoku Shinkansen is suspended."
+  },
+  "notices": [],
+  "expected": {
+    "cause": "power",
+    "forbiddenClaims": [
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

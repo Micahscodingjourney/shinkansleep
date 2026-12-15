@@ -1,0 +1,41 @@
+{
+ "key": "f030f9b9df6cafa49d243f88",
+ "model": "claude-opus-5-5",
+ "producer": "simulated",
+ "recordedAt": "2026-12-15T21:32:45.035Z",
+ "response": {
+  "id": "msg_sim_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_1_0",
+    "name": "search_similar_incidents",
+    "input": {
+     "query": "Due to a signal problem at Okayama Station, trains are running up to 35 minutes late.",
+     "line": "sanyo",
+     "cause": "signal"
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_1_1",
+    "name": "get_clearance_stats",
+    "input": {
+     "line": "sanyo",
+     "cause": "signal"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 3400,
+   "output_tokens": 180,
+   "cache_read_input_tokens": 2100,
+   "cache_creation_input_tokens": 0
+  }
+ }
+}

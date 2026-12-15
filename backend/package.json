@@ -7,10 +7,16 @@
     "start": "node dist/server.js",
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eval": "tsx eval/run.ts",
+    "eval:record": "tsx eval/run.ts --record",
+    "eval:live": "tsx eval/run.ts --live",
+    "ml:backtest": "tsx eval/ml.ts backtest",
+    "ml:train": "tsx eval/ml.ts train"
   },
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@hono/node-server": "^2.1.12",
     "cheerio": "^1.2.0",
     "hono": "^5.0.3",

@@ -1,0 +1,59 @@
+# Nightly delay-model retrain (docs/AI.md 3.9). Render free instances sleep and have no persistent
+# disk, so an in-process timer is not enough: this calls POST /v1/admin/retrain at 03:30 JST, which
+# trains in-process, runs the backtest and regression guard, stores the artifact in Postgres
+# (kv_store) and also re-scores crowd reporter reputation and rebuilds the incident index.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   SHINKANSLEEP_URL  e.g. https://shinkansleep.onrender.com
+#   ADMIN_TOKEN       same value as the ADMIN_TOKEN env var on Render
+# Without them the job prints a notice and succeeds.
+name: Nightly retrain
+
+on:
+  schedule:
+    - cron: "30 18 * * *" # 03:30 JST
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: retrain
+  cancel-in-progress: false
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Retrain the delay model
+        env:
+          SHINKANSLEEP_URL: ${{ secrets.SHINKANSLEEP_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          if [ -z "$SHINKANSLEEP_URL" ] || [ -z "$ADMIN_TOKEN" ]; then
+            echo "::notice::SHINKANSLEEP_URL or ADMIN_TOKEN secret not set; skipping retrain."
+            exit 0
+          fi
+          url="${SHINKANSLEEP_URL%/}/v1/admin/retrain"
+          # Wake a sleeping instance first (boot can take ~1 min).
+          curl -sS -o /dev/null --max-time 120 "${SHINKANSLEEP_URL%/}/healthz" || true
+          for attempt in 1 2 3 4; do
+            code=$(curl -sS -o response.json -w '%{http_code}' --max-time 600 \
+              -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "$url" || echo "000")
+            echo "attempt $attempt: HTTP $code"
+            if [ "$code" = "200" ]; then
+              jq '{status, version, previousVersion, rows, serving, shipGate, regression, durationMs, reputation}' response.json 2>/dev/null || cat response.json
+              exit 0
+            fi
+            if [ "$code" = "401" ] || [ "$code" = "404" ]; then
+              echo "::error::/v1/admin/retrain answered $code. Check that ADMIN_TOKEN is set on Render and matches the GitHub secret."
+              exit 1
+            fi
+            if [ "$code" = "409" ]; then
+              echo "::notice::a retrain is already running."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::warning::retrain failed after 4 attempts (instance down or deploying)."
+          exit 1

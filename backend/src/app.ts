@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { Snapshot, StatusAggregator } from "./aggregator.js";
 import { type HistoryRouteDeps, registerHistoryRoutes } from "./history/routes.js";
 import { withTimeout } from "./http/auth.js";
+import { type AiRouteDeps, registerAiRoutes } from "./ai/routes.js";
+import { type ForecastRouteDeps, registerForecastRoutes } from "./ml/routes.js";
 import { registerReportRoutes } from "./reports/routes.js";
 import type { ReportService } from "./reports/service.js";
 import type { ReportSummary } from "./reports/summary.js";
@@ -34,6 +36,10 @@ export interface AppDeps {
   history?: Omit<HistoryRouteDeps, "now"> | null;
   /** Crowd reports (/v1/reports*), and the additive `crowd` field on /v1/status. Omitted → 404 / no field. */
   reports?: ReportService | null;
+  /** Delay forecasts (/v1/forecast) and model admin (/v1/admin/*). Omitted → 404. */
+  forecast?: Omit<ForecastRouteDeps, "now"> | null;
+  /** Disruption analyst (/v1/disruptions/:line) and crowd fusion (/v1/crowd/:line). Omitted → 404. */
+  ai?: AiRouteDeps | null;
 }
 
 /** Additive, informational field on LineStatus; only present when the line has recent reports. */
@@ -56,7 +62,7 @@ async function withCrowd<T extends LineStatus>(lines: T[], reports: ReportServic
   });
 }
 
-export function createApp({ aggregator, store, now = () => new Date(), supportEmail = null, history = null, reports = null }: AppDeps) {
+export function createApp({ aggregator, store, now = () => new Date(), supportEmail = null, history = null, reports = null, forecast = null, ai = null }: AppDeps) {
   const app = new Hono();
   app.use("*", cors());
 
@@ -100,6 +106,8 @@ export function createApp({ aggregator, store, now = () => new Date(), supportEm
 
   if (history) registerHistoryRoutes(app, { ...history, now });
   if (reports) registerReportRoutes(app, reports);
+  if (forecast) registerForecastRoutes(app, { ...forecast, now });
+  if (ai) registerAiRoutes(app, ai);
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((err, c) => {

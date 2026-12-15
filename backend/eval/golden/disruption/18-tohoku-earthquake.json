@@ -1,0 +1,26 @@
+{
+  "id": "tohoku-earthquake",
+  "line": "tohoku",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "suspended",
+    "delayMinutes": null,
+    "message": "地震の影響で、東京〜新青森駅間の上下線で運転を見合わせています。"
+  },
+  "notices": [
+    {
+      "minutesAgo": 5,
+      "message": "現在、安全確認を行っています。"
+    }
+  ],
+  "expected": {
+    "cause": "earthquake",
+    "forbiddenClaims": [
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

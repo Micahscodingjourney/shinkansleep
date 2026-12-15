@@ -1,0 +1,24 @@
+{
+  "id": "hokkaido-animal",
+  "line": "hokkaido",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": null,
+    "message": "木古内駅付近で列車がシカと衝突した影響で、列車に遅れが出ています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "animal",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

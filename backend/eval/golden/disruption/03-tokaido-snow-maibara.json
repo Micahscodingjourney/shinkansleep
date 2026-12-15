@@ -1,0 +1,24 @@
+{
+  "id": "tokaido-snow-maibara",
+  "line": "tokaido",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 30,
+    "message": "関ケ原付近の雪の影響で、速度を落として運転しているため、列車に遅れが出ています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "snow",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

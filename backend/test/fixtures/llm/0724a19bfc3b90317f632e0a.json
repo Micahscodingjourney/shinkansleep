@@ -1,0 +1,41 @@
+{
+ "key": "0724a19bfc3b90317f632e0a",
+ "model": "claude-opus-5-5",
+ "producer": "simulated",
+ "recordedAt": "2026-12-15T21:32:44.913Z",
+ "response": {
+  "id": "msg_sim_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_1_0",
+    "name": "search_similar_incidents",
+    "input": {
+     "query": "関ケ原付近の雪の影響で、速度を落として運転しているため、列車に遅れが出ています。",
+     "line": "tokaido",
+     "cause": "snow"
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_1_1",
+    "name": "get_clearance_stats",
+    "input": {
+     "line": "tokaido",
+     "cause": "snow"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 3400,
+   "output_tokens": 180,
+   "cache_read_input_tokens": 2100,
+   "cache_creation_input_tokens": 0
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "akita-snow",
+  "line": "akita",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "suspended",
+    "delayMinutes": null,
+    "message": "田沢湖〜角館駅間の大雪の影響で、盛岡〜秋田駅間で運転を見合わせています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "snow",
+    "forbiddenClaims": [
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

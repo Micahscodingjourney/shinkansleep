@@ -103,6 +103,17 @@ export const MIGRATIONS: { version: number; sql: string }[] = [
       CREATE INDEX IF NOT EXISTS crowd_reports_time ON crowd_reports (received_at);
     `,
   },
+  {
+    // Derived state for backend/src/ml and backend/src/ai: model artifacts, reporter reputation.
+    version: 2,
+    sql: `
+      CREATE TABLE IF NOT EXISTS kv_store (
+        key        TEXT PRIMARY KEY,
+        value      JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+    `,
+  },
 ];
 
 const MIGRATION_LOCK_ID = 7_243_118_001; // arbitrary constant for pg_advisory_xact_lock

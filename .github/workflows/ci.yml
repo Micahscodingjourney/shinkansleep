@@ -18,6 +18,10 @@ jobs:
           npm ci
           npx tsc --noEmit
           npm test
+      - name: Offline AI/ML eval (recorded fixtures, no network)
+        if: hashFiles('backend/package.json') != ''
+        working-directory: backend
+        run: npm run eval
       - name: No backend yet
         if: hashFiles('backend/package.json') == ''
         run: echo "backend/ not on this branch; skipping"

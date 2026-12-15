@@ -1,0 +1,24 @@
+{
+  "id": "yamagata-snow-en",
+  "line": "yamagata",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": null,
+    "message": "Heavy snow between Fukushima and Yonezawa is delaying Tsubasa trains."
+  },
+  "notices": [],
+  "expected": {
+    "cause": "snow",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

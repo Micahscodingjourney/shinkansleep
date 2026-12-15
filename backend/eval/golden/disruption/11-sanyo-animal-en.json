@@ -1,0 +1,24 @@
+{
+  "id": "sanyo-animal-en",
+  "line": "sanyo",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 20,
+    "message": "A train hit an animal between Tokuyama and Shin-Yamaguchi. Some trains are delayed by up to 20 minutes."
+  },
+  "notices": [],
+  "expected": {
+    "cause": "animal",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

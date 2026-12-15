@@ -1,0 +1,24 @@
+{
+  "id": "tohoku-wind",
+  "line": "tohoku",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": null,
+    "message": "強風の影響で、仙台〜盛岡駅間で速度を落として運転しています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "wind",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

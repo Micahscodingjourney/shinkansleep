@@ -1,0 +1,24 @@
+{
+  "id": "tohoku-snow",
+  "line": "tohoku",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 40,
+    "message": "盛岡駅付近の大雪の影響で、東北新幹線の一部列車に遅れが出ています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "snow",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}
