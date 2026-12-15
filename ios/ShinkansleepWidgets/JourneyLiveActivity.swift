@@ -71,6 +71,13 @@ struct JourneyLiveActivity: Widget {
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
                             }
+                            if !state.isNight {
+                                // Opens the app's rider-report sheet for this line.
+                                Link(destination: PlatformLink.report(attributes.line)) {
+                                    Label("Report", systemImage: "megaphone.fill")
+                                        .font(.system(.caption2, design: .rounded, weight: .semibold))
+                                }
+                            }
                         }
                     }
                 }
