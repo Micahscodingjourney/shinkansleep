@@ -1,4 +1,10 @@
 import { serve } from "@hono/node-server";
+import { anthropicClient } from "./ai/llm.js";
+import { CrowdService, DisruptionService } from "./ai/service.js";
+import { KvModelArtifactStore } from "./ml/artifact.js";
+import { DelayPredictor } from "./ml/predictor.js";
+import { retrain } from "./ml/train.js";
+import { OpenMeteoForecastClient } from "./ml/weatherForecast.js";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { HistoryRecorder } from "./history/recorder.js";
@@ -25,6 +31,28 @@ const recorder = new HistoryRecorder(storage.history, aggregator, {
 });
 const reports = new ReportService(storage.reports);
 
+// Delay prediction: latest artifact from kv_store (Postgres) or memory; the heuristic prior until one passes the gate.
+const artifacts = new KvModelArtifactStore(storage.kv);
+const predictor = new DelayPredictor({ history: storage.history, weather: new OpenMeteoForecastClient(), artifacts, now: () => new Date(), logger: console });
+await predictor.reload();
+// Disruption analyst: Claude only with ANTHROPIC_API_KEY, rule-based otherwise. Crowd fusion over reports.
+const disruptions = new DisruptionService({
+  aggregator,
+  history: storage.history,
+  predictor,
+  llm: cfg.anthropicApiKey ? anthropicClient(cfg.anthropicApiKey) : null,
+  model: cfg.anthropicModel,
+  maxCallsPerHour: cfg.aiMaxCallsPerHour,
+  logger: console,
+});
+const crowd = new CrowdService({ reports: storage.reports, history: storage.history, kv: storage.kv, aggregator, predictor });
+const nightly = async (opts: { days?: number }) => {
+  const result = await retrain({ history: storage.history, artifacts, now: () => new Date(), logger: console }, { days: opts.days ?? cfg.mlTrainDays });
+  const reputation = await crowd.updateReputation().catch((err) => ({ error: (err as Error)?.message ?? String(err) }));
+  void disruptions.ensureIndex(true);
+  return { ...result, reputation };
+};
+
 const app = createApp({
   aggregator,
   store,
@@ -37,12 +65,15 @@ const app = createApp({
     cronToken: cfg.cronToken,
   },
   reports,
+  forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken },
+  ai: { disruptions, crowd },
 });
 
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {
   console.log(
     `Shinkansleep backend on :${info.port} — pusher=${pusher.name}, odpt=${cfg.odptConsumerKey ? "on" : "off"}, mock=${cfg.mockStatus ? "on" : "off"}, ` +
-      `history=${storage.history.kind} every ${cfg.historyIntervalMs / 1000}s, export=${cfg.historyExportToken ? "on" : "off"}, cron=${cfg.cronToken ? "on" : "off"}`,
+      `history=${storage.history.kind} every ${cfg.historyIntervalMs / 1000}s, export=${cfg.historyExportToken ? "on" : "off"}, cron=${cfg.cronToken ? "on" : "off"}, ` +
+      `model=${predictor.serving()?.version ?? "prior"}, analyst=${cfg.anthropicApiKey ? cfg.anthropicModel : "rules"}, admin=${cfg.adminToken ? "on" : "off"}`,
   );
 });
 scheduler.start();

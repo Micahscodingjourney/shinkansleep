@@ -20,6 +20,16 @@ export interface Config {
   historyExportToken: string | null;
   /** Bearer token for /v1/cron/tick. Null → endpoint answers 404. */
   cronToken: string | null;
+  /** Bearer token for /v1/admin/* (retrain, model status). Null → those endpoints answer 404. */
+  adminToken: string | null;
+  /** Enables the Claude disruption analyst. Null → rule-based analyst only. */
+  anthropicApiKey: string | null;
+  /** Claude model for the analyst (default claude-opus-5-5). */
+  anthropicModel: string;
+  /** Claude analyses per hour across all lines (default 30). */
+  aiMaxCallsPerHour: number;
+  /** Days of history the nightly retrain uses (default 120). */
+  mlTrainDays: number;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -47,5 +57,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     historyFile: env.HISTORY_FILE?.trim() || null,
     historyExportToken: env.HISTORY_EXPORT_TOKEN?.trim() || null,
     cronToken: env.CRON_TOKEN?.trim() || null,
+    adminToken: env.ADMIN_TOKEN?.trim() || null,
+    anthropicApiKey: env.ANTHROPIC_API_KEY?.trim() || null,
+    anthropicModel: env.ANTHROPIC_MODEL?.trim() || "claude-opus-5-5",
+    aiMaxCallsPerHour: Math.max(0, Number.isFinite(Number(env.AI_MAX_CALLS_PER_HOUR)) && env.AI_MAX_CALLS_PER_HOUR ? Number(env.AI_MAX_CALLS_PER_HOUR) : 30),
+    mlTrainDays: Math.min(366, Math.max(14, Number(env.ML_TRAIN_DAYS) || 120)),
   };
 }
