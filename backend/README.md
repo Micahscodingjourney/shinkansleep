@@ -41,6 +41,11 @@ curl localhost:8787/v1/status/tohoku
 | `APNS_ENV` | `sandbox` | `sandbox` or `production` |
 | `PUSH_INTERVAL_MS` | `60000` | Push scheduler tick (min 30000) |
 | `SUPPORT_EMAIL` | — | Contact address shown on `/privacy` and `/support` (the App Store listing links there) |
+| `DATABASE_URL` | – | Postgres connection string (e.g. Neon/Supabase free tier, include `?sslmode=require`). Enables durable delay history + crowd reports; migrations run at startup. If unset or unreachable the server logs it and keeps history in memory. |
+| `HISTORY_INTERVAL_MS` | `300000` | Delay-history recorder pass interval (min `60000`) |
+| `HISTORY_FILE` | – | Without a database: also append history to this JSONL file and reload it on start (dev only; Render's disk is ephemeral). Unset → memory only (bounded ring buffer, 50 000 rows per table). |
+| `HISTORY_EXPORT_TOKEN` | – | Bearer token for `GET /v1/history/export` (NDJSON for model training). Unset → the endpoint answers 404. |
+| `CRON_TOKEN` | – | Bearer token for `/v1/cron/tick` (runs one recording pass; used by the `History cron` workflow). Unset → 404. |
 
 If any of `APNS_KEY_ID`/`APNS_TEAM_ID`/`APNS_KEY_P8` is missing the server uses the
 **DryRunPusher**, which logs pushes instead of sending them.
@@ -98,6 +103,46 @@ providers (priority order)          aggregator (60 s cache)         HTTP (Hono)
 Being polite to JR East: at most one request per 60 s per instance (aggregate cache +
 in-flight de-duplication), `User-Agent: Shinkansleep/0.1 (status checker)`, no retry loops.
 
+## Delay history (training data for the ML/AI features)
+
+`HistoryRecorder` (`src/history/recorder.ts`) runs every `HISTORY_INTERVAL_MS` (and on each
+`/v1/cron/tick`) and writes to a `HistoryStore`:
+
+| Table / row type | What | Stored when |
+|---|---|---|
+| `line_observations` / `LineObservation` | each line's merged `LineStatus` | kind, delay, source or message (digits ignored) changed; else hourly heartbeat |
+| `train_observations` / `TrainObservation` | every running JR Central train (Tōkaidō, Sanyō, Kyūshū through trains): type/name, number, direction, delay, station, at/between | first sighting, delay or line changed; else 30-min heartbeat |
+| `weather_observations` / `WeatherObservation` | Open-Meteo current temperature, precipitation, snowfall, wind, gusts, WMO code at 19 points along the lines (one call, no key, 10 s timeout, at most every 15 min) | Open-Meteo reading changed (15-min resolution), or went missing/returned; failures are stored as `missing: true` rows |
+| `notice_observations` / `NoticeObservation` | operator message texts (corpus for retrieval over past incidents) | once per distinct (line, source, text) |
+| `crowd_reports` / `CrowdReport` | `POST /v1/reports` (hashed device id) | every accepted report |
+
+`reason` is `change` or `heartbeat`, so a gap in the data means "recorder was down", not "no
+change". Every pass is fail-safe: a failing provider, weather call or database is logged and
+reported in the pass result; it never throws and never affects `/v1/status`.
+
+Storage: **Postgres** when `DATABASE_URL` is set (`PostgresHistoryStore`; versioned idempotent
+migrations under an advisory lock; parameterized queries only), else `MemoryHistoryStore`
+(memory ring buffer, optional JSONL `HISTORY_FILE`). Training jobs read with
+`HistoryStore.iterate({from, to}, {types})` (streams, keyset-paginated in Postgres) or remotely
+with `GET /v1/history/export`.
+
+**Render free plan:** the disk is ephemeral and the instance sleeps after ~15 min idle.
+- For history that survives restarts/deploys, create a free external Postgres (e.g.
+  [Neon](https://neon.tech) or [Supabase](https://supabase.com) free tier) and set `DATABASE_URL`
+  on Render to its connection string (with `sslmode=require`). Without it history lives in memory
+  and is lost on every spin-down.
+- To keep recording while nobody uses the app, set `CRON_TOKEN` on Render and the repository
+  secrets `SHINKANSLEEP_URL` (`https://shinkansleep.onrender.com`) and `CRON_TOKEN` (same value) in
+  GitHub → Settings → Secrets and variables → Actions. `.github/workflows/history-cron.yml` then
+  calls `/v1/cron/tick` every 10 min (GitHub runs schedules only from the default branch, may delay
+  them by a few minutes, and pauses them after 60 days without repository activity). Keeping one
+  free instance awake uses ~744 of the 750 free instance-hours per month.
+- Optional: set `HISTORY_EXPORT_TOKEN` to download training data:
+  `curl -H "Authorization: Bearer $TOKEN" "https://shinkansleep.onrender.com/v1/history/export?from=2026-12-01&to=2026-12-15" > history.ndjson`
+
+Size estimate: lines ≈ a few hundred rows/day, trains ≈ 1–3 k/day, weather ≈ 1.8 k/day, so well
+under a free tier's 0.5 GB for years.
+
 ## Deploy
 
 Single small instance, no disk. Run **one** instance (the store and push dedupe state are
@@ -113,7 +158,8 @@ Keep a machine always running (`min_machines_running = 1`, `auto_stop_machines =
 or the push scheduler stops while idle.
 
 **Render**: New → Web Service → Docker, root dir `backend/`, health check path `/healthz`,
-add the env vars above as secrets. Use a paid instance (free instances sleep → no pushes).
+add the env vars above as secrets. Use a paid instance (free instances sleep → no pushes), or on
+the free plan set up the history cron keep-alive and an external Postgres (see *Delay history*).
 
 ## Layout
 
@@ -127,7 +173,14 @@ src/
   providers/           jrwest, jrcentral, jrkyushu, jrhokkaido, jreast, odpt, mock, http, text
   push/                scheduler, apns (HTTP/2 + ES256 JWT), dryrun
   store/devices.ts     DeviceStore interface + InMemoryDeviceStore
-test/                  vitest suites; fixtures/ = real captures from each operator (2026-12-15)
+  history/             HistoryStore (store.ts: interface + MemoryHistoryStore; postgres.ts:
+                       PostgresHistoryStore + migrations), HistoryRecorder, row types, routes
+  reports/             crowd reports: ReportStore (memory/Postgres), ReportService (rate limit,
+                       dedupe), summarizeReports, routes
+  weather/openMeteo.ts Open-Meteo client + locations along the lines
+test/                  vitest suites; fixtures/ = real captures from each operator (2026-12-15);
+                       fixtures/openmeteo is in Open-Meteo's documented response format
+                       Postgres tests run only with TEST_DATABASE_URL=postgres://… (throwaway DB)
 ```
 
 ## Known gaps / TODO
