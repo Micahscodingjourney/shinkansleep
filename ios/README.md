@@ -32,6 +32,46 @@ Then in Xcode:
 
 Run `xcodegen` again whenever you add or remove files.
 
+## What's new (experience release)
+
+| Feature | Where | Notes |
+| --- | --- | --- |
+| Split-flap alarm board + extra-sleep reveal | `Features/Home/AlarmTimeBoard.swift` | The reveal (train pushes the old time off, new time flips in, `extraSleepWin` haptic) plays once per change, remembered across launches |
+| Living rails on the status chips | `Features/Home/LineStatusStrip.swift` | `LivingTrack`, static under Reduce Motion |
+| Home backdrop | `Features/Home/HomeBackdrop.swift` | Rain on glass / heat shimmer shaders tied to live weather, tilt parallax, speed lines while a train passes, sunrise over Fuji in the last 10 min before the alarm |
+| My journey (full screen, tabs swap through a tunnel) | `Features/Collection/` | Year in Sleep as a train journey (share as an image), badges and streaks, train collection (liveries) |
+| Wake journal | `Core/WakeJournal.swift`, `Services/ExperienceStore.swift` | One `WakeOutcome` per morning from the scheduled ring (AlarmKit stop, app open, or "I'm on the platform"); JSON in Application Support. Feeds the Sleep Bank, badges and livery unlocks |
+| Badge celebration | `BadgeCelebration` in `BadgesView.swift` | Train pass + haptic, once per new badge |
+| Train-aware snooze | `AlarmService`, `Core/SnoozePolicy.swift` (`alarmKitSnooze`) | AlarmKit `.countdown` secondary button with `postAlert` = the safe snooze (halved so two snoozes still fit); "Open app" when no snooze fits. Snooze countdown Live Activity in `ShinkansleepWidgets/AlarmSnoozeActivity.swift` |
+| Station chimes | `Resources/Sounds/*.caf`, `tools/make_chimes.py`, `Services/AlarmSound.swift` | Four original melodies (20 s, gentle build). Picked in Settings → Wake-up, played via `AlertConfiguration.AlertSound.named("<file>.caf")` |
+| Night-before forecast | `LiveCards.swift`, `Core/LiveFeeds.swift` | `/v1/forecast`; words only until the server's model passed its ship gate (`source: "model"`) |
+| Disruption card | same | `/v1/disruptions/:line` for delayed/suspended lines: cause, typical clearance, options, "why" (server fields only) |
+| Rider reports | same, `CrowdReportSheet` | Not moving / Slow / Crowded / Resumed → `POST /v1/reports` with a random per-install id; client-side rate limit; unconfirmed badge from `/v1/crowd/:line` or the `crowd` field of `/v1/status`. The Live Activity has a "Report" link |
+| Commute buddies | `Core/BuddyLink.swift`, `BuddyLinesCard` | Plan context menu → "Share my line" (`shinkansleep://buddy?line=…&station=…`). Opening it asks to follow; buddy lines stay on this iPhone |
+| One skip store | `Core/SkipBook.swift`, `Services/SkipLedger.swift` | Widget/Control/Siri "Tomorrow off", Home and Ask skips all live in `PlanOverrides`; old stores are migrated |
+| Japanese | `Resources/Localizable.xcstrings`, `AppShortcuts.xcstrings`, `ja.lproj/InfoPlist.strings` | Home, editor, Settings, onboarding, new screens, App Shortcut phrases, permission prompts |
+
+None of these move an alarm later. Forecasts, disruption analyses and rider reports are information only.
+
+### Manual QA checklist
+
+- [ ] Demo delay on: Home's board plays the train reveal once (`+25 min sleep` badge, haptic); reopening the app shows the board without replaying.
+- [ ] Reduce Motion on: no train/parallax/shaders/speed lines; the reveal cross-fades.
+- [ ] Settings → Weather → Rain / Sweltering: the drawn weather plus the glass / shimmer shader; Snow has no shader.
+- [ ] Set an alarm 8 min ahead with the app open: the sunrise replaces the scene; text stays readable.
+- [ ] Swipe a plan card: speed lines streak behind the passing train.
+- [ ] Toolbar tram button → My journey: tabs swap through the tunnel; Trains shows locked liveries with hints; picking one changes Home, the widgets and the Live Activity.
+- [ ] Alarm rings and is stopped (real device): the Sleep Bank card and Year in Sleep update; "I'm on the platform" counts a caught train; a first delay nap shows the badge celebration.
+- [ ] Year in Sleep → Share my year: the share sheet shows the rendered image.
+- [ ] Snooze: an alarm with room shows "Snooze N min" and rings again after N min (countdown Live Activity); a tight alarm shows "Open app" instead.
+- [ ] Settings → Wake-up → Alarm sound: preview plays; the next alarm rings with the chime (real device).
+- [ ] Forecast card appears the evening before (from 14 h ahead) when the server answers; words only while `source` is `prior`.
+- [ ] A delayed line shows the disruption card; "Why we think so" lists the operator text and the basis.
+- [ ] Report sheet: a second identical report within 10 min is blocked with a "report again in N min" note.
+- [ ] Open `shinkansleep://buddy?line=tokaido&station=Shinagawa&name=Aiko` in Safari: the follow sheet appears; the buddy line shows on Home; long-press → Stop following.
+- [ ] Skip tomorrow from the widget, then ask "do I have an alarm tomorrow?" in Ask: both agree. Toggle again from Siri/the widget: Ask's skip is turned back on too. Editing the plan's wake time drops a widget skip (alarm rings).
+- [ ] iPhone language Japanese: Home, editor, Settings, onboarding, My journey and Siri phrases are in Japanese.
+
 ## Run the backend locally (optional)
 
 Both Debug and Release builds use the hosted server, `https://shinkansleep.onrender.com`, so you get live data with no setup. To work on the backend in `../backend` instead, run it locally:
@@ -122,11 +162,12 @@ Known limits:
   token; the backend does not send Live Activity pushes yet.
 - **Sleep Focus**: apps can't turn it on or off or change when it ends. When it ends, iOS runs
   the filter again with default (off) values.
-- **Station coordinates**: not wired yet (`LocationService.stationCoordinateProvider`, TODO for
-  `Core/StationCatalog.swift`). Until then only the home geofence and the walk minutes from
-  Settings are used.
+- **Station coordinates**: not wired yet (`LocationService.stationCoordinateProvider`,
+  TODO(station-coordinates)): `StationCatalog` has no verified coordinates. Until then only the
+  home geofence and the walk minutes from Settings are used.
 - **Tomorrow off** skips one occurrence of a repeating plan (the next day is scheduled as usual)
-  and switches a one-off plan off. Editing the plan's wake time drops the skip (fail safe).
+  and switches a one-off plan off. It shares one store with Ask's skips (`Core/SkipBook.swift`).
+  Editing the plan's wake time drops a widget skip (fail safe).
 
 ### Owner setup (Apple developer portal / Xcode)
 
