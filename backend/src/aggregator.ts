@@ -37,7 +37,7 @@ export class StatusAggregator {
   private readonly now: () => Date;
   private readonly logger: Pick<Console, "warn">;
 
-  constructor(private readonly providers: StatusProvider[], opts: AggregatorOptions = {}) {
+  constructor(readonly providers: readonly StatusProvider[], opts: AggregatorOptions = {}) {
     this.ttlMs = opts.ttlMs ?? 60_000;
     this.timeoutMs = opts.timeoutMs ?? 10_000;
     this.maxStaleMs = opts.maxStaleMs ?? 10 * 60_000;
