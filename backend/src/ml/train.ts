@@ -39,12 +39,15 @@ export function chooseSigma(rows: readonly DatasetRow[], grid: readonly number[]
   if (sorted.length < 500) return { sigma: 0.5, scores };
   const chunk = Math.floor(sorted.length / (folds + 1));
   let best = { sigma: grid[0]!, score: -Infinity };
+  // Warm start each fold from the previous sigma's solution on the same fold (Newton then needs 2-4 steps).
+  const warm: (OrdinalParams | undefined)[] = [];
   for (const sigma of grid) {
     let total = 0;
     for (let f = 1; f <= folds; f++) {
       const train = sorted.slice(0, f * chunk);
       const valid = sorted.slice(f * chunk, (f + 1) * chunk);
-      const fit = fitOrdinal(train, ordinalPrior(sigma), N_LINES, { maxIter: 25 });
+      const fit = fitOrdinal(train, ordinalPrior(sigma), N_LINES, { maxIter: 25, init: warm[f] });
+      warm[f] = fit.params;
       total += meanLogLik(fit.params, valid);
     }
     scores[String(sigma)] = Math.round((total / folds) * 1e6) / 1e6;

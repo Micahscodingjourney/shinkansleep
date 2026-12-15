@@ -306,6 +306,8 @@ export function fitOrdinal(rows: readonly OrdinalRow[], prior: OrdinalPrior, nLi
       step = negG;
       gd = -negG.reduce((s, x) => s + x * x, 0);
     }
+    // Newton decrement: the predicted decrease is negligible relative to the objective.
+    if (-gd / 2 < 1e-9 * Math.max(1, Math.abs(cur.f))) break;
     let t = 1;
     let next: Float64Array | null = null;
     let nextObj = cur;

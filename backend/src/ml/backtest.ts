@@ -161,7 +161,7 @@ export interface GbdtFit {
   calibrators: HorizonCalibrators;
 }
 
-export const CHALLENGER_MAX_ROWS = 15_000;
+export const CHALLENGER_MAX_ROWS = 10_000;
 
 export function fitGbdtWithCalibration(train: readonly DatasetRow[], cal: readonly DatasetRow[], opts: GbdtOptions = {}): GbdtFit {
   // Bound rows for Render free: keep the most recent CHALLENGER_MAX_ROWS.

@@ -57,9 +57,9 @@ export function predictGbdt(m: GbdtModel, x: ArrayLike<number>): number {
 }
 
 export function fitGbdt(X: readonly Float64Array[], y: Uint8Array, opts: GbdtOptions = {}, weights?: Float64Array): GbdtModel {
-  const rounds = opts.rounds ?? 300;
+  const rounds = opts.rounds ?? 120;
   const depth = opts.depth ?? 3;
-  const lr = opts.learningRate ?? 0.05;
+  const lr = opts.learningRate ?? 0.1;
   const maxBins = Math.min(255, opts.maxBins ?? 32);
   const lambda = opts.lambda ?? 1;
   const minH = opts.minChildHessian ?? 1;
