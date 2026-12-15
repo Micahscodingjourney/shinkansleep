@@ -74,7 +74,7 @@ struct AnimationPlayground: View {
                     .padding(.horizontal)
 
                 HStack(spacing: 0) {
-                    SmokeView(direction: .right, intensity: 0.8)
+                    GustView(direction: .right, intensity: 0.8)
                         .frame(width: 140, height: 60)
                     ShinkansenView(accent: accent, cars: 1)
                         .frame(height: 30)
@@ -132,11 +132,11 @@ private extension View {
     .background(TrainPalette.cream)
 }
 
-#Preview("Smoke") {
+#Preview("Gust of wind") {
     VStack(spacing: 24) {
-        SmokeView(direction: .right, intensity: 1)
+        GustView(direction: .right, intensity: 1)
             .frame(height: 80)
-        SmokeView(direction: .left, intensity: 0.4)
+        GustView(direction: .left, intensity: 0.4)
             .frame(height: 80)
     }
     .padding()

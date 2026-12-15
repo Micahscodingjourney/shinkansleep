@@ -117,7 +117,7 @@ private struct IdeaPage: View {
             message: "Shinkansleep sets your alarm for your Shinkansen. When the train is confirmed late, your alarm moves later — never past the time you need to still catch it."
         ) {
             HStack(spacing: 0) {
-                SmokeView(direction: .right, intensity: 0.7)
+                GustView(direction: .right, intensity: 0.7)
                     .frame(width: 90)
                 ShinkansenView(accent: ShinkansenLine.tohoku.color, cars: 2, isSleeping: true)
             }

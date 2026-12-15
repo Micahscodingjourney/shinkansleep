@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Full-width, non-interactive overlay: every time `trigger` changes, a bullet
 /// train zooms across (~0.9 s, eases in then whooshes), with speed lines, a
-/// trailing smoke wake and a light -> medium -> soft haptic sequence.
+/// trailing gust-of-wind wake and a light -> medium -> soft haptic sequence.
 ///
 /// Usually you don't use this directly; use `.shinkansenPassBy(trigger:direction:accent:)`
 /// or `.shinkansenSwipe(onSwipe:)`. Attach it as high in the hierarchy as you
@@ -135,7 +135,7 @@ struct ShinkansenPassByView: View {
                 .frame(width: trainW, height: trainH)
                 .position(x: minX + trainW / 2, y: centerY + bob)
 
-            // Smoke / wind wake, drawn under and behind the hovering train.
+            // Gust-of-wind wake, drawn behind the hovering train.
             Canvas { context, canvasSize in
                 PassByMath.drawWake(
                     in: &context, t: t, direction: dir, screenWidth: canvasSize.width,
@@ -273,10 +273,13 @@ enum PassByMath {
         trainHeight: CGFloat,
         centerY: CGFloat
     ) {
-        let puffs = 18
-        let back = direction.opposite.sign
-        for k in 0..<puffs {
-            let born = duration * (0.10 + 0.90 * Double(k) / Double(puffs - 1))
+        // A gust of wind rushing off the tail: streaks born along the train's
+        // path stretch out backwards, waver and fade. Some curl at the end.
+        let gusts = 16
+        let trail = direction.opposite
+        let back = trail.sign
+        for k in 0..<gusts {
+            let born = duration * (0.08 + 0.92 * Double(k) / Double(gusts - 1))
             let age = t - born
             guard age >= 0, age <= wakeLife else { continue }
             let q = age / wakeLife
@@ -284,20 +287,23 @@ enum PassByMath {
             let r2 = TrainNoise.unit(k, 22)
             let r3 = TrainNoise.unit(k, 23)
             let origin = tailX(t: born, direction: direction, screenWidth: screenWidth, trainWidth: trainWidth)
+            let length = trainHeight * CGFloat(0.9 + 2.6 * (1 - pow(1 - q, 2))) * CGFloat(0.7 + 0.6 * r1)
             let x = origin
-                + back * CGFloat(r1) * 14
-                + back * CGFloat(age) * 50
+                + back * CGFloat(age) * 70
+                + back * length / 2
             let y = centerY
-                + trainHeight * (0.28 + (CGFloat(r2) - 0.5) * 0.35)
-                - CGFloat(age) * trainHeight * 0.45
-            let radius = trainHeight * CGFloat(0.16 + 0.5 * q) * CGFloat(0.7 + 0.6 * r3)
-            let opacity = pow(1 - q, 1.5) * 0.8 * min(age / 0.06, 1)
-            SmokePainter.puff(
+                + trainHeight * (CGFloat(r2) - 0.5) * 0.9
+                - CGFloat(age) * trainHeight * 0.12
+            let opacity = pow(1 - q, 1.4) * 0.85 * min(age / 0.05, 1)
+            WindPainter.gust(
                 in: &context,
                 center: CGPoint(x: x, y: y),
-                radius: radius,
+                length: length,
+                thickness: max(1.2, trainHeight * 0.05) * CGFloat(0.7 + 0.6 * r3),
                 opacity: opacity,
-                tone: 0.84 + 0.14 * r2
+                trail: trail,
+                curl: r3 > 0.55,
+                wave: 0.06 + 0.06 * CGFloat(r1)
             )
         }
     }

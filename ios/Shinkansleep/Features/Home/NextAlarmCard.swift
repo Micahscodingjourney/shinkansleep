@@ -26,7 +26,7 @@ struct NextAlarmCard: View {
                     .foregroundStyle(Theme.secondaryInk)
                 Spacer()
                 HStack(spacing: 0) {
-                    SmokeView(direction: .right, intensity: isShifted ? 0.35 : 0.6)
+                    GustView(direction: .right, intensity: isShifted ? 0.35 : 0.6)
                         .frame(width: 44)
                     // The mascot naps when you get extra sleep.
                     ShinkansenView(accent: (next?.plan.line ?? .tohoku).color, cars: 1, isSleeping: isShifted)
