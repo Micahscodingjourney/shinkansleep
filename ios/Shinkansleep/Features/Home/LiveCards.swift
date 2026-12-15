@@ -322,10 +322,15 @@ struct BuddyInviteSheet: View {
             Text(title)
                 .font(.system(.title3, design: .rounded, weight: .bold))
                 .foregroundStyle(Theme.ink)
-            Text("You'll see the \(buddy.line.englishName) Shinkansen's status on Home\(buddy.station.map { " (from \($0))" } ?? ""). Nothing is shared back.")
+            Text("You'll see the \(buddy.line.englishName) Shinkansen's status on Home. Nothing is shared back.")
                 .font(.system(.body, design: .rounded))
                 .foregroundStyle(Theme.secondaryInk)
                 .multilineTextAlignment(.center)
+            if let station = buddy.station {
+                Label(station, systemImage: "mappin.and.ellipse")
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundStyle(Theme.secondaryInk)
+            }
             Button("Follow", systemImage: "person.badge.plus") {
                 experience.addBuddy(buddy)
                 dismiss()

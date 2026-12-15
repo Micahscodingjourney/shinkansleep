@@ -48,12 +48,12 @@ struct SettingsView: View {
             Section {
                 Picker("Background", selection: $settings.sceneMode) {
                     ForEach(SceneMode.allCases, id: \.self) { mode in
-                        Text(mode.label).tag(mode)
+                        Text(LocalizedStringKey(mode.label)).tag(mode)
                     }
                 }
                 Picker("Weather", selection: $settings.weatherMode) {
                     ForEach(WeatherMode.allCases, id: \.self) { mode in
-                        Text(mode.label).tag(mode)
+                        Text(LocalizedStringKey(mode.label)).tag(mode)
                     }
                 }
                 if settings.weatherMode == .live {

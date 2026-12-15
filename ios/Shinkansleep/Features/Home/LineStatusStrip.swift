@@ -84,7 +84,7 @@ struct LineStatusChip: View {
                 Text(line.englishName)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                Label(detail, systemImage: kind.symbol)
+                Label(LocalizedStringKey(detail), systemImage: kind.symbol)
                     .font(.system(.subheadline, design: .rounded, weight: .bold))
                     .foregroundStyle(kind.color)
             }

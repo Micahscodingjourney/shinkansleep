@@ -94,13 +94,13 @@ struct NextAlarmCard: View {
     private func reasonText(_ next: NextAlarm) -> String {
         switch next.decision?.reason {
         case .suspended:
-            "\(next.plan.line.englishName) Shinkansen is suspended — alarm stays at your normal time. Check your route."
+            String(localized: "\(next.plan.line.englishName) Shinkansen is suspended — alarm stays at your normal time. Check your route.")
         case .belowThreshold:
-            "Small delay reported — not enough to change your alarm."
+            String(localized: "Small delay reported — not enough to change your alarm.")
         case .stale, .noData, nil:
-            "Normal time. We'll move it later only if your train is confirmed late."
+            String(localized: "Normal time. We'll move it later only if your train is confirmed late.")
         case .onTime, .delayed, .capped:
-            "Your \(next.plan.line.trainName) is on time."
+            String(localized: "Your \(next.plan.line.trainName) is on time.")
         }
     }
 

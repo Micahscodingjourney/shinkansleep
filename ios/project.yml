@@ -10,6 +10,8 @@ options:
   xcodeVersion: "26.0"
   createIntermediateGroups: true
   developmentLanguage: en
+  # Japanese comes from Resources/ja.lproj (XcodeGen adds every .lproj region to
+  # knownRegions) and from the String Catalogs (Localizable, AppShortcuts).
 
 settings:
   base:
@@ -56,6 +58,9 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
+        # String Catalogs (Resources/Localizable.xcstrings, AppShortcuts.xcstrings): en + ja.
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
       configs:
         Debug:
           # Debug also uses the hosted server so the simulator and test phones get live data.
@@ -142,6 +147,8 @@ targets:
       - path: Shinkansleep/Animations/Haptics.swift
       - path: Shinkansleep/Animations/SplitFlapDisplay.swift
       - path: Shinkansleep/Animations/SunriseScene.swift
+      # Japanese strings for the widgets and Live Activities.
+      - path: Shinkansleep/Resources/Localizable.xcstrings
     dependencies:
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
