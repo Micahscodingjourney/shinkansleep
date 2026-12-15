@@ -45,7 +45,6 @@ final class IntelligenceStore {
         static let briefingStyle = "intelligence.briefingStyle"
         static let smartWake = "intelligence.smartWakeEnabled"
         static let smartWakeWindow = "intelligence.smartWakeWindow"
-        static let overrides = "intelligence.overrides.v1"
         static let extras = "intelligence.planExtras.v1"
         static let bandit = "intelligence.bandit.v1"
         static let profile = "intelligence.sleepProfile.v1"
@@ -82,7 +81,10 @@ final class IntelligenceStore {
 
     // MARK: State
 
-    private(set) var overrides: PlanOverrides
+    /// Skips and one-off wakes live in the app's single `SkipLedger` (so Ask, the widget and
+    /// Siri agree); this forwards to it once `IntelligenceCoordinator.attach` connects it.
+    var overrides: PlanOverrides { ledger?.overrides ?? PlanOverrides() }
+    @ObservationIgnored weak var ledger: SkipLedger?
     private(set) var extras: [UUID: PlanExtras]
     private(set) var bandit: LinearThompsonBandit
     private(set) var profile: LightSleepProfile
@@ -99,8 +101,6 @@ final class IntelligenceStore {
     private(set) var commute: [UUID: CommuteIntelligence]
     /// The ring each plan's scheduled alarm will produce (to recognise it after it rang).
     private(set) var scheduledRings: [UUID: RingEvent]
-    /// The state before the last applied proposal (one-step undo).
-    private(set) var undoOverrides: PlanOverrides?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -110,7 +110,6 @@ final class IntelligenceStore {
         briefingStyle = defaults.string(forKey: Key.briefingStyle).flatMap(BriefingStyle.init(rawValue:)) ?? .calm
         smartWakeEnabled = defaults.bool(forKey: Key.smartWake)
         smartWakeWindowMinutes = defaults.object(forKey: Key.smartWakeWindow) as? Int ?? 10
-        overrides = Self.load(PlanOverrides.self, defaults, Key.overrides) ?? PlanOverrides()
         extras = Self.load([UUID: PlanExtras].self, defaults, Key.extras) ?? [:]
         bandit = Self.load(LinearThompsonBandit.self, defaults, Key.bandit) ?? .wakeDefault()
         profile = Self.load(LightSleepProfile.self, defaults, Key.profile) ?? LightSleepProfile()
@@ -143,25 +142,17 @@ final class IntelligenceStore {
     /// Applies a proposal the user confirmed (re-validated here). Returns false if invalid.
     @discardableResult
     func apply(_ action: ProposedAction, plans: [TrainPlan], now: Date, calendar: Calendar) -> Bool {
-        guard case .success(let valid) = action.validate(plans: plans, now: now, calendar: calendar) else { return false }
-        undoOverrides = overrides.apply(valid, calendar: calendar)
-        save(overrides, Key.overrides)
+        guard let ledger, case .success(let valid) = action.validate(plans: plans, now: now, calendar: calendar) else {
+            return false
+        }
+        ledger.apply(valid)
         return true
     }
 
-    var canUndo: Bool { undoOverrides != nil }
+    var canUndo: Bool { ledger?.undoState != nil }
 
     func undo() {
-        guard let previous = undoOverrides else { return }
-        overrides = previous
-        undoOverrides = nil
-        save(overrides, Key.overrides)
-    }
-
-    func pruneOverrides(now: Date, calendar: Calendar) {
-        let before = overrides
-        overrides.prune(before: now, calendar: calendar)
-        if overrides != before { save(overrides, Key.overrides) }
+        ledger?.undo()
     }
 
     func setTravelMinutes(_ minutes: Int, for planID: UUID) {

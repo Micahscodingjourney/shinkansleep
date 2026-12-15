@@ -29,14 +29,12 @@ final class RefreshCoordinator {
 
     /// Explanation and calendar warning for each decision (widgets, Live Activity).
     private(set) var decisionNotes: [UUID: DecisionNote] = [:]
+    /// Rider reports from the last `/v1/status` (informational; never used for the alarm).
+    private(set) var crowd: [ShinkansenLine: CrowdSnapshot] = [:]
 
     /// Called after every refresh (BG refresh scheduling, push registration sync).
     @ObservationIgnored var onRefreshFinished: (@MainActor () async -> Void)?
-    /// Intelligence hooks (docs/AI.md 5.3, 8). nil = the base behaviour.
-    /// Next occurrence honouring user-confirmed skips.
-    @ObservationIgnored var occurrenceProvider: (@MainActor (TrainPlan, Date) -> Date?)?
-    /// True when the user confirmed skipping the occurrence whose normal wake is the Date.
-    @ObservationIgnored var isSkipped: (@MainActor (TrainPlan, Date) -> Bool)?
+    /// Intelligence hook (docs/AI.md 5.3, 8). nil = the base behaviour.
     /// Adjusts a base decision (confirmed one-off wake, opt-in smart wake). Args: plan, status,
     /// occurrence (normal wake), now, base decision.
     @ObservationIgnored var wakeAdjuster: (@MainActor (TrainPlan, LineStatus?, Date, Date, WakeDecision) -> WakeDecision)?
@@ -46,7 +44,8 @@ final class RefreshCoordinator {
     /// The context can only make the alarm earlier (`CalendarGuard`), never later on its own.
     @ObservationIgnored var contextProvider: (@MainActor (TrainPlan, Date) async -> WakeContext?)?
 
-    /// "Tomorrow off" skips (ToggleTomorrowAlarmIntent). nil = feature not wired.
+    /// The one skip store: "Tomorrow off" (widget, Control, Siri), Home and confirmed Ask
+    /// skips all live here (`Core/SkipBook.swift`). nil = no skips.
     @ObservationIgnored var skipLedger: SkipLedger?
 
     @ObservationIgnored private let planStore: PlanStore
@@ -139,6 +138,7 @@ final class RefreshCoordinator {
         do {
             let response = try await client.fetchStatus()
             lastFetchError = nil
+            crowd = response.crowd
             return response.lines
         } catch {
             // Fail safe: no fresh data → WakePlanner sees stale/nil → normal time.
@@ -170,7 +170,7 @@ final class RefreshCoordinator {
 
         var newDecisions: [UUID: WakeDecision] = [:]
         var newNotes: [UUID: DecisionNote] = [:]
-        skipLedger?.prune(now: now, existingPlans: Set(planStore.plans.map(\.id)))
+        skipLedger?.prune(now: now, existingPlans: Set(planStore.plans.map(\.id)), calendar: calendar)
         for plan in enabled {
             // An alarm that is ringing (or just rang and AlarmKit hasn't dropped it yet)
             // must not be touched: replacing it would cancel a ringing alarm.
@@ -181,28 +181,23 @@ final class RefreshCoordinator {
                 continue
             }
             var existing = validRecord(for: plan, now: now)
-            if let record = existing, isSkipped?(plan, record.normalWakeAt) == true {
-                alarms.cancel(planID: plan.id)
+            // A skipped morning: forget the record. The alarm for the following morning replaces
+            // it below, and AlarmService cancels the old one only after the new one is accepted.
+            var skippedRecord = false
+            if let record = existing, isSkipped(plan, record.normalWakeAt) {
                 existing = nil
+                skippedRecord = true
             }
             // A record for a *later* occurrence than the next one only exists after a skip;
             // once the skip is gone (turned back on), the earlier occurrence comes first again.
             if let record = existing, !plan.isOneOff,
-               let next = WakePlanner.nextOccurrence(of: plan, after: now, calendar: calendar),
-               next < record.normalWakeAt.addingTimeInterval(-60),
-               !(skipLedger?.isSkipped(planID: plan.id, occurrence: next) ?? false) {
+               let next = nextOccurrence(of: plan, after: now),
+               next < record.normalWakeAt.addingTimeInterval(-60) {
                 existing = nil
             }
-            guard var occurrence = existing?.normalWakeAt ?? nextOccurrence(of: plan, after: now)
-            else { continue }
-
-            // "Tomorrow off": move on to the following occurrence. `alarms.schedule` below
-            // replaces the skipped alarm only once the new one is accepted (fail safe).
-            if let ledger = skipLedger, !plan.isOneOff, ledger.isSkipped(planID: plan.id, occurrence: occurrence) {
-                guard let following = WakePlanner.nextOccurrence(of: plan, after: occurrence, calendar: calendar)
-                else { continue }
-                existing = nil
-                occurrence = following
+            guard let occurrence = existing?.normalWakeAt ?? nextOccurrence(of: plan, after: now) else {
+                if skippedRecord { alarms.cancel(planID: plan.id) }
+                continue
             }
 
             let status = statusCache.status(for: plan.line)
@@ -237,7 +232,8 @@ final class RefreshCoordinator {
                 }
                 do {
                     try await alarms.reschedule(plan: plan, to: target, normalWakeAt: occurrence,
-                                                note: note(for: decision, plan: plan, status: status))
+                                                note: note(for: decision, plan: plan, status: status),
+                                                decision: decision)
                     await notifyMove(plan: plan, from: existing.fireDate, to: target,
                                      normalWake: occurrence, decision: decision, status: status)
                 } catch {
@@ -248,7 +244,8 @@ final class RefreshCoordinator {
                 let fireDate = max(decision.wakeAt, now.addingTimeInterval(WakePlanner.minimumLeadTime))
                 do {
                     try await alarms.schedule(plan: plan, fireDate: fireDate, normalWakeAt: occurrence,
-                                              note: note(for: decision, plan: plan, status: status))
+                                              note: note(for: decision, plan: plan, status: status),
+                                              decision: decision)
                     if decision.isShifted {
                         await notifyMove(plan: plan, from: occurrence, to: fireDate,
                                          normalWake: occurrence, decision: decision, status: status)
@@ -263,9 +260,14 @@ final class RefreshCoordinator {
         decisionNotes = newNotes
     }
 
+    /// The next morning of `plan` that is not skipped.
     private func nextOccurrence(of plan: TrainPlan, after now: Date) -> Date? {
-        if let occurrenceProvider { return occurrenceProvider(plan, now) }
-        return WakePlanner.nextOccurrence(of: plan, after: now, calendar: calendar)
+        guard let skipLedger else { return WakePlanner.nextOccurrence(of: plan, after: now, calendar: calendar) }
+        return skipLedger.overrides.nextOccurrence(of: plan, after: now, calendar: calendar)
+    }
+
+    private func isSkipped(_ plan: TrainPlan, _ occurrence: Date) -> Bool {
+        skipLedger?.overrides.isSkipped(plan, occurrence: occurrence, calendar: calendar) ?? false
     }
 
     /// The stored alarm for `plan`, if it is still pending and still matches the plan's

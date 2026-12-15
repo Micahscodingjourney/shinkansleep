@@ -2,10 +2,14 @@
 //  SkipLedger.swift
 //  Shinkansleep — Services
 //
-//  "Tomorrow off": occurrences of repeating plans the user turned off for one day
-//  (ToggleTomorrowAlarmIntent, the widget button). Keyed by plan id + the occurrence's
-//  normal wake time, so editing the plan's wake time silently drops the skip (fail safe:
-//  the alarm rings). Entries expire once their day has passed.
+//  The one store for skipped mornings and one-off wake times (`PlanOverrides`, rules in
+//  `Core/SkipBook.swift`). Writers: "Tomorrow off" (ToggleTomorrowAlarmIntent from the widget,
+//  Control Center and Siri), Home, and proposals the user confirmed in Ask
+//  (`IntelligenceStore.apply`). Reader: `RefreshCoordinator`. So "skip tomorrow" means the
+//  same thing everywhere.
+//
+//  Before this store, the platform layer kept `platform.skippedOccurrences.v1` and the AI
+//  layer kept `intelligence.overrides.v1`; both are merged in on first launch.
 //
 
 import Foundation
@@ -14,55 +18,99 @@ import Observation
 @MainActor
 @Observable
 final class SkipLedger {
-    private static let storageKey = "platform.skippedOccurrences.v1"
+    private static let storageKey = "plan.overrides.v2"
+    private static let legacyPlatformKey = "platform.skippedOccurrences.v1"
+    private static let legacyIntelligenceKey = "intelligence.overrides.v1"
 
-    /// plan id → skipped occurrence (normal wake time).
-    private(set) var skipped: [UUID: Date]
+    private(set) var overrides: PlanOverrides
+    /// The state before the last confirmed Ask proposal (one-step undo).
+    private(set) var undoState: PlanOverrides?
 
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored var calendar: Calendar = .current
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        var loaded: [UUID: Date] = [:]
         if let data = defaults.data(forKey: Self.storageKey),
-           let decoded = try? JSONDecoder().decode([String: Date].self, from: data) {
-            for (key, value) in decoded {
-                if let id = UUID(uuidString: key) { loaded[id] = value }
-            }
+           let stored = try? JSONDecoder().decode(PlanOverrides.self, from: data) {
+            overrides = stored
+        } else {
+            overrides = Self.migrate(defaults: defaults, calendar: .current)
+            save()
         }
-        skipped = loaded
     }
 
-    func isSkipped(planID: UUID, occurrence: Date) -> Bool {
-        guard let date = skipped[planID] else { return false }
-        return abs(date.timeIntervalSince(occurrence)) < 60
+    /// Merges the two old stores into one.
+    private static func migrate(defaults: UserDefaults, calendar: Calendar) -> PlanOverrides {
+        var merged = PlanOverrides()
+        if let data = defaults.data(forKey: legacyIntelligenceKey),
+           let old = try? JSONDecoder().decode(PlanOverrides.self, from: data) {
+            merged = old
+        }
+        if let data = defaults.data(forKey: legacyPlatformKey),
+           let decoded = try? JSONDecoder().decode([String: Date].self, from: data) {
+            var legacy: [UUID: Date] = [:]
+            for (key, value) in decoded {
+                if let id = UUID(uuidString: key) { legacy[id] = value }
+            }
+            merged.mergeLegacySkips(legacy, calendar: calendar)
+        }
+        return merged
     }
 
-    func skippedOccurrence(for planID: UUID, now: Date) -> Date? {
-        guard let date = skipped[planID], date > now else { return nil }
-        return date
+    // MARK: Skips (Tomorrow off, Home)
+
+    func isSkipped(_ plan: TrainPlan, occurrence: Date) -> Bool {
+        overrides.isSkipped(plan, occurrence: occurrence, calendar: calendar)
+    }
+
+    func skippedOccurrence(for plan: TrainPlan, now: Date) -> Date? {
+        overrides.skippedOccurrence(for: plan, now: now, calendar: calendar)
     }
 
     func skip(planID: UUID, occurrence: Date) {
-        skipped[planID] = occurrence
+        overrides.skip(planID: planID, occurrence: occurrence, calendar: calendar)
         save()
     }
 
-    func unskip(planID: UUID) {
-        guard skipped.removeValue(forKey: planID) != nil else { return }
+    /// Turns every upcoming skip back on. Returns true if there was one.
+    @discardableResult
+    func unskipAll(plans: [TrainPlan], now: Date) -> Bool {
+        guard overrides.removeUpcomingSkips(plans: plans, now: now, calendar: calendar) else { return false }
+        save()
+        return true
+    }
+
+    func hasUpcomingSkips(plans: [TrainPlan], now: Date) -> Bool {
+        !overrides.plansWithUpcomingSkips(plans: plans, now: now, calendar: calendar).isEmpty
+    }
+
+    // MARK: Confirmed Ask proposals
+
+    /// Applies a validated proposal and remembers the state before it for undo.
+    func apply(_ action: ProposedAction) {
+        undoState = overrides.apply(action, calendar: calendar)
         save()
     }
 
-    /// Drops skips whose occurrence is in the past and skips of plans that no longer exist.
-    func prune(now: Date, existingPlans: Set<UUID>) {
-        let before = skipped.count
-        skipped = skipped.filter { $0.value > now.addingTimeInterval(-60) && existingPlans.contains($0.key) }
-        if skipped.count != before { save() }
+    func undo() {
+        guard let previous = undoState else { return }
+        overrides = previous
+        undoState = nil
+        save()
+    }
+
+    // MARK: Housekeeping
+
+    /// Drops past overrides and those of deleted plans.
+    func prune(now: Date, existingPlans: Set<UUID>, calendar: Calendar) {
+        let before = overrides
+        overrides.prune(now: now, existingPlans: existingPlans, calendar: calendar)
+        if overrides != before { save() }
     }
 
     private func save() {
-        let byString = Dictionary(uniqueKeysWithValues: skipped.map { ($0.key.uuidString, $0.value) })
-        if let data = try? JSONEncoder().encode(byString) {
+        if let data = try? JSONEncoder().encode(overrides) {
             defaults.set(data, forKey: Self.storageKey)
         }
     }

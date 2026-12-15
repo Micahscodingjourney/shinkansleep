@@ -104,7 +104,7 @@ final class PlatformServices {
             let decision = refresh.decisions[plan.id].map {
                 SharedDecision($0, explanation: note?.explanation, calendarSuggestion: note?.calendarSuggestion)
             }
-            var skipped = skipLedger.skippedOccurrence(for: plan.id, now: now)
+            var skipped = skipLedger.skippedOccurrence(for: plan, now: now)
             if skipped == nil, plan.isOneOff, !plan.isEnabled, toggledOff == plan.id {
                 skipped = WakePlanner.nextOccurrence(of: TrainPlan.enabledCopy(plan), after: now, calendar: refresh.calendar)
             }
@@ -237,10 +237,9 @@ final class PlatformServices {
 
     /// "Tomorrow off" for the next alarm, or back on when something is already off.
     func toggleTomorrow(now: Date = Date()) async {
-        // Back on: any upcoming skip, or a one-off plan this toggle switched off.
-        let upcomingSkips = skipLedger.skipped.filter { $0.value > now }
-        if !upcomingSkips.isEmpty {
-            for planID in upcomingSkips.keys { skipLedger.unskip(planID: planID) }
+        // Back on: any upcoming skip (made here, on Home or in Ask), or a one-off plan this
+        // toggle switched off.
+        if skipLedger.unskipAll(plans: planStore.plans, now: now) {
             await refresh.refresh(trigger: .planChanged, fetch: false)
             return
         }

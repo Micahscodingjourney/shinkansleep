@@ -49,13 +49,9 @@ final class IntelligenceCoordinator {
         availability.refresh()
 
         let refresh = services.refresh
-        refresh.occurrenceProvider = { [weak self] plan, now in
-            guard let self else { return WakePlanner.nextOccurrence(of: plan, after: now, calendar: refresh.calendar) }
-            return self.store.overrides.nextOccurrence(of: plan, after: now, calendar: refresh.calendar)
-        }
-        refresh.isSkipped = { [weak self] plan, occurrence in
-            self?.store.overrides.isSkipped(plan.id, onDayOf: occurrence, calendar: refresh.calendar) ?? false
-        }
+        // Confirmed skips and one-off wakes go to the app's single skip store, which
+        // RefreshCoordinator reads directly (Core/SkipBook.swift).
+        store.ledger = services.platform.skipLedger
         refresh.wakeAdjuster = { [weak self] plan, status, occurrence, now, base in
             self?.adjust(plan: plan, status: status, occurrence: occurrence, now: now, base: base) ?? base
         }
@@ -64,7 +60,6 @@ final class IntelligenceCoordinator {
             previous?(ids)
             self?.alarmsFinished(ids)
         }
-        store.pruneOverrides(now: Date(), calendar: refresh.calendar)
         Task { await refreshSleepHistory() }
     }
 
