@@ -29,6 +29,14 @@ final class RefreshCoordinator {
 
     /// Called after every refresh (BG refresh scheduling, push registration sync).
     @ObservationIgnored var onRefreshFinished: (@MainActor () async -> Void)?
+    /// Intelligence hooks (docs/AI.md 5.3, 8). nil = the base behaviour.
+    /// Next occurrence honouring user-confirmed skips.
+    @ObservationIgnored var occurrenceProvider: (@MainActor (TrainPlan, Date) -> Date?)?
+    /// True when the user confirmed skipping the occurrence whose normal wake is the Date.
+    @ObservationIgnored var isSkipped: (@MainActor (TrainPlan, Date) -> Bool)?
+    /// Adjusts a base decision (confirmed one-off wake, opt-in smart wake). Args: plan, status,
+    /// occurrence (normal wake), now, base decision.
+    @ObservationIgnored var wakeAdjuster: (@MainActor (TrainPlan, LineStatus?, Date, Date, WakeDecision) -> WakeDecision)?
 
     @ObservationIgnored private let planStore: PlanStore
     @ObservationIgnored private let statusCache: StatusCache
@@ -159,14 +167,18 @@ final class RefreshCoordinator {
                record.fireDate > now.addingTimeInterval(-Self.ringingGrace) {
                 continue
             }
-            let existing = validRecord(for: plan, now: now)
-            guard let occurrence = existing?.normalWakeAt
-                    ?? WakePlanner.nextOccurrence(of: plan, after: now, calendar: calendar)
+            var existing = validRecord(for: plan, now: now)
+            if let record = existing, isSkipped?(plan, record.normalWakeAt) == true {
+                alarms.cancel(planID: plan.id)
+                existing = nil
+            }
+            guard let occurrence = existing?.normalWakeAt ?? nextOccurrence(of: plan, after: now)
             else { continue }
 
             let status = statusCache.status(for: plan.line)
-            let decision = WakePlanner.decide(plan: plan, status: status, on: occurrence,
-                                              now: now, calendar: calendar)
+            let base = WakePlanner.decide(plan: plan, status: status, on: occurrence,
+                                          now: now, calendar: calendar)
+            let decision = wakeAdjuster?(plan, status, occurrence, now, base) ?? base
             newDecisions[plan.id] = decision
 
             if let existing {
@@ -201,6 +213,11 @@ final class RefreshCoordinator {
             }
         }
         decisions = newDecisions
+    }
+
+    private func nextOccurrence(of plan: TrainPlan, after now: Date) -> Date? {
+        if let occurrenceProvider { return occurrenceProvider(plan, now) }
+        return WakePlanner.nextOccurrence(of: plan, after: now, calendar: calendar)
     }
 
     /// The stored alarm for `plan`, if it is still pending and still matches the plan's
