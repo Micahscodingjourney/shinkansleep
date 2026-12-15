@@ -43,6 +43,13 @@ jobs:
           name: app-store-screenshots
           path: ios/fastlane/screenshots/**/*.png
           if-no-files-found: warn
+      - name: Show crash reports and test log
+        if: failure()
+        run: |
+          for f in $(find ~/Library/Logs/DiagnosticReports -name 'Shinkansleep*' 2>/dev/null); do
+            echo "=== $f"; head -c 12000 "$f"; echo
+          done
+          tail -n 150 ~/Library/Logs/snapshot/*.log 2>/dev/null || true
       - name: Upload test logs
         if: failure()
         uses: actions/upload-artifact@v4
