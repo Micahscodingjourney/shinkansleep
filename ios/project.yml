@@ -50,7 +50,9 @@ targets:
         ENABLE_PREVIEWS: YES
       configs:
         Debug:
-          SHINKANSLEEP_BACKEND_URL: "http://localhost:8787"
+          # Debug also uses the hosted server so the simulator and test phones get live data.
+          # To run against a local backend, change "Status server" in Settings (Debug builds only).
+          SHINKANSLEEP_BACKEND_URL: "https://shinkansleep.onrender.com"
         Release:
           # The hosted delay server (HTTPS, Render).
           SHINKANSLEEP_BACKEND_URL: "https://shinkansleep.onrender.com"
