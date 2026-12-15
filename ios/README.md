@@ -32,9 +32,9 @@ Then in Xcode:
 
 Run `xcodegen` again whenever you add or remove files.
 
-## Run the backend locally
+## Run the backend locally (optional)
 
-The app reads delay data from the backend in `../backend`, which defaults to `http://localhost:8787`:
+Both Debug and Release builds use the hosted server, `https://shinkansleep.onrender.com`, so you get live data with no setup. To work on the backend in `../backend` instead, run it locally:
 
 ```sh
 cd backend
@@ -42,7 +42,7 @@ npm install
 npm run dev          # serves http://localhost:8787 (GET /v1/status, /healthz)
 ```
 
-- **Simulator:** the default `http://localhost:8787` works as is.
+- **Simulator:** open *Settings* in the app and set the Status server to `http://localhost:8787`.
 - **iPhone:** open *Settings* in the app and set the backend URL to your Mac's LAN
   address, e.g. `http://192.168.1.20:8787`. Your phone and Mac must be on the same Wi-Fi.
   ATS allows plain HTTP to `localhost` and to local network addresses only.

@@ -12,7 +12,7 @@ import Observation
 @Observable
 final class AppSettings {
     /// The delay server this build talks to. Comes from the `SHINKANSLEEP_BACKEND_URL` build setting
-    /// (Info.plist key `ShinkansleepBackendURL`): localhost for Debug, the hosted HTTPS server for Release.
+    /// (Info.plist key `ShinkansleepBackendURL`): the hosted HTTPS server in both Debug and Release.
     static let defaultBackendURL: URL = {
         if let raw = Bundle.main.object(forInfoDictionaryKey: "ShinkansleepBackendURL") as? String,
            let url = URL(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
