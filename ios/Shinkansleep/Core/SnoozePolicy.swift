@@ -51,3 +51,22 @@ enum SnoozePolicy {
         return .unsafe(minutesToDeparture: toDeparture)
     }
 }
+
+// MARK: - AlarmKit snooze
+
+extension SnoozePolicy {
+    /// The snooze to configure on the AlarmKit alarm when it is scheduled. AlarmKit repeats a
+    /// fixed `postAlert` countdown each time "Snooze" is tapped and the app cannot re-check
+    /// in between, so the length is chosen at the ring time (`decision.wakeAt`) and halved so
+    /// that **two** snoozes in a row still leave the full prep time. `.unsafe` → no snooze
+    /// button: the alarm offers "Open app" instead.
+    static func alarmKitSnooze(plan: TrainPlan, decision: WakeDecision, calendar: Calendar,
+                               maxSnoozeMinutes: Int = defaultMaxSnoozeMinutes) -> SnoozeOffer {
+        let ringAt = decision.wakeAt
+        let latestSafe = WakePlanner.latestSafeWake(plan: plan, decision: decision, calendar: calendar)
+        let room = Int((latestSafe.timeIntervalSince(ringAt) / 60).rounded(.down))
+        let halved = (max(0, room) / 2 / stepMinutes) * stepMinutes
+        return evaluate(plan: plan, decision: decision, now: ringAt, calendar: calendar,
+                        maxSnoozeMinutes: min(maxSnoozeMinutes, halved))
+    }
+}

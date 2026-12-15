@@ -180,4 +180,12 @@ struct SleepBank: Codable, Sendable, Equatable {
         if m < 60 { return "\(m) min" }
         return m % 60 == 0 ? "\(m / 60) h" : "\(m / 60) h \(m % 60) min"
     }
+
+    /// `format(minutes:)`, or "45分", "2時間", "12時間35分" in Japanese.
+    static func format(minutes: Int, japanese: Bool) -> String {
+        guard japanese else { return format(minutes: minutes) }
+        let m = max(0, minutes)
+        if m < 60 { return "\(m)分" }
+        return m % 60 == 0 ? "\(m / 60)時間" : "\(m / 60)時間\(m % 60)分"
+    }
 }
