@@ -125,7 +125,7 @@ struct ShinkansenPassByView: View {
                 .frame(width: trainW, height: trainH)
                 .position(x: minX + trainW / 2, y: centerY + bob)
 
-            // Smoke / wind wake, drawn over the wheels.
+            // Smoke / wind wake, drawn under and behind the hovering train.
             Canvas { context, canvasSize in
                 PassByMath.drawWake(
                     in: &context, t: t, direction: dir, screenWidth: canvasSize.width,

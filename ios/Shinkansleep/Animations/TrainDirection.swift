@@ -29,9 +29,8 @@ enum TrainPalette {
     static let windowGlint = Color(red: 0.55, green: 0.70, blue: 0.92)
     static let skirt = Color(red: 0.80, green: 0.83, blue: 0.87)
     static let door = Color(red: 0.76, green: 0.80, blue: 0.85)
-    static let bogie = Color(red: 0.27, green: 0.30, blue: 0.35)
-    static let wheel = Color(red: 0.16, green: 0.18, blue: 0.22)
-    static let hub = Color(red: 0.62, green: 0.66, blue: 0.72)
+    /// Soft cyan glow under the hovering train (it has no wheels).
+    static let hoverGlow = Color(red: 0.62, green: 0.85, blue: 1.0)
     static let gangway = Color(red: 0.33, green: 0.36, blue: 0.41)
     static let headlight = Color(red: 1.0, green: 0.96, blue: 0.76)
     static let taillight = Color(red: 0.93, green: 0.26, blue: 0.26)
