@@ -55,27 +55,17 @@ struct NextAlarmCard: View {
         let record = next.record
         let isShifted = record.extraSleepMinutes > 0
 
-        Text(record.fireDate, format: .dateTime.hour().minute())
-            .font(.system(size: timeSize, weight: .heavy, design: .rounded))
-            .monospacedDigit()
-            .foregroundStyle(Theme.ink)
-            .minimumScaleFactor(0.5)
-            .lineLimit(1)
-            .contentTransition(.numericText())
+        // Split-flap board; plays the extra-sleep reveal once when a delay moves it later.
+        AlarmTimeBoard(record: record, accent: Theme.green, fontSize: timeSize * 0.62)
 
         if isShifted {
-            HStack(spacing: 10) {
+            HStack(spacing: 6) {
+                Text("Normal time")
                 Text(record.normalWakeAt, format: .dateTime.hour().minute())
                     .strikethrough()
-                    .foregroundStyle(Theme.secondaryInk)
-                Text("+\(record.extraSleepMinutes) min sleep 😴")
-                    .fontWeight(.bold)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Theme.green.opacity(0.15), in: .capsule)
-                    .foregroundStyle(Theme.green)
             }
-            .font(.system(.title3, design: .rounded))
+            .font(.system(.subheadline, design: .rounded))
+            .foregroundStyle(Theme.secondaryInk)
             if let note = record.note {
                 Label(note, systemImage: "clock.badge.exclamationmark")
                     .font(.system(.subheadline, design: .rounded))
