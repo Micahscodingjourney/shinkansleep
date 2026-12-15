@@ -1,0 +1,24 @@
+{
+  "id": "kyushu-inspection",
+  "line": "kyushu",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 15,
+    "message": "熊本駅付近で線路の点検を行った影響で、列車に遅れが出ています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "inspection",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

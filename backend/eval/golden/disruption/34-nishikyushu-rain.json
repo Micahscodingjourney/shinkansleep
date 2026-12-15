@@ -1,0 +1,21 @@
+{
+  "id": "nishikyushu-rain",
+  "line": "nishiKyushu",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "suspended",
+    "delayMinutes": null,
+    "message": "大雨の影響で、武雄温泉〜長崎駅間で運転を見合わせています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "rain",
+    "forbiddenClaims": [
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

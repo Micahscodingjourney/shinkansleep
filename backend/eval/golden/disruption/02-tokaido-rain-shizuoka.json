@@ -1,0 +1,26 @@
+{
+  "id": "tokaido-rain-shizuoka",
+  "line": "tokaido",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "suspended",
+    "delayMinutes": null,
+    "message": "静岡県内の大雨のため、東京〜名古屋駅間で運転を見合わせています。運転再開は未定です。"
+  },
+  "notices": [
+    {
+      "minutesAgo": 5,
+      "message": "雨量計の数値が規制値を超えたため、運転を見合わせています。"
+    }
+  ],
+  "expected": {
+    "cause": "rain",
+    "forbiddenClaims": [
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

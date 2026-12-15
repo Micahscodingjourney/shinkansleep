@@ -1,0 +1,24 @@
+{
+  "id": "sanyo-wind",
+  "line": "sanyo",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 20,
+    "message": "強風の影響で、新神戸〜姫路駅間で速度を落として運転しているため、列車に遅れが出ています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "wind",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

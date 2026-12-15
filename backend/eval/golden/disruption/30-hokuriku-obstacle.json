@@ -1,0 +1,24 @@
+{
+  "id": "hokuriku-obstacle",
+  "line": "hokuriku",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 15,
+    "message": "軽井沢駅付近で飛来物を確認した影響で、列車に遅れが出ています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "obstacle",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

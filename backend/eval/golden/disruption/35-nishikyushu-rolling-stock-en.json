@@ -1,0 +1,24 @@
+{
+  "id": "nishikyushu-rolling-stock-en",
+  "line": "nishiKyushu",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 15,
+    "message": "Due to a vehicle malfunction at Isahaya, Kamome trains are delayed by up to 15 minutes."
+  },
+  "notices": [],
+  "expected": {
+    "cause": "rolling_stock",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

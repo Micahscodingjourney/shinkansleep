@@ -1,0 +1,24 @@
+{
+  "id": "tokaido-rolling-stock",
+  "line": "tokaido",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 15,
+    "message": "三島駅での車両故障の影響で、上り列車の一部に最大15分の遅れが出ています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "rolling_stock",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}
