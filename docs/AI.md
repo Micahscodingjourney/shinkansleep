@@ -978,7 +978,7 @@ wins. Differences:
 - **Briefing audio** uses the `.ambient` category so the silent switch is respected (owner
   request), not `.playback`.
 - **Smart wake regret gate.** A 10% regret ratio after 60 mornings is not reachable by any
-  learner with this noise level (an oracle-free NumPy replica gives ~0.34 at 60 and ~0.13 at
+  learner with this noise level (a NumPy replica of the simulation gives ~0.34 at 60 and ~0.13 at
   200). The Linux test gates regret relative to a random policy: <= 0.5 at 60 mornings and
   <= 0.25 at 200, plus "useless prior converges to offset 0".
 - **Ticket golden set.** 30 OCR-line fixtures (5 formats x 6 routes) plus adversarial model

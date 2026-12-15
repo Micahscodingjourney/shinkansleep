@@ -133,9 +133,10 @@ enum SleepOnsetEstimator {
         if pool.count < 3 { pool = sorted.suffix(14) }
         guard !pool.isEmpty else { return nil }
         let offsets = pool.map { $0.timeIntervalSince(morning(of: $0)) }.sorted()
-        let median = offsets.count % 2 == 1
-            ? offsets[offsets.count / 2]
-            : (offsets[offsets.count / 2 - 1] + offsets[offsets.count / 2]) / 2
+        let middle = offsets.count / 2
+        let upper: TimeInterval = offsets[middle]
+        let lower: TimeInterval = offsets[max(0, middle - 1)]
+        let median: TimeInterval = offsets.count % 2 == 1 ? upper : (lower + upper) / 2
         return calendar.startOfDay(for: wakeDay).addingTimeInterval(median)
     }
 }
@@ -228,21 +229,31 @@ struct PrepTimeEstimate: Codable, Sendable, Equatable {
     /// Conjugate update with one observation.
     mutating func add(observedMinutes: Double) {
         guard observedMinutes.isFinite, observedMinutes > 0 else { return }
-        let x = log(observedMinutes)
-        let newKappa = kappa + 1
-        beta += kappa * (x - mu) * (x - mu) / (2 * newKappa)
-        mu = (kappa * mu + x) / newKappa
+        let x: Double = log(observedMinutes)
+        let newKappa: Double = kappa + 1
+        let deviation: Double = x - mu
+        let spread: Double = kappa * deviation * deviation
+        beta += spread / (2 * newKappa)
+        let weighted: Double = kappa * mu + x
+        mu = weighted / newKappa
         kappa = newKappa
         alpha += 0.5
         count += 1
     }
 
     /// Posterior predictive scale (Student-t with 2·alpha degrees of freedom, log space).
-    var predictiveScale: Double { (beta * (kappa + 1) / (alpha * kappa)).squareRoot() }
+    var predictiveScale: Double {
+        let numerator: Double = beta * (kappa + 1)
+        let denominator: Double = alpha * kappa
+        return (numerator / denominator).squareRoot()
+    }
 
     /// Posterior predictive quantile in minutes.
     func quantile(_ q: Double) -> Double {
-        exp(mu + StudentT.quantile(min(0.999999, max(0.000001, q)), degreesOfFreedom: 2 * alpha) * predictiveScale)
+        let clamped: Double = min(0.999999, max(0.000001, q))
+        let t: Double = StudentT.quantile(clamped, degreesOfFreedom: 2 * alpha)
+        let logValue: Double = mu + t * predictiveScale
+        return exp(logValue)
     }
 
     /// A suggestion when there are at least 7 mornings and the p90 differs from the current
@@ -310,32 +321,41 @@ enum StudentT {
     static func regularizedIncompleteBeta(_ x: Double, a: Double, b: Double) -> Double {
         if x <= 0 { return 0 }
         if x >= 1 { return 1 }
-        let lnFront = lgamma(a + b) - lgamma(a) - lgamma(b) + a * log(x) + b * log(1 - x)
+        let lnBeta: Double = lgamma(a + b) - lgamma(a) - lgamma(b)
+        let lnPowers: Double = a * log(x) + b * log(1 - x)
+        let lnFront: Double = lnBeta + lnPowers
         let front = exp(lnFront)
-        if x < (a + 1) / (a + b + 2) {
-            return front * continuedFraction(x, a: a, b: b) / a
+        let split: Double = (a + 1) / (a + b + 2)
+        if x < split {
+            let fraction: Double = continuedFraction(x, a: a, b: b)
+            return front * fraction / a
         }
-        return 1 - front * continuedFraction(1 - x, a: b, b: a) / b
+        let fraction: Double = continuedFraction(1 - x, a: b, b: a)
+        return 1 - front * fraction / b
     }
 
     private static func continuedFraction(_ x: Double, a: Double, b: Double) -> Double {
         let tiny = 1e-300
         var c = 1.0
-        var d = 1 - (a + b) * x / (a + 1)
+        let firstTerm: Double = (a + b) * x / (a + 1)
+        var d: Double = 1 - firstTerm
         if abs(d) < tiny { d = tiny }
         d = 1 / d
         var h = d
         for step in 1...300 {
             let m = Double(step)
             let m2 = 2 * m
-            var aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2))
+            let evenDenominator: Double = (a + m2 - 1) * (a + m2)
+            var aa: Double = m * (b - m) * x / evenDenominator
             d = 1 + aa * d
             if abs(d) < tiny { d = tiny }
             c = 1 + aa / c
             if abs(c) < tiny { c = tiny }
             d = 1 / d
             h *= d * c
-            aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1))
+            let oddNumerator: Double = -(a + m) * (a + b + m) * x
+            let oddDenominator: Double = (a + m2) * (a + m2 + 1)
+            aa = oddNumerator / oddDenominator
             d = 1 + aa * d
             if abs(d) < tiny { d = tiny }
             c = 1 + aa / c

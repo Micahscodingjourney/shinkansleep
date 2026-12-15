@@ -92,7 +92,11 @@ enum TicketStations {
         for i in 1...x.count {
             current[0] = i
             for j in 1...y.count {
-                current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (x[i - 1] == y[j - 1] ? 0 : 1))
+                let cost = x[i - 1] == y[j - 1] ? 0 : 1
+                let deletion: Int = previous[j] + 1
+                let insertion: Int = current[j - 1] + 1
+                let substitution: Int = previous[j - 1] + cost
+                current[j] = min(deletion, insertion, substitution)
             }
             swap(&previous, &current)
         }

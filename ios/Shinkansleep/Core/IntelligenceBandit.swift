@@ -70,8 +70,14 @@ struct LinearThompsonBandit: Codable, Sendable, Equatable {
         precondition(priorMean.count == d && d > 0)
         let lambda = max(1e-6, priorPrecision)
         self.d = d
-        self.A = (0..<(d * d)).map { $0 / d == $0 % d ? lambda : 0 }
-        self.Ainv = (0..<(d * d)).map { $0 / d == $0 % d ? 1 / lambda : 0 }
+        var identity = [Double](repeating: 0, count: d * d)
+        var inverse = [Double](repeating: 0, count: d * d)
+        for i in 0..<d {
+            identity[i * d + i] = lambda
+            inverse[i * d + i] = 1 / lambda
+        }
+        self.A = identity
+        self.Ainv = inverse
         self.b = priorMean.map { $0 * lambda }
         self.noise = noise
         self.updates = 0
@@ -158,7 +164,9 @@ struct LinearThompsonBandit: Codable, Sendable, Equatable {
     static func standardNormal<R: RandomNumberGenerator>(using rng: inout R) -> Double {
         let u1 = Double.random(in: Double.ulpOfOne..<1, using: &rng)
         let u2 = Double.random(in: 0..<1, using: &rng)
-        return (-2 * log(u1)).squareRoot() * cos(2 * Double.pi * u2)
+        let radius: Double = (-2 * log(u1)).squareRoot()
+        let angle: Double = 2 * Double.pi * u2
+        return radius * cos(angle)
     }
 }
 
