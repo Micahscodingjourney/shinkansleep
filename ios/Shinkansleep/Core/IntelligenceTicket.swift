@@ -14,14 +14,14 @@ import Foundation
 
 // MARK: - Stations
 
-/// Station lookup and fuzzy matching over the parser's station dictionary.
-///
-/// TODO(StationCatalog): switch to `Core/StationCatalog.swift` (full station list for all
-/// 10 lines, with kana and romaji) once it lands; keep this API and only replace `all` and
-/// the name keys. Until then this deliberately reuses `TicketTextParser.stations` so there
-/// is a single station list.
+/// Station lookup and fuzzy matching over `StationCatalog` (every Shinkansen station on all
+/// 10 lines, with kanji). English names are folded to plain ASCII ("Shin-Ōsaka" → "Shin-Osaka")
+/// because OCR and the parser work on folded text; the editor matches either form.
 enum TicketStations {
-    static var all: [StationInfo] { TicketTextParser.stations }
+    static let all: [StationInfo] = StationCatalog.all.map { station in
+        StationInfo(english: TicketTextParser.normalize(station.nameEn), japanese: station.nameJa,
+                    lines: station.lines)
+    }
 
     /// Every English and Japanese station name (for Vision `customWords`).
     static var allNames: [String] { all.flatMap { [$0.english, $0.japanese] } }

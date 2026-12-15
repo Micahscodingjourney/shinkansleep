@@ -48,12 +48,12 @@ struct SettingsView: View {
             Section {
                 Picker("Background", selection: $settings.sceneMode) {
                     ForEach(SceneMode.allCases, id: \.self) { mode in
-                        Text(mode.label).tag(mode)
+                        Text(LocalizedStringKey(mode.label)).tag(mode)
                     }
                 }
                 Picker("Weather", selection: $settings.weatherMode) {
                     ForEach(WeatherMode.allCases, id: \.self) { mode in
-                        Text(mode.label).tag(mode)
+                        Text(LocalizedStringKey(mode.label)).tag(mode)
                     }
                 }
                 if settings.weatherMode == .live {
@@ -73,6 +73,8 @@ struct SettingsView: View {
             } footer: {
                 Text("Auto shows Mount Fuji by day from 6:00 to 17:59 and the night scene otherwise. Live Tokyo brings snow when it snows in Tokyo, rain when it rains, and wilting plants and a tumbleweed from 30 °C. Weather by Open-Meteo.com.")
             }
+
+            ExperienceSettingsSection()
 
             PlatformSettingsSections()
             WatchSettingsSection()

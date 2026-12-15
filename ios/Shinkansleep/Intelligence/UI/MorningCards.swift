@@ -80,6 +80,8 @@ struct MorningCards: View {
             HStack {
                 Button(platformLogged ? "Platform time saved" : "I'm on the platform") {
                     intelligence.reachedPlatform()
+                    // Counts a caught train for streaks and badges (wake journal).
+                    ExperienceStore.shared.reachedPlatform()
                     platformLogged = true
                 }
                 .disabled(platformLogged)

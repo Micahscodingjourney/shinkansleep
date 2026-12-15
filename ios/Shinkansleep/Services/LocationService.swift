@@ -85,10 +85,12 @@ final class LocationService {
 
     /// Approximate coordinates of the plan's departure station, if known.
     ///
-    /// TODO(station-catalog): wire `Core/StationCatalog.swift` (being added by the station-picker
-    /// work) here, e.g. `StationCatalog.station(named: plan.departureStation)?.coordinate`.
-    /// Until then station geofences and the computed walk are off and the walk minutes from
-    /// Settings are used.
+    /// TODO(station-coordinates): `StationCatalog.match(name: plan.departureStation)` already
+    /// finds the station; it has no coordinates yet. Add verified lat/lon (to ~100 m, from an
+    /// authoritative source such as the operators' station pages or GSI data) to the catalog
+    /// rows and return them here. Unverified coordinates would put the "You're at the station"
+    /// geofence in the wrong place, so until then station geofences and the computed walk are
+    /// off and the walk minutes from Settings are used.
     @ObservationIgnored var stationCoordinateProvider: (@MainActor (TrainPlan) -> SavedCoordinate?)?
 
     func stationCoordinate(for plan: TrainPlan) -> SavedCoordinate? {

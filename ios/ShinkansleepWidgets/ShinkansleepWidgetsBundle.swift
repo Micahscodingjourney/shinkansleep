@@ -18,6 +18,7 @@ struct ShinkansleepWidgetsBundle: WidgetBundle {
         NextAlarmAccessoryWidget()
         BedsideWidget()
         JourneyLiveActivity()
+        AlarmSnoozeActivity()
         NextTrainControl()
     }
 }

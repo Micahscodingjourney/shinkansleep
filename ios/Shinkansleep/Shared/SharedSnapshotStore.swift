@@ -96,4 +96,9 @@ enum PlatformLink {
     static let scheme = "shinkansleep"
     static let status = URL(string: "shinkansleep://status")!
     static let settings = URL(string: "shinkansleep://settings")!
+
+    /// Opens the rider-report sheet for `line` (Live Activity "Report" button).
+    static func report(_ line: ShinkansenLine) -> URL {
+        URL(string: "shinkansleep://report?line=\(line.rawValue)")!
+    }
 }

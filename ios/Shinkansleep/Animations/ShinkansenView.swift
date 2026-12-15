@@ -21,16 +21,18 @@ struct ShinkansenView: View {
     var cars: Int
     var isSleeping: Bool
     var facing: TrainDirection
-    /// Paint scheme. The default, `.classicBlueStripe`, is the original look.
-    var livery: TrainLiveryStyle
+    /// Paint scheme. nil (the default) follows `\.shinkansenLivery`, the user's pick in the
+    /// app (classic blue stripe when nothing is set).
+    var livery: TrainLiveryStyle?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.shinkansenLivery) private var environmentLivery
 
     init(
         accent: Color = TrainPalette.green,
         cars: Int = 3,
         isSleeping: Bool = false,
         facing: TrainDirection = .right,
-        livery: TrainLiveryStyle = .classicBlueStripe
+        livery: TrainLiveryStyle? = nil
     ) {
         self.accent = accent
         self.cars = min(max(cars, 1), 8)
@@ -43,7 +45,7 @@ struct ShinkansenView: View {
         let cars = self.cars
         let accent = self.accent
         let facing = self.facing
-        let livery = self.livery
+        let livery = self.livery ?? environmentLivery
         let unitWidth = TrainGeometry.width(cars: cars)
         let label: LocalizedStringKey = isSleeping ? "Sleeping bullet train" : "Bullet train"
 

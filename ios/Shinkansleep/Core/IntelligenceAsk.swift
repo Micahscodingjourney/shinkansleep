@@ -386,6 +386,10 @@ struct PlanOverride: Codable, Sendable, Equatable {
     /// Start of the wake day.
     var day: Date
     var kind: Kind
+    /// For skips made from the widget, Siri or Home: the normal wake time that was skipped.
+    /// If the plan's wake time is edited afterwards the skip no longer matches and the alarm
+    /// rings (fail safe). Nil for day-level skips (Ask) and older saved data.
+    var occurrence: Date? = nil
 }
 
 /// All overrides. Value type: keep the previous value to undo.
@@ -423,7 +427,7 @@ struct PlanOverrides: Codable, Sendable, Equatable {
         var cursor = after
         for _ in 0..<16 {
             guard let next = WakePlanner.nextOccurrence(of: plan, after: cursor, calendar: calendar) else { return nil }
-            if !isSkipped(plan.id, onDayOf: next, calendar: calendar) { return next }
+            if !isSkipped(plan, occurrence: next, calendar: calendar) { return next }
             cursor = next
         }
         return nil

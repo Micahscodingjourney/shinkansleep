@@ -1,0 +1,2456 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ Shinkansen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@新幹線"
+          }
+        }
+      }
+    },
+    "%@ Shinkansen is suspended — alarm stays at your normal time. Check your route.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@新幹線は運転見合わせ中です。アラームはいつもの時刻のままです。経路を確認してください。"
+          }
+        }
+      }
+    },
+    "%lld trains": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld本"
+          }
+        }
+      }
+    },
+    "+%lld min sleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld分の睡眠"
+          }
+        }
+      }
+    },
+    "10-Hour Sleep Bank": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠貯金10時間"
+          }
+        }
+      }
+    },
+    "About": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリについて"
+          }
+        }
+      }
+    },
+    "Add a train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車を追加"
+          }
+        }
+      }
+    },
+    "Add my train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車を追加する"
+          }
+        }
+      }
+    },
+    "Add your Shinkansen and sleep in when it runs late.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新幹線を登録して、遅れた朝はもう少し眠りましょう。"
+          }
+        }
+      }
+    },
+    "Add your Shinkansen and we'll wake you at the right time — a little later when it's running late.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新幹線を追加すると、ちょうどいい時間に起こします。遅れているときは少しゆっくりめに。"
+          }
+        }
+      }
+    },
+    "Alarm on": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームオン"
+          }
+        }
+      }
+    },
+    "Alarm sound": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラーム音"
+          }
+        }
+      }
+    },
+    "Alarms": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラーム"
+          }
+        }
+      }
+    },
+    "Alarms ring even in Silent and Focus. Notifications tell you when we moved your alarm.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームはマナーモードや集中モードでも鳴ります。アラームを動かしたときは通知でお知らせします。"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可"
+          }
+        }
+      }
+    },
+    "Allow alarms": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームを許可"
+          }
+        }
+      }
+    },
+    "Allow notifications": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知を許可"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可済み"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見た目"
+          }
+        }
+      }
+    },
+    "Ask": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問"
+          }
+        }
+      }
+    },
+    "Ask Shinkansleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepに聞く"
+          }
+        }
+      }
+    },
+    "Asks for permission": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可を求めます"
+          }
+        }
+      }
+    },
+    "Aurora Green": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オーロラ・グリーン"
+          }
+        }
+      }
+    },
+    "Auto": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動"
+          }
+        }
+      }
+    },
+    "Auto shows Mount Fuji by day from 6:00 to 17:59 and the night scene otherwise. Live Tokyo brings snow when it snows in Tokyo, rain when it rains, and wilting plants and a tumbleweed from 30 °C. Weather by Open-Meteo.com.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「自動」は6:00〜17:59に昼の富士山、それ以外は夜の景色を表示します。「東京の天気」は東京で雪なら雪、雨なら雨、30 °C以上ならしおれた植物と転がる草を表示します。天気データ: Open-Meteo.com"
+          }
+        }
+      }
+    },
+    "Backend URL": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーURL"
+          }
+        }
+      }
+    },
+    "Background": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景"
+          }
+        }
+      }
+    },
+    "Badges": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バッジ"
+          }
+        }
+      }
+    },
+    "Bank 10 hours of extra sleep.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠を10時間貯めよう。"
+          }
+        }
+      }
+    },
+    "Best streak": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高記録"
+          }
+        }
+      }
+    },
+    "Biggest delay: %lld min on %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大の遅れ: %2$@に%1$lld分"
+          }
+        }
+      }
+    },
+    "Briefing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブリーフィング"
+          }
+        }
+      }
+    },
+    "Buddy lines": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "なかまの路線"
+          }
+        }
+      }
+    },
+    "Calendar": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カレンダー"
+          }
+        }
+      }
+    },
+    "Can't reach the delay server — alarms stay at your normal time.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延サーバーに接続できません。アラームはいつもの時刻のままです。"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        }
+      }
+    },
+    "Catch your train 10 times with an alarm before 6:00.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6時前のアラームで10回列車に乗ろう。"
+          }
+        }
+      }
+    },
+    "Catch your train 20 times on one plan without missing it once.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひとつのプランで、一度も乗り遅れずに20回乗ろう。"
+          }
+        }
+      }
+    },
+    "Check connection": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続を確認"
+          }
+        }
+      }
+    },
+    "Check my first meeting": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の予定を確認"
+          }
+        }
+      }
+    },
+    "Classic Blue Stripe": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラシック・ブルーライン"
+          }
+        }
+      }
+    },
+    "Clear %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を消去"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        }
+      }
+    },
+    "Collect paint schemes by earning badges. Your pick runs everywhere: on Home, in widgets and on the Lock Screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バッジを集めると新しい塗装が手に入ります。選んだ列車はホーム画面、ウィジェット、ロック画面で走ります。"
+          }
+        }
+      }
+    },
+    "Commute to Tokyo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "東京への通勤"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続済み"
+          }
+        }
+      }
+    },
+    "Current streak": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の連続記録"
+          }
+        }
+      }
+    },
+    "DEMO": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デモ"
+          }
+        }
+      }
+    },
+    "Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "昼"
+          }
+        }
+      }
+    },
+    "Delay chance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅れの可能性"
+          }
+        }
+      }
+    },
+    "Delay server": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延サーバー"
+          }
+        }
+      }
+    },
+    "Delayed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        }
+      }
+    },
+    "Delete train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車を削除"
+          }
+        }
+      }
+    },
+    "Demo delay": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デモ遅延"
+          }
+        }
+      }
+    },
+    "Demo delay is on": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デモ遅延がオンです"
+          }
+        }
+      }
+    },
+    "Departs at": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出発時刻"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        }
+      }
+    },
+    "Door to platform": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玄関からホームまで"
+          }
+        }
+      }
+    },
+    "Double tap to edit.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダブルタップで編集します。"
+          }
+        }
+      }
+    },
+    "Early Bird": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早起き名人"
+          }
+        }
+      }
+    },
+    "Earned": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "獲得済み"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集"
+          }
+        }
+      }
+    },
+    "Every delay nap gets saved here": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延で眠れた時間はここに貯まります"
+          }
+        }
+      }
+    },
+    "Extra sleep never makes you late for the first event of the day.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠を延ばしても、その日最初の予定に遅れることはありません。"
+          }
+        }
+      }
+    },
+    "First Delay Nap": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はじめての遅延ねぼう"
+          }
+        }
+      }
+    },
+    "Follow": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォロー"
+          }
+        }
+      }
+    },
+    "Follow %@'s line?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@さんの路線をフォローしますか？"
+          }
+        }
+      }
+    },
+    "Follow my %@ Shinkansen in Shinkansleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepで、わたしの%@新幹線をフォローしてね"
+          }
+        }
+      }
+    },
+    "Follow this line?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この路線をフォローしますか？"
+          }
+        }
+      }
+    },
+    "For %@ trains around your departure. A forecast never moves your alarm; only a confirmed delay does.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出発時刻ごろの%@の列車についての予測です。予測でアラームが動くことはありません。動かすのは確定した遅れだけです。"
+          }
+        }
+      }
+    },
+    "From bedtime to the platform: alarm, delay and when to leave, in a Live Activity and the Dynamic Island.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寝るときからホームに着くまで、アラーム・遅れ・出発時刻をライブアクティビティとDynamic Islandに表示します。"
+          }
+        }
+      }
+    },
+    "Get extra sleep from a confirmed delay.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確定した遅れで、睡眠を増やそう。"
+          }
+        }
+      }
+    },
+    "Getting ready": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身支度"
+          }
+        }
+      }
+    },
+    "Getting ready = from alarm to standing on the platform.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身支度 = アラームからホームに立つまでの時間です。"
+          }
+        }
+      }
+    },
+    "Groggy": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "眠い"
+          }
+        }
+      }
+    },
+    "Harbour Lights": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "港のあかり"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自宅"
+          }
+        }
+      }
+    },
+    "How do you feel this morning?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今朝の気分はどうですか？"
+          }
+        }
+      }
+    },
+    "How does it work?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どんなしくみ？"
+          }
+        }
+      }
+    },
+    "I'm on the platform": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームに着いた"
+          }
+        }
+      }
+    },
+    "In service": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運行中"
+          }
+        }
+      }
+    },
+    "Included with Shinkansleep.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepに最初から入っています。"
+          }
+        }
+      }
+    },
+    "Journey on the Lock Screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック画面に旅を表示"
+          }
+        }
+      }
+    },
+    "Kitsune Red": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きつねレッド"
+          }
+        }
+      }
+    },
+    "Last update": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最終更新"
+          }
+        }
+      }
+    },
+    "Leave-home reminders": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出発リマインダー"
+          }
+        }
+      }
+    },
+    "Let's go!": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はじめよう！"
+          }
+        }
+      }
+    },
+    "Line": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路線"
+          }
+        }
+      }
+    },
+    "Live Tokyo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "東京の天気"
+          }
+        }
+      }
+    },
+    "Live delays come from JR East's public status page, which reports delays of 30 min or more on JR East Shinkansen lines.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延情報はJR東日本の公開運行情報から取得しています。JR東日本の新幹線では30分以上の遅れが掲載されます。"
+          }
+        }
+      }
+    },
+    "Live status": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運行状況"
+          }
+        }
+      }
+    },
+    "Location": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置情報"
+          }
+        }
+      }
+    },
+    "Location access": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置情報へのアクセス"
+          }
+        }
+      }
+    },
+    "Locked": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック中"
+          }
+        }
+      }
+    },
+    "Longest lie-in: %lld min on %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いちばんのねぼう: %2$@に%1$lld分"
+          }
+        }
+      }
+    },
+    "Longest run: %lld delay naps in a row": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最長記録: %lld回連続で遅延ねぼう"
+          }
+        }
+      }
+    },
+    "Looks like the %@ Shinkansen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@新幹線のようです"
+          }
+        }
+      }
+    },
+    "Max extra sleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "延長できる睡眠の上限"
+          }
+        }
+      }
+    },
+    "Midnight Gold": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミッドナイト・ゴールド"
+          }
+        }
+      }
+    },
+    "Morning Platform": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝のホーム"
+          }
+        }
+      }
+    },
+    "Morning briefing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝のブリーフィング"
+          }
+        }
+      }
+    },
+    "Morning journey": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝の移動"
+          }
+        }
+      }
+    },
+    "Moving again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動き出した"
+          }
+        }
+      }
+    },
+    "My %@ in sleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "わたしの%@年の睡眠"
+          }
+        }
+      }
+    },
+    "My Shinkansen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "わたしの新幹線"
+          }
+        }
+      }
+    },
+    "My journey": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "わたしの旅"
+          }
+        }
+      }
+    },
+    "My trains and badges": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車コレクションとバッジ"
+          }
+        }
+      }
+    },
+    "My trains, badges and Year in Sleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車コレクション、バッジ、睡眠ふりかえり"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前"
+          }
+        }
+      }
+    },
+    "Never Missed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗り遅れゼロ"
+          }
+        }
+      }
+    },
+    "New badge!": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバッジ！"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次へ"
+          }
+        }
+      }
+    },
+    "Next alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のアラーム"
+          }
+        }
+      }
+    },
+    "Next year": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の年"
+          }
+        }
+      }
+    },
+    "Night": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜"
+          }
+        }
+      }
+    },
+    "No alarm set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラーム未設定"
+          }
+        }
+      }
+    },
+    "No data": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データなし"
+          }
+        }
+      }
+    },
+    "No trains yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ列車がありません"
+          }
+        }
+      }
+    },
+    "Normal time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつもの時刻"
+          }
+        }
+      }
+    },
+    "Normal time. We'll move it later only if your train is confirmed late.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつもの時刻です。遅れが確定したときだけ、アラームを遅らせます。"
+          }
+        }
+      }
+    },
+    "Normal wake-up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつもの起床"
+          }
+        }
+      }
+    },
+    "Not a valid http(s) URL — using %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効なhttp(s)のURLではありません。%@を使います。"
+          }
+        }
+      }
+    },
+    "Not allowed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未許可"
+          }
+        }
+      }
+    },
+    "Not available": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得できません"
+          }
+        }
+      }
+    },
+    "Not earned yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未獲得"
+          }
+        }
+      }
+    },
+    "Not moving": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "止まっている"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今はしない"
+          }
+        }
+      }
+    },
+    "Notice": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お知らせ"
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        }
+      }
+    },
+    "Now in Tokyo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いまの東京"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフ"
+          }
+        }
+      }
+    },
+    "Okay": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふつう"
+          }
+        }
+      }
+    },
+    "On a real iPhone, use your Mac's local IP (e.g. http://192.168.1.20:8787) instead of localhost.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実機のiPhoneでは、localhostの代わりにMacのローカルIP（例: http://192.168.1.20:8787）を使ってください。"
+          }
+        }
+      }
+    },
+    "On the %@ Shinkansen? Tell other riders.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@新幹線に乗っていますか？ほかの乗客に教えてください。"
+          }
+        }
+      }
+    },
+    "On time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平常運転"
+          }
+        }
+      }
+    },
+    "Only on this iPhone. Your buddies don't see that you follow them.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneの中だけの機能です。フォローしていることは相手に伝わりません。"
+          }
+        }
+      }
+    },
+    "Open app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを開く"
+          }
+        }
+      }
+    },
+    "Opens settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を開きます"
+          }
+        }
+      }
+    },
+    "Opens your Year in Sleep, badges and trains": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠ふりかえり、バッジ、列車コレクションを開きます"
+          }
+        }
+      }
+    },
+    "Options": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択肢"
+          }
+        }
+      }
+    },
+    "Or maybe": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの候補"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可"
+          }
+        }
+      }
+    },
+    "Pick your line, departure and normal wake-up. We'll handle the rest.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路線、出発時刻、いつもの起床時刻を選ぶだけ。あとはおまかせください。"
+          }
+        }
+      }
+    },
+    "Pick your station above and we'll suggest the line.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上で駅を選ぶと、路線を提案します。"
+          }
+        }
+      }
+    },
+    "Plain": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シンプル"
+          }
+        }
+      }
+    },
+    "Platform time saved": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム到着を記録しました"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生"
+          }
+        }
+      }
+    },
+    "Play preview": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試聴する"
+          }
+        }
+      }
+    },
+    "Popular stations": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "よく使われる駅"
+          }
+        }
+      }
+    },
+    "Pretend every train is %lld min late.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての列車が%lld分遅れているものとして動かします。"
+          }
+        }
+      }
+    },
+    "Previous year": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前の年"
+          }
+        }
+      }
+    },
+    "Rain": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雨"
+          }
+        }
+      }
+    },
+    "Refreshed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すっきり"
+          }
+        }
+      }
+    },
+    "Refreshing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新中"
+          }
+        }
+      }
+    },
+    "Repeat": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "くり返し"
+          }
+        }
+      }
+    },
+    "Report": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "報告"
+          }
+        }
+      }
+    },
+    "Reports are anonymous (a random id made on this iPhone) and shown to others as unconfirmed. They never change anyone's alarm.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "報告は匿名です（このiPhoneで作ったランダムなIDのみ）。ほかの人には未確認情報として表示され、誰のアラームも変えません。"
+          }
+        }
+      }
+    },
+    "Ride": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗車時間"
+          }
+        }
+      }
+    },
+    "Rider report": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗客レポート"
+          }
+        }
+      }
+    },
+    "Ringing at %@ · +%lld min 😴": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に鳴ります · +%lld分 😴"
+          }
+        }
+      }
+    },
+    "Running slow": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゆっくり走行中"
+          }
+        }
+      }
+    },
+    "Sakura Breeze": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "さくらのそよ風"
+          }
+        }
+      }
+    },
+    "Sakura Pink": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "さくらピンク"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
+        }
+      }
+    },
+    "Scan ticket": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きっぷを読み取る"
+          }
+        }
+      }
+    },
+    "Section": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セクション"
+          }
+        }
+      }
+    },
+    "Send a test notification": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テスト通知を送る"
+          }
+        }
+      }
+    },
+    "Send a train past": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車を走らせる"
+          }
+        }
+      }
+    },
+    "Set my first train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の列車を設定"
+          }
+        }
+      }
+    },
+    "Set your first train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の列車を設定しよう"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
+    "Share my line": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "わたしの路線をシェア"
+          }
+        }
+      }
+    },
+    "Share my year": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1年をシェア"
+          }
+        }
+      }
+    },
+    "Shinkansleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleep"
+          }
+        }
+      }
+    },
+    "Shinkansleep has saved you %@ of sleep this year": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今年はShinkansleepのおかげで%@多く眠れました"
+          }
+        }
+      }
+    },
+    "Shinkansleep only ever moves your alarm *later* on a confirmed delay. No data, old data or a suspended line means your normal time.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepがアラームを*遅らせる*のは、遅れが確定したときだけです。データがない、古い、または運転見合わせのときは、いつもの時刻に鳴ります。"
+          }
+        }
+      }
+    },
+    "Shinkansleep sets your alarm for your Shinkansen. When the train is confirmed late, your alarm moves later — never past the time you need to still catch it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepは新幹線に合わせてアラームをセットします。遅れが確定するとアラームを遅らせますが、列車に間に合わなくなる時刻を過ぎることはありません。"
+          }
+        }
+      }
+    },
+    "Shinkansleep: sleep in when your Shinkansen runs late": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleep: 新幹線が遅れた朝は、もう少し眠ろう"
+          }
+        }
+      }
+    },
+    "Show it off": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見せびらかす"
+          }
+        }
+      }
+    },
+    "Show the intro again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紹介をもう一度見る"
+          }
+        }
+      }
+    },
+    "Silent push": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイレントプッシュ"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ"
+          }
+        }
+      }
+    },
+    "Skip alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームをスキップ"
+          }
+        }
+      }
+    },
+    "Sleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠"
+          }
+        }
+      }
+    },
+    "Sleep 15+ extra minutes on a typhoon delay.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "台風の遅れで15分以上多く眠ろう。"
+          }
+        }
+      }
+    },
+    "Sleep Focus": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠集中モード"
+          }
+        }
+      }
+    },
+    "Sleep Focus filter": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠集中モードのフィルタ"
+          }
+        }
+      }
+    },
+    "Sleep bank": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠貯金"
+          }
+        }
+      }
+    },
+    "Sleep in on a snowy delay and still catch your train.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪の遅れでゆっくり眠って、それでも列車に乗ろう。"
+          }
+        }
+      }
+    },
+    "Small delay reported — not enough to change your alarm.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小さな遅れが出ていますが、アラームを変えるほどではありません。"
+          }
+        }
+      }
+    },
+    "Snooze %lld min": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分スヌーズ"
+          }
+        }
+      }
+    },
+    "Snooze is train-aware: the alarm offers a snooze only when two in a row still leave your full prep time; otherwise it offers “Open app”. The chimes are original Shinkansleep melodies.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スヌーズは列車に合わせて決まります。2回続けてスヌーズしても身支度の時間が残るときだけスヌーズを表示し、そうでなければ「アプリを開く」を表示します。チャイムはShinkansleepオリジナルのメロディです。"
+          }
+        }
+      }
+    },
+    "Snoozing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スヌーズ中"
+          }
+        }
+      }
+    },
+    "Snoozing. You'll still make your train.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スヌーズ中。列車には間に合います。"
+          }
+        }
+      }
+    },
+    "Snow": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪"
+          }
+        }
+      }
+    },
+    "Snow Country": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪国"
+          }
+        }
+      }
+    },
+    "Snow Day Survivor": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪の日サバイバー"
+          }
+        }
+      }
+    },
+    "Snow Owl": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スノーオウル"
+          }
+        }
+      }
+    },
+    "Station to meeting": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駅から予定の場所まで"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
+          }
+        }
+      }
+    },
+    "Stop following": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォローをやめる"
+          }
+        }
+      }
+    },
+    "Stop preview": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試聴を止める"
+          }
+        }
+      }
+    },
+    "Suspended": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運転見合わせ"
+          }
+        }
+      }
+    },
+    "Sweltering": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "猛暑"
+          }
+        }
+      }
+    },
+    "System alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムのアラーム"
+          }
+        }
+      }
+    },
+    "Tap “I'm on the platform” on the morning card to count a caught train. Everything stays on this iPhone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝のカードで「ホームに着いた」をタップすると、乗れた列車として記録されます。データはこのiPhoneの中だけに保存されます。"
+          }
+        }
+      }
+    },
+    "Times": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時刻"
+          }
+        }
+      }
+    },
+    "Tomorrow's outlook": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明日の見通し"
+          }
+        }
+      }
+    },
+    "Train status": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運行状況"
+          }
+        }
+      }
+    },
+    "Trains": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車"
+          }
+        }
+      }
+    },
+    "Two quick permissions": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可を2つだけ"
+          }
+        }
+      }
+    },
+    "Type a few letters, then pick your station from the list.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数文字入力して、リストから駅を選んでください。"
+          }
+        }
+      }
+    },
+    "Typhoon Sleeper": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "台風スリーパー"
+          }
+        }
+      }
+    },
+    "Unlock by earning 10-Hour Sleep Bank: Bank 10 hours of extra sleep.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「睡眠貯金10時間」で解放: 睡眠を10時間貯めよう。"
+          }
+        }
+      }
+    },
+    "Unlock by earning Early Bird: Catch your train 10 times with an alarm before 6:00.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「早起き名人」で解放: 6時前のアラームで10回列車に乗ろう。"
+          }
+        }
+      }
+    },
+    "Unlock by earning First Delay Nap: Get extra sleep from a confirmed delay.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「はじめての遅延ねぼう」で解放: 確定した遅れで、睡眠を増やそう。"
+          }
+        }
+      }
+    },
+    "Unlock by earning Snow Day Survivor: Sleep in on a snowy delay and still catch your train.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「雪の日サバイバー」で解放: 雪の遅れでゆっくり眠って、それでも列車に乗ろう。"
+          }
+        }
+      }
+    },
+    "Unlock by earning Typhoon Sleeper: Sleep 15+ extra minutes on a typhoon delay.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「台風スリーパー」で解放: 台風の遅れで15分以上多く眠ろう。"
+          }
+        }
+      }
+    },
+    "Unreachable": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続できません"
+          }
+        }
+      }
+    },
+    "Use %lld min": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分にする"
+          }
+        }
+      }
+    },
+    "Use the %@ Shinkansen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@新幹線にする"
+          }
+        }
+      }
+    },
+    "Use this": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これにする"
+          }
+        }
+      }
+    },
+    "Use this train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この列車を使う"
+          }
+        }
+      }
+    },
+    "Usual bedtime": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつもの就寝時刻"
+          }
+        }
+      }
+    },
+    "Very crowded": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "とても混雑"
+          }
+        }
+      }
+    },
+    "Wake-up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目覚め"
+          }
+        }
+      }
+    },
+    "We only move your alarm later on a confirmed delay of 10 min or more, and never past the time you'd need to still catch it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10分以上の遅れが確定したときだけアラームを遅らせます。列車に間に合わなくなる時刻を過ぎることはありません。"
+          }
+        }
+      }
+    },
+    "We'll keep an eye on your line. Swipe a train card for a little surprise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの路線を見守ります。列車カードをスワイプすると、ちょっとしたお楽しみも。"
+          }
+        }
+      }
+    },
+    "Weather": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天気"
+          }
+        }
+      }
+    },
+    "What's happening on the %@ Shinkansen?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@新幹線はいまどんな様子ですか？"
+          }
+        }
+      }
+    },
+    "When it's late": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅れたとき"
+          }
+        }
+      }
+    },
+    "Why we think so": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そう判断した理由"
+          }
+        }
+      }
+    },
+    "Year in Sleep %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@年の睡眠ふりかえり"
+          }
+        }
+      }
+    },
+    "You'll see the %@ Shinkansen's status on Home. Nothing is shared back.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム画面に%@新幹線の運行状況が表示されます。あなたの情報が相手に送られることはありません。"
+          }
+        }
+      }
+    },
+    "You'll still make your train.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車には間に合います。"
+          }
+        }
+      }
+    },
+    "You're all set!": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備完了！"
+          }
+        }
+      }
+    },
+    "You're on it": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択中"
+          }
+        }
+      }
+    },
+    "Your %@ is on time.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は定刻どおりです。"
+          }
+        }
+      }
+    },
+    "Your alarm follows the official status only.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームは公式の運行情報だけに従います。"
+          }
+        }
+      }
+    },
+    "Your train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの列車"
+          }
+        }
+      }
+    },
+    "Your train is late?\nSleep in. 😴": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車が遅れてる？\nもう少し眠ろう。😴"
+          }
+        }
+      }
+    },
+    "Your trains": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの列車"
+          }
+        }
+      }
+    },
+    "of extra sleep over %lld mornings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld回の朝で増えた睡眠"
+          }
+        }
+      }
+    },
+    "“Time to leave” timed to your walk, and a hint when you reach the station.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩く時間に合わせた「そろそろ出発」と、駅に着いたときのお知らせ。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

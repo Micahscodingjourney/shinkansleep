@@ -10,6 +10,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppServices.self) private var services
+    @Environment(ExperienceStore.self) private var experience
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var settingsReveal = SettingsReveal()
@@ -34,14 +35,33 @@ struct RootView: View {
         }
         .tint(Theme.blue)
         .fontDesign(.rounded)
+        // The train the user picked in "My trains" (locked picks fall back to the classic look).
+        .shinkansenLivery(experience.resolvedLivery(selectedID: services.settings.liveryID).style)
         // Sleep Focus filter "Calm interface": no haptics, no decorative motion.
         .shinkansenHaptics(!services.platform.sleepFocus.calmInterface)
         .transaction { [calm = services.platform.sleepFocus.calmInterface] transaction in
             if calm { transaction.animation = nil }
         }
-        .task { services.start() }
+        .task {
+            services.start()
+            await ShaderEffects.precompile()
+        }
         .onOpenURL { url in
             guard url.scheme == PlatformLink.scheme else { return }
+            // Commute buddy invite: shinkansleep://buddy?line=…
+            if experience.open(url) {
+                closeSettings()
+                return
+            }
+            // Rider report from the Live Activity: shinkansleep://report?line=…
+            if url.host() == "report" {
+                let line = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                    .queryItems?.first { $0.name == "line" }?.value
+                    .flatMap(ShinkansenLine.init(rawValue:))
+                closeSettings()
+                experience.reportRequest = line
+                return
+            }
             services.platform.pendingRoute = url.host()
         }
         .onChange(of: services.platform.pendingRoute) { _, route in
@@ -79,4 +99,5 @@ struct RootView: View {
     RootView()
         .environment(AppServices.shared)
         .environment(IntelligenceCoordinator.shared)
+        .environment(ExperienceStore.shared)
 }

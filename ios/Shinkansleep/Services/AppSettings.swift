@@ -135,6 +135,11 @@ final class AppSettings {
         didSet { defaults.set(liveryID, forKey: Key.livery) }
     }
 
+    /// The alarm sound (system or an original station chime). AlarmService reads the same key.
+    var alarmSound: AlarmSound {
+        didSet { defaults.set(alarmSound.rawValue, forKey: AlarmSound.storageKey) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         backendURLString = defaults.string(forKey: Key.backendURL) ?? Self.defaultBackendURL.absoluteString
@@ -157,6 +162,7 @@ final class AppSettings {
             homeCoordinate = nil
         }
         liveryID = defaults.string(forKey: Key.livery) ?? TrainLivery.default.rawValue
+        alarmSound = defaults.string(forKey: AlarmSound.storageKey).flatMap(AlarmSound.init(rawValue:)) ?? .system
     }
 
     /// The configured backend URL, falling back to the default when the text is not a valid http(s) URL.
