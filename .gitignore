@@ -15,3 +15,7 @@ ios/vendor/
 *.p8
 ios/ShinkansleepWidgets/Info.plist
 ios/ShinkansleepWidgets/*.entitlements
+ios/ShinkansleepWatch/Info.plist
+ios/ShinkansleepWatch/*.entitlements
+ios/ShinkansleepWatchWidgets/Info.plist
+ios/ShinkansleepWatchWidgets/*.entitlements

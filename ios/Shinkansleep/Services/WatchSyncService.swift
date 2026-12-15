@@ -138,6 +138,8 @@ final class WatchSyncService: NSObject {
         let intelligence = IntelligenceCoordinator.shared
         switch action.kind {
         case .imUp:
+            // A queued "I'm up" from long ago must not stop a later alarm.
+            guard Date().timeIntervalSince(action.at) < 10 * 60 else { return }
             stopRingingAlarms()
         case .onPlatform:
             intelligence.reachedPlatform(now: action.at)

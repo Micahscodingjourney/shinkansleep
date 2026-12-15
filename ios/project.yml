@@ -7,6 +7,7 @@ options:
   bundleIdPrefix: com.shinkansleep
   deploymentTarget:
     iOS: "26.0"
+    watchOS: "26.0"
   xcodeVersion: "26.0"
   createIntermediateGroups: true
   developmentLanguage: en
@@ -44,6 +45,10 @@ targets:
     dependencies:
       # Widgets, Live Activity and the Control Center control. Embedded in PlugIns/.
       - target: ShinkansleepWidgets
+        embed: true
+      # Apple Watch companion (single-target watch app). XcodeGen embeds a watchOS
+      # application into Shinkansleep.app/Watch ("Embed Watch Content").
+      - target: ShinkansleepWatch
         embed: true
     settings:
       base:
@@ -170,6 +175,105 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
       path: ShinkansleepWidgets/ShinkansleepWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.shinkansleep.app
+
+  # Apple Watch companion: next alarm, line status, journey, "I'm up" and the opt-in
+  # "Wake on my wrist" smart-alarm session. Shares Core, the App Group store and a few
+  # SwiftUI-only Animations files; never include files that use UIKit or app-only types.
+  ShinkansleepWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ShinkansleepWatch
+        excludes:
+          - Info.plist
+          - ShinkansleepWatch.entitlements
+      - path: Shinkansleep/Core
+      - path: Shinkansleep/Shared/SharedSnapshotStore.swift
+      - path: Shinkansleep/Features/Shared/Theme.swift
+      - path: Shinkansleep/Animations/TrainDirection.swift
+      - path: Shinkansleep/Animations/LiveryStyle.swift
+      - path: Shinkansleep/Animations/ShinkansenView.swift
+      - path: Shinkansleep/Animations/SplitFlapDisplay.swift
+    dependencies:
+      # Complications and Smart Stack widgets. Embedded in the watch app's PlugIns/.
+      - target: ShinkansleepWatchWidgets
+        embed: true
+      - sdk: HealthKit.framework
+      - sdk: CoreMotion.framework
+      - sdk: WatchConnectivity.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shinkansleep.app.watchkitapp
+        PRODUCT_NAME: ShinkansleepWatch
+        TARGETED_DEVICE_FAMILY: "4"
+        WATCHOS_DEPLOYMENT_TARGET: "26.0"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: ShinkansleepWatch/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ShinkansleepWatch/ShinkansleepWatch.entitlements
+        SKIP_INSTALL: YES
+        ENABLE_PREVIEWS: YES
+    info:
+      path: ShinkansleepWatch/Info.plist
+      properties:
+        CFBundleDisplayName: Shinkansleep
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.shinkansleep.app
+        WKRunsIndependentlyOfCompanionApp: false
+        # Extended runtime session type "Smart Alarm" (Background Modes > Session Type).
+        WKBackgroundModes:
+          - alarm
+        NSHealthShareUsageDescription: "Wake on my wrist reads your heart rate and sleep during your wake window to buzz when you are in light sleep. Your data stays on your devices."
+        NSMotionUsageDescription: "Wake on my wrist uses your watch's motion sensor during your wake window to notice when you are sleeping lightly."
+    entitlements:
+      path: ShinkansleepWatch/ShinkansleepWatch.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.shinkansleep.app
+        com.apple.developer.healthkit: true
+
+  # Watch complications (circular, rectangular, corner, inline) and the Smart Stack card.
+  ShinkansleepWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ShinkansleepWatchWidgets
+        excludes:
+          - Info.plist
+          - ShinkansleepWatchWidgets.entitlements
+      - path: Shinkansleep/Core
+      - path: Shinkansleep/Shared/SharedSnapshotStore.swift
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shinkansleep.app.watchkitapp.widgets
+        PRODUCT_NAME: ShinkansleepWatchWidgets
+        TARGETED_DEVICE_FAMILY: "4"
+        WATCHOS_DEPLOYMENT_TARGET: "26.0"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: ShinkansleepWatchWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ShinkansleepWatchWidgets/ShinkansleepWatchWidgets.entitlements
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+    info:
+      path: ShinkansleepWatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Shinkansleep
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ShinkansleepWatchWidgets/ShinkansleepWatchWidgets.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.shinkansleep.app
