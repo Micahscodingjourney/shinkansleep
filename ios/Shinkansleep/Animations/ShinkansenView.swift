@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The Shinkansleep mascot: an original, generic bullet train drawn entirely with
 /// paths (no image assets). White body, blue stripe, an accent pinstripe, windows,
-/// cab window, bogies and a long aerodynamic nose.
+/// cab window and a long aerodynamic nose. It has no wheels: it hovers a little above its
+/// shadow on a soft glow, bobbing gently (still under Reduce Motion).
 ///
 /// The train faces right by default. Pass `facing: .left` (or use it inside
 /// `ShinkansenPassByView`, which does this for you) to mirror it.
@@ -19,6 +20,7 @@ struct ShinkansenView: View {
     var cars: Int
     var isSleeping: Bool
     var facing: TrainDirection
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
         accent: Color = TrainPalette.green,
@@ -39,8 +41,12 @@ struct ShinkansenView: View {
         let unitWidth = TrainGeometry.width(cars: cars)
         let label: LocalizedStringKey = isSleeping ? "Sleeping bullet train" : "Bullet train"
 
-        Canvas { context, size in
-            TrainRenderer.draw(in: &context, size: size, cars: cars, accent: accent, facing: facing)
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            let hover = reduceMotion ? TrainGeometry.hoverRest : TrainGeometry.hoverRest + TrainGeometry.hoverAmplitude * sin(t * 2.2)
+            Canvas { context, size in
+                TrainRenderer.draw(in: &context, size: size, cars: cars, accent: accent, facing: facing, hover: hover)
+            }
         }
         .aspectRatio(unitWidth / TrainGeometry.height, contentMode: .fit)
         .overlay(alignment: .topLeading) {
@@ -81,7 +87,7 @@ struct ShinkansenSilhouette: Shape {
 // MARK: - Geometry (unit space)
 
 /// All train drawing happens in a unit space: each car is 100 x 22 units for the
-/// body, with bogies/wheels below; the whole train is 30 units tall.
+/// body, hovering above its shadow (no wheels); the whole train is 30 units tall.
 enum TrainGeometry {
     static let carLength: CGFloat = 100
     static let bodyHeight: CGFloat = 22
@@ -89,6 +95,9 @@ enum TrainGeometry {
     static let height: CGFloat = 30
     /// Car bodies start 1 unit below the top so strokes are not clipped.
     static let bodyTop: CGFloat = 1
+    /// How far the train floats up from its resting place, in units, and how much it bobs.
+    static let hoverRest: CGFloat = 0.6
+    static let hoverAmplitude: CGFloat = 0.6
 
     static func width(cars: Int) -> CGFloat {
         let n = CGFloat(max(cars, 1))
@@ -155,7 +164,8 @@ enum TrainRenderer {
         size: CGSize,
         cars: Int,
         accent: Color,
-        facing: TrainDirection
+        facing: TrainDirection,
+        hover: CGFloat = 0
     ) {
         let cars = max(cars, 1)
         let w = TrainGeometry.width(cars: cars)
@@ -175,11 +185,15 @@ enum TrainRenderer {
         let gap = TrainGeometry.gap
         let top = TrainGeometry.bodyTop
 
-        // Soft ground shadow.
+        // Soft ground shadow: it stays put and fades a touch as the train floats higher.
+        let lift = max(0, hover)
         ctx.fill(
-            Path(ellipseIn: CGRect(x: 4, y: 28.3, width: w - 8, height: 1.6)),
-            with: .color(.black.opacity(0.10))
+            Path(ellipseIn: CGRect(x: 6 + lift * 2, y: 28.3, width: w - 12 - lift * 4, height: 1.6)),
+            with: .color(.black.opacity(0.11 - Double(lift) * 0.02))
         )
+
+        // Everything above the shadow floats.
+        ctx.translateBy(x: 0, y: -hover)
 
         // Gangways between cars.
         if cars > 1 {
@@ -217,24 +231,17 @@ enum TrainRenderer {
         let hasNose = kind != .middle
         let body = hasNose ? TrainShapes.noseCarBody : TrainShapes.middleCarBody
 
-        // Bogies + wheels (drawn first, body overlaps their tops).
-        for bx in [CGFloat(13), CGFloat(71)] {
-            ctx.fill(
-                Path(roundedRect: CGRect(x: bx, y: 19.5, width: 16, height: 5.5), cornerRadius: 1.4),
-                with: .color(TrainPalette.bogie)
-            )
-            for wx in [bx + 3.6, bx + 12.4] {
-                let r: CGFloat = 2.4
-                ctx.fill(
-                    Path(ellipseIn: CGRect(x: wx - r, y: 25.6 - r, width: r * 2, height: r * 2)),
-                    with: .color(TrainPalette.wheel)
-                )
-                ctx.fill(
-                    Path(ellipseIn: CGRect(x: wx - 0.8, y: 25.6 - 0.8, width: 1.6, height: 1.6)),
-                    with: .color(TrainPalette.hub)
-                )
-            }
-        }
+        // Maglev-style hover glow under the body instead of wheels.
+        var glow = ctx
+        glow.addFilter(.blur(radius: 1.1))
+        glow.fill(
+            Path(roundedRect: CGRect(x: 9, y: 21.8, width: 80, height: 3.0), cornerRadius: 1.5),
+            with: .color(TrainPalette.hoverGlow.opacity(0.55))
+        )
+        ctx.fill(
+            Path(roundedRect: CGRect(x: 12, y: 22.4, width: 74, height: 1.0), cornerRadius: 0.5),
+            with: .color(TrainPalette.hoverGlow.opacity(0.9))
+        )
 
         // Body with a subtle bottom shade.
         ctx.fill(
