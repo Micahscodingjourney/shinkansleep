@@ -115,12 +115,16 @@ struct CommuteLearnerTests {
 
     @Test func outliersAreRejected() {
         var l = learner([40, 40, 40, 40])
-        #expect(!l.record(morning(10, prep: 400)))
-        #expect(!l.record(morning(11, prep: 1)))
-        #expect(!l.record(morning(12, prep: nil)))
+        let tooLong = l.record(morning(10, prep: 400))
+        let tooShort = l.record(morning(11, prep: 1))
+        let missing = l.record(morning(12, prep: nil))
+        #expect(!tooLong)
+        #expect(!tooShort)
+        #expect(!missing)
         #expect(l.rejectedCount == 2)
         #expect(l.prep.count == 4)
-        #expect(l.record(morning(13, prep: 40)))
+        let accepted = l.record(morning(13, prep: 40))
+        #expect(accepted)
         #expect(l.recommendation(current: 45).minutes == 45)
     }
 
