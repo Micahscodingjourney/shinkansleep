@@ -47,10 +47,23 @@ enum TicketStations {
         func record(_ station: StationInfo, _ score: Double) {
             if (scores[station.english]?.1 ?? 0) < score { scores[station.english] = (station, score) }
         }
-        let words = GroundingText.matches("[a-z]+", in: normalized.lowercased()).map { String(normalized.lowercased()[$0.range]) }
-        var tokens = words
-        if words.count > 1 { tokens += zip(words, words.dropFirst()).map { $0 + $1 } }
-        if words.count > 2 { tokens += (0..<(words.count - 2)).map { words[$0] + words[$0 + 1] + words[$0 + 2] } }
+        let lower = normalized.lowercased()
+        let words: [String] = GroundingText.matches("[a-z]+", in: lower).map { (m: GroundingText.Match) -> String in
+            String(lower[m.range])
+        }
+        var tokens: [String] = words
+        if words.count > 1 {
+            for i in 0..<(words.count - 1) {
+                let pair: String = words[i] + words[i + 1]
+                tokens.append(pair)
+            }
+        }
+        if words.count > 2 {
+            for i in 0..<(words.count - 2) {
+                let triple: String = words[i] + words[i + 1] + words[i + 2]
+                tokens.append(triple)
+            }
+        }
 
         for station in all {
             let english = key(station.english)
@@ -337,7 +350,9 @@ extension TicketDraft {
     /// Normal wake = departure − prep − 15 min of slack.
     func toPlanDraft(calendar: Calendar, prepMinutes: Int = 45, id: UUID = UUID()) -> TrainPlan? {
         guard let line, let departureTime, let hour = departureTime.hour, let minute = departureTime.minute else { return nil }
-        let wakeTotal = ((hour * 60 + minute - prepMinutes - 15) % 1440 + 1440) % 1440
+        let departureMinutes = hour * 60 + minute
+        let raw = (departureMinutes - prepMinutes - 15) % 1440
+        let wakeTotal = raw < 0 ? raw + 1440 : raw
         let label: String
         if let arrivalStation {
             label = "\(trainLabel ?? line.trainName) to \(arrivalStation)"

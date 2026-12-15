@@ -95,7 +95,7 @@ struct IntelligenceWakeTests {
             let slept = varyContext ? 7.5 - 2 * Double.random(in: 0...1, using: &rng) : 6.5
             let weekend = varyContext ? Double.random(in: 0..<1, using: &rng) < 0.3 : false
             let context = BanditContext(isWeekend: weekend, extraSleepMinutes: extra, sleptHoursLastNight: slept, pLightAtArm: pLight)
-            func expected(_ arm: WakeArm) -> Double { zip(theta, context.features(for: arm)).reduce(0.0) { $0 + $1.0 * $1.1 } }
+            func expected(_ arm: WakeArm) -> Double { LinearThompsonBandit.dot(theta, context.features(for: arm)) }
             let choice = WakeBanditPolicy.choose(context: context, envelope: envelope, bandit: bandit, rng: &rng)
             let reward = expected(choice.arm) + 0.3 * LinearThompsonBandit.standardNormal(using: &rng)
             bandit.update(x: context.features(for: choice.arm), reward: reward)

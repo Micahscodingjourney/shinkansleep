@@ -131,3 +131,24 @@ struct IntelligenceGroundingTests {
         #expect(report.forbiddenClaims == ["suspend"])
     }
 }
+
+@Suite("Intelligence eval log")
+struct IntelligenceEvalLogTests {
+    private func record(_ used: Bool, _ verdict: String, _ ms: Int) -> IntelligenceEvalRecord {
+        IntelligenceEvalRecord(at: Golden.now, feature: .briefing, promptVersion: BriefingPrompt.version,
+                               modelVariant: "test", latencyMilliseconds: ms, usedModel: used, verdict: verdict)
+    }
+
+    @Test func metricsAndCapacity() {
+        var log = IntelligenceEvalLog()
+        for i in 0..<19 { log.append(record(true, "ok", 100 + i)) }
+        log.append(record(false, "rawNumber", 2000))
+        log.append(record(false, "unavailable", 1))
+        #expect(log.passRate(.briefing) == 0.95)
+        #expect(log.p95Latency(.briefing) == 118)
+        #expect(log.passRate(.ticket) == nil)
+        #expect(log.failuresJSON().contains("rawNumber"))
+        for _ in 0..<300 { log.append(record(true, "ok", 1)) }
+        #expect(log.records.count == IntelligenceEvalLog.capacity)
+    }
+}

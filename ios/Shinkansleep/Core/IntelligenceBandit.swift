@@ -85,20 +85,25 @@ struct LinearThompsonBandit: Codable, Sendable, Equatable {
 
     /// Posterior mean Ainv · b.
     var mean: [Double] {
-        (0..<d).map { i in (0..<d).reduce(0.0) { $0 + Ainv[i * d + $1] * b[$1] } }
+        var result = [Double](repeating: 0, count: d)
+        for i in 0..<d { for j in 0..<d { result[i] += Ainv[i * d + j] * b[j] } }
+        return result
     }
 
     /// Expected reward under the posterior mean.
     func predict(x: [Double]) -> Double {
-        zip(mean, x).reduce(0.0) { $0 + $1.0 * $1.1 }
+        Self.dot(mean, x)
     }
 
     /// Adds one observation (A += x xᵀ, Sherman-Morrison on Ainv, b += r x).
     mutating func update(x: [Double], reward: Double) {
         guard x.count == d, reward.isFinite, x.allSatisfy(\.isFinite) else { return }
         for i in 0..<d { for j in 0..<d { A[i * d + j] += x[i] * x[j] } }
-        let v = (0..<d).map { i in (0..<d).reduce(0.0) { $0 + Ainv[i * d + $1] * x[$1] } }
-        let denominator = 1 + zip(x, v).reduce(0.0) { $0 + $1.0 * $1.1 }
+        var v = [Double](repeating: 0, count: d)
+        for i in 0..<d { for j in 0..<d { v[i] += Ainv[i * d + j] * x[j] } }
+        var quadratic = 0.0
+        for i in 0..<d { quadratic += x[i] * v[i] }
+        let denominator = 1 + quadratic
         for i in 0..<d { for j in 0..<d { Ainv[i * d + j] -= v[i] * v[j] / denominator } }
         for i in 0..<d { b[i] += reward * x[i] }
         updates += 1
@@ -109,13 +114,25 @@ struct LinearThompsonBandit: Codable, Sendable, Equatable {
         let m = mean
         guard let L = Self.cholesky(Ainv, d) else { return m }
         let z = (0..<d).map { _ in Self.standardNormal(using: &rng) }
-        return (0..<d).map { i in m[i] + noise * (0...i).reduce(0.0) { $0 + L[i * d + $1] * z[$1] } }
+        var theta = m
+        for i in 0..<d {
+            var correlated = 0.0
+            for k in 0...i { correlated += L[i * d + k] * z[k] }
+            theta[i] += noise * correlated
+        }
+        return theta
     }
 
     /// A sampled reward for one feature vector (AI.md signature; the policy uses
     /// `sampleTheta` once per decision instead).
     func sample<R: RandomNumberGenerator>(x: [Double], using rng: inout R) -> Double {
-        zip(sampleTheta(using: &rng), x).reduce(0.0) { $0 + $1.0 * $1.1 }
+        Self.dot(sampleTheta(using: &rng), x)
+    }
+
+    static func dot(_ a: [Double], _ b: [Double]) -> Double {
+        var sum = 0.0
+        for i in 0..<min(a.count, b.count) { sum += a[i] * b[i] }
+        return sum
     }
 
     /// Lower-triangular Cholesky factor of a symmetric positive-definite matrix (with a
@@ -174,7 +191,7 @@ enum WakeBanditPolicy {
         var best = eligible[0]
         var bestScore = -Double.infinity
         for arm in eligible {
-            let score = zip(theta, context.features(for: arm)).reduce(0.0) { $0 + $1.0 * $1.1 }
+            let score = LinearThompsonBandit.dot(theta, context.features(for: arm))
             if score > bestScore { best = arm; bestScore = score }
         }
         return BanditChoice(arm: best, wakeAt: envelope.latest.addingTimeInterval(TimeInterval(-best.minutes * 60)),
