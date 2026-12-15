@@ -26,6 +26,8 @@ enum FactID: String, Codable, Sendable, CaseIterable {
     /// Codable mirror of `WakeDecision.Reason` (`WakeOutcome.Reason.rawValue`). Added to the
     /// AI.md list so templates can be chosen from the fact sheet alone.
     case reason
+    /// Operator notice text (Ask's `get_status` tool); its numbers are allowed.
+    case operatorMessage
 }
 
 /// A typed value. Numbers are never free text.
@@ -82,7 +84,9 @@ struct FactSheet: Codable, Sendable, Equatable {
     /// hour (24 h and 12 h), minute and `hhmm`; minutes also as hours + minutes when >= 60.
     var allowedNumbers: Set<Int> {
         var allowed = Set<Int>()
-        for fact in facts {
+        // The event title is stripped from drafts before checking, so digits inside it
+        // ("Q3 review") must not license the same number elsewhere in the text.
+        for fact in facts where fact.id != .firstEventTitle {
             switch fact.value {
             case .int(let n), .percent(let n):
                 allowed.insert(abs(n))
