@@ -111,6 +111,24 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.shinkansleep.app.tests
         GENERATE_INFOPLIST_FILE: YES
 
+  # App Store screenshots (fastlane snapshot). See fastlane/README.md.
+  ShinkansleepUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ShinkansleepUITests
+    dependencies:
+      - target: Shinkansleep
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shinkansleep.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Shinkansleep
+        # fastlane's SnapshotHelper.swift is not Swift 6 clean; this target only drives the UI.
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+
 schemes:
   Shinkansleep:
     build:
@@ -124,3 +142,16 @@ schemes:
       gatherCoverageData: true
       targets:
         - ShinkansleepTests
+
+  # `fastlane screenshots` runs this scheme. Kept apart so the normal test run stays fast.
+  Screenshots:
+    build:
+      targets:
+        Shinkansleep: all
+        ShinkansleepUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ShinkansleepUITests
