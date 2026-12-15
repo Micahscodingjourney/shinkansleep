@@ -64,7 +64,7 @@ extension IntentSupport {
     static func finish<I: AppIntent>(_ outcome: AskOutcome, ask: AskService, intent: I) async throws -> IntentDialog {
         guard let proposal = outcome.proposal else { return IntentDialog(stringLiteral: outcome.text) }
         // Throws when the user cancels: nothing changes.
-        try await intent.requestConfirmation(result: .result(dialog: IntentDialog(stringLiteral: outcome.text)))
+        try await intent.requestConfirmation(conditions: [], actionName: .go, dialog: IntentDialog(stringLiteral: outcome.text))
         let ok = await ask.confirm(proposal)
         let japanese = locale.identifier.hasPrefix("ja")
         let done = ok ? (japanese ? "アラームを変更しました。" : "Done. Your alarm is updated.")
