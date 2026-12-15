@@ -13,6 +13,7 @@ import SwiftUI
 ///     ShinkansenView()                                   // 3 cars, green accent
 ///     ShinkansenView(accent: .pink, cars: 1, isSleeping: true)
 ///         .frame(width: 160)
+///     ShinkansenView(cars: 2, livery: .sakuraPink)       // see LiveryStyle.swift
 ///
 /// The view keeps its own aspect ratio (`.fit`), so give it a width *or* a height.
 struct ShinkansenView: View {
@@ -20,24 +21,29 @@ struct ShinkansenView: View {
     var cars: Int
     var isSleeping: Bool
     var facing: TrainDirection
+    /// Paint scheme. The default, `.classicBlueStripe`, is the original look.
+    var livery: TrainLiveryStyle
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
         accent: Color = TrainPalette.green,
         cars: Int = 3,
         isSleeping: Bool = false,
-        facing: TrainDirection = .right
+        facing: TrainDirection = .right,
+        livery: TrainLiveryStyle = .classicBlueStripe
     ) {
         self.accent = accent
         self.cars = min(max(cars, 1), 8)
         self.isSleeping = isSleeping
         self.facing = facing
+        self.livery = livery
     }
 
     var body: some View {
         let cars = self.cars
         let accent = self.accent
         let facing = self.facing
+        let livery = self.livery
         let unitWidth = TrainGeometry.width(cars: cars)
         let label: LocalizedStringKey = isSleeping ? "Sleeping bullet train" : "Bullet train"
 
@@ -45,7 +51,9 @@ struct ShinkansenView: View {
             let t = timeline.date.timeIntervalSinceReferenceDate
             let hover = reduceMotion ? TrainGeometry.hoverRest : TrainGeometry.hoverRest + TrainGeometry.hoverAmplitude * sin(t * 2.2)
             Canvas { context, size in
-                TrainRenderer.draw(in: &context, size: size, cars: cars, accent: accent, facing: facing, hover: hover)
+                TrainRenderer.draw(
+                    in: &context, size: size, cars: cars, accent: accent, facing: facing, hover: hover, livery: livery
+                )
             }
         }
         .aspectRatio(unitWidth / TrainGeometry.height, contentMode: .fit)
@@ -165,7 +173,8 @@ enum TrainRenderer {
         cars: Int,
         accent: Color,
         facing: TrainDirection,
-        hover: CGFloat = 0
+        hover: CGFloat = 0,
+        livery: TrainLiveryStyle = .classicBlueStripe
     ) {
         let cars = max(cars, 1)
         let w = TrainGeometry.width(cars: cars)
@@ -223,11 +232,11 @@ enum TrainRenderer {
             } else {
                 car.translateBy(x: originX, y: top)
             }
-            drawCar(in: &car, kind: kind, accent: accent)
+            drawCar(in: &car, kind: kind, accent: livery.resolvedAccent(fallback: accent), livery: livery)
         }
     }
 
-    private static func drawCar(in ctx: inout GraphicsContext, kind: CarKind, accent: Color) {
+    private static func drawCar(in ctx: inout GraphicsContext, kind: CarKind, accent: Color, livery: TrainLiveryStyle) {
         let hasNose = kind != .middle
         let body = hasNose ? TrainShapes.noseCarBody : TrainShapes.middleCarBody
 
@@ -236,18 +245,18 @@ enum TrainRenderer {
         glow.addFilter(.blur(radius: 1.1))
         glow.fill(
             Path(roundedRect: CGRect(x: 9, y: 21.8, width: 80, height: 3.0), cornerRadius: 1.5),
-            with: .color(TrainPalette.hoverGlow.opacity(0.55))
+            with: .color(livery.hoverGlow.opacity(0.55))
         )
         ctx.fill(
             Path(roundedRect: CGRect(x: 12, y: 22.4, width: 74, height: 1.0), cornerRadius: 0.5),
-            with: .color(TrainPalette.hoverGlow.opacity(0.9))
+            with: .color(livery.hoverGlow.opacity(0.9))
         )
 
         // Body with a subtle bottom shade.
         ctx.fill(
             body,
             with: .linearGradient(
-                Gradient(colors: [TrainPalette.body, TrainPalette.body, TrainPalette.bodyShade]),
+                Gradient(colors: [livery.body, livery.body, livery.bodyShade]),
                 startPoint: CGPoint(x: 0, y: 0),
                 endPoint: CGPoint(x: 0, y: 22)
             )
@@ -257,8 +266,8 @@ enum TrainRenderer {
         var livery = ctx
         livery.clip(to: body)
         livery.fill(Path(CGRect(x: -1, y: 12.0, width: 103, height: 0.9)), with: .color(accent))
-        livery.fill(Path(CGRect(x: -1, y: 13.5, width: 103, height: 3.0)), with: .color(TrainPalette.blue))
-        livery.fill(Path(CGRect(x: -1, y: 20.0, width: 103, height: 2.5)), with: .color(TrainPalette.skirt))
+        livery.fill(Path(CGRect(x: -1, y: 13.5, width: 103, height: 3.0)), with: .color(livery.stripe))
+        livery.fill(Path(CGRect(x: -1, y: 20.0, width: 103, height: 2.5)), with: .color(livery.skirt))
 
         // Doors.
         let doors: [CGFloat] = hasNose ? [2.6] : [2.6, 93.6]
@@ -274,10 +283,10 @@ enum TrainRenderer {
         let lastWindow: CGFloat = hasNose ? 47.6 : 88.6
         for wx in stride(from: CGFloat(9), through: lastWindow, by: 5.5) {
             let rect = CGRect(x: wx, y: 5.5, width: 3.6, height: 3.4)
-            ctx.fill(Path(roundedRect: rect, cornerRadius: 0.9), with: .color(TrainPalette.window))
+            ctx.fill(Path(roundedRect: rect, cornerRadius: 0.9), with: .color(livery.window))
             ctx.fill(
                 Path(roundedRect: CGRect(x: wx + 0.5, y: 5.9, width: 1.1, height: 0.7), cornerRadius: 0.3),
-                with: .color(TrainPalette.windowGlint.opacity(0.8))
+                with: .color(livery.windowGlint.opacity(0.8))
             )
         }
 
@@ -287,7 +296,7 @@ enum TrainRenderer {
             ctx.fill(
                 cab,
                 with: .linearGradient(
-                    Gradient(colors: [TrainPalette.window, TrainPalette.window.opacity(0.85)]),
+                    Gradient(colors: [livery.window, livery.window.opacity(0.85)]),
                     startPoint: CGPoint(x: 67, y: 3),
                     endPoint: CGPoint(x: 83, y: 9)
                 )
@@ -295,7 +304,7 @@ enum TrainRenderer {
             var glint = Path()
             glint.move(to: CGPoint(x: 70, y: 4.0))
             glint.addQuadCurve(to: CGPoint(x: 79, y: 5.0), control: CGPoint(x: 75, y: 3.7))
-            ctx.stroke(glint, with: .color(TrainPalette.windowGlint.opacity(0.9)), lineWidth: 0.5)
+            ctx.stroke(glint, with: .color(livery.windowGlint.opacity(0.9)), lineWidth: 0.5)
 
             // Headlight (lead) / tail light (rear car).
             let light = kind == .lead ? TrainPalette.headlight : TrainPalette.taillight
@@ -305,7 +314,7 @@ enum TrainRenderer {
             )
         }
 
-        ctx.stroke(body, with: .color(TrainPalette.outline), lineWidth: 0.35)
+        ctx.stroke(body, with: .color(livery.outline), lineWidth: 0.35)
     }
 }
 
