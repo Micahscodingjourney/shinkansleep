@@ -75,9 +75,11 @@ Fill in:
 
 ### Screenshots
 
-Required: **6.9" iPhone** (1320 × 2868 or 1290 × 2796). Take 3 to 5 on an iPhone 17 Pro Max simulator
-(Cmd+S saves a PNG): Home with a plan and **Demo delay** on (shows `+N min sleep`), the alarm editor,
-the night scene, a snow/heat weather scene, onboarding.
+Required: **6.9" iPhone** (1320 × 2868 or 1290 × 2796). `cd ios && bundle exec fastlane screenshots`
+takes all six on the iPhone 17 Pro Max simulator (Home with **Demo delay**, night, snow, heat, the
+editor, onboarding), and `bundle exec fastlane upload_screenshots` uploads them.
+See [`ios/fastlane/README.md`](../ios/fastlane/README.md). The listing text below is also in
+`ios/fastlane/metadata/` for `fastlane upload_metadata`.
 
 ### App Review notes (paste into "Notes")
 

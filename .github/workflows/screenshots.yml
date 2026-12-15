@@ -1,0 +1,52 @@
+name: Screenshots
+# Runs the UI tests that tap through the app and saves the App Store screenshots
+# as a downloadable artifact. Manual (Actions > Screenshots > Run workflow), and on
+# pull requests that touch the screenshot setup. macOS minutes are costly, so it
+# does not run on every iOS change.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ios/ShinkansleepUITests/**
+      - ios/fastlane/**
+      - ios/Gemfile*
+      - ios/Shinkansleep/App/ScreenshotMode.swift
+      - .github/workflows/screenshots.yml
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      LC_ALL: en_US.UTF-8
+      LANG: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: ios
+      - name: Install xcodegen
+        run: brew install xcodegen
+      - name: Take screenshots
+        working-directory: ios
+        run: bundle exec fastlane screenshots
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-screenshots
+          path: ios/fastlane/screenshots/**/*.png
+          if-no-files-found: warn
+      - name: Upload test logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-logs
+          path: ~/Library/Logs/snapshot/
+          if-no-files-found: ignore
