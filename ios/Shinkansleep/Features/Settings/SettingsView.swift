@@ -74,6 +74,8 @@ struct SettingsView: View {
                 Text("Auto shows Mount Fuji by day from 6:00 to 17:59 and the night scene otherwise. Live Tokyo brings snow when it snows in Tokyo, rain when it rains, and wilting plants and a tumbleweed from 30 °C. Weather by Open-Meteo.com.")
             }
 
+            PlatformSettingsSections()
+
             Section {
                 #if DEBUG
                 TextField("http://localhost:8787", text: $settings.backendURLString)

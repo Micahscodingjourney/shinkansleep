@@ -38,6 +38,17 @@ final class AppSettings {
         static let onboarded = "settings.hasCompletedOnboarding"
         static let sceneMode = "settings.sceneMode"
         static let weatherMode = "settings.weatherMode"
+        static let liveActivity = "settings.platform.liveActivityEnabled"
+        static let bedtimeHour = "settings.platform.bedtimeHour"
+        static let bedtimeMinute = "settings.platform.bedtimeMinute"
+        static let walkMinutes = "settings.platform.walkMinutes"
+        static let rideMinutes = "settings.platform.rideMinutes"
+        static let calendarAware = "settings.platform.calendarAwarenessEnabled"
+        static let travelFromArrival = "settings.platform.travelFromArrivalMinutes"
+        static let locationTriggers = "settings.platform.locationTriggersEnabled"
+        static let homeLatitude = "settings.platform.homeLatitude"
+        static let homeLongitude = "settings.platform.homeLongitude"
+        static let livery = "settings.platform.liveryID"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -66,6 +77,64 @@ final class AppSettings {
         didSet { defaults.set(weatherMode.rawValue, forKey: Key.weatherMode) }
     }
 
+    // MARK: Platform (widgets, Live Activity, calendar, location). All opt-in.
+
+    /// Show the morning journey (night-before state, alarm, walk, platform) as a Live Activity.
+    var liveActivityEnabled: Bool {
+        didSet { defaults.set(liveActivityEnabled, forKey: Key.liveActivity) }
+    }
+
+    /// Usual bedtime (hour, minute). The night-before Live Activity may start from here.
+    var bedtime: DateComponents {
+        didSet {
+            defaults.set(bedtime.hour ?? 23, forKey: Key.bedtimeHour)
+            defaults.set(bedtime.minute ?? 0, forKey: Key.bedtimeMinute)
+        }
+    }
+
+    /// Minutes from the front door to the platform. Used for "Leave home" and "Time to leave".
+    var walkMinutes: Int {
+        didSet { defaults.set(walkMinutes, forKey: Key.walkMinutes) }
+    }
+
+    /// Scheduled ride on the Shinkansen, for arrival times and the calendar check.
+    var rideMinutes: Int {
+        didSet { defaults.set(rideMinutes, forKey: Key.rideMinutes) }
+    }
+
+    /// Read tomorrow's first calendar event so extra sleep never makes you late for it.
+    var calendarAwarenessEnabled: Bool {
+        didSet { defaults.set(calendarAwarenessEnabled, forKey: Key.calendarAware) }
+    }
+
+    /// From the arrival station to the first event.
+    var travelFromArrivalMinutes: Int {
+        didSet { defaults.set(travelFromArrivalMinutes, forKey: Key.travelFromArrival) }
+    }
+
+    /// "Time to leave" and "You're at the station" hints from geofences.
+    var locationTriggersEnabled: Bool {
+        didSet { defaults.set(locationTriggersEnabled, forKey: Key.locationTriggers) }
+    }
+
+    /// Home, set with "Use current location" in Settings. nil until set.
+    var homeCoordinate: SavedCoordinate? {
+        didSet {
+            if let homeCoordinate {
+                defaults.set(homeCoordinate.latitude, forKey: Key.homeLatitude)
+                defaults.set(homeCoordinate.longitude, forKey: Key.homeLongitude)
+            } else {
+                defaults.removeObject(forKey: Key.homeLatitude)
+                defaults.removeObject(forKey: Key.homeLongitude)
+            }
+        }
+    }
+
+    /// The mascot livery shown in widgets and the Live Activity (`TrainLivery` raw value).
+    var liveryID: String {
+        didSet { defaults.set(liveryID, forKey: Key.livery) }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         backendURLString = defaults.string(forKey: Key.backendURL) ?? Self.defaultBackendURL.absoluteString
@@ -73,6 +142,21 @@ final class AppSettings {
         hasCompletedOnboarding = defaults.bool(forKey: Key.onboarded)
         sceneMode = defaults.string(forKey: Key.sceneMode).flatMap(SceneMode.init(rawValue:)) ?? .auto
         weatherMode = defaults.string(forKey: Key.weatherMode).flatMap(WeatherMode.init(rawValue:)) ?? .live
+        liveActivityEnabled = defaults.bool(forKey: Key.liveActivity)
+        bedtime = DateComponents(hour: (defaults.object(forKey: Key.bedtimeHour) as? Int) ?? 23,
+                                 minute: (defaults.object(forKey: Key.bedtimeMinute) as? Int) ?? 0)
+        walkMinutes = (defaults.object(forKey: Key.walkMinutes) as? Int) ?? 10
+        rideMinutes = (defaults.object(forKey: Key.rideMinutes) as? Int) ?? JourneyTimeline.defaultRideMinutes
+        calendarAwarenessEnabled = defaults.bool(forKey: Key.calendarAware)
+        travelFromArrivalMinutes = (defaults.object(forKey: Key.travelFromArrival) as? Int) ?? 15
+        locationTriggersEnabled = defaults.bool(forKey: Key.locationTriggers)
+        if let lat = defaults.object(forKey: Key.homeLatitude) as? Double,
+           let lon = defaults.object(forKey: Key.homeLongitude) as? Double {
+            homeCoordinate = SavedCoordinate(latitude: lat, longitude: lon)
+        } else {
+            homeCoordinate = nil
+        }
+        liveryID = defaults.string(forKey: Key.livery) ?? TrainLivery.default.rawValue
     }
 
     /// The configured backend URL, falling back to the default when the text is not a valid http(s) URL.
@@ -94,6 +178,12 @@ final class AppSettings {
 
     /// Demo delay, in minutes, fed to the planner when `demoDelayEnabled` is on.
     static let demoDelayMinutes = 25
+}
+
+/// A latitude/longitude pair stored in settings (no CoreLocation types in AppSettings).
+struct SavedCoordinate: Codable, Sendable, Equatable {
+    var latitude: Double
+    var longitude: Double
 }
 
 /// The weather setting. `live` follows Tokyo; the others pin one effect so it can be shown off.
