@@ -11,7 +11,26 @@ import Observation
 @MainActor
 @Observable
 final class AppSettings {
-    static let defaultBackendURL = URL(string: "http://localhost:8787")!
+    /// The delay server this build talks to. Comes from the `SHINKANSLEEP_BACKEND_URL` build setting
+    /// (Info.plist key `ShinkansleepBackendURL`): localhost for Debug, the hosted HTTPS server for Release.
+    static let defaultBackendURL: URL = {
+        if let raw = Bundle.main.object(forInfoDictionaryKey: "ShinkansleepBackendURL") as? String,
+           let url = URL(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
+           url.scheme != nil, url.host() != nil {
+            return url
+        }
+        return URL(string: "http://localhost:8787")!
+    }()
+
+    /// Whether the backend URL can be changed in Settings. Only in Debug builds: App Store builds
+    /// always use the hosted server, so a stale local address can't break a real user's alarms.
+    static var allowsBackendOverride: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
 
     private enum Key {
         static let backendURL = "settings.backendURL"
@@ -58,6 +77,7 @@ final class AppSettings {
 
     /// The configured backend URL, falling back to the default when the text is not a valid http(s) URL.
     var backendURL: URL {
+        guard Self.allowsBackendOverride else { return Self.defaultBackendURL }
         let trimmed = backendURLString.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let url = URL(string: trimmed),
               let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",

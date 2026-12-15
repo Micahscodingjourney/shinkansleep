@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { z } from "zod";
 import type { StatusAggregator } from "./aggregator.js";
 import type { DeviceStore } from "./store/devices.js";
+import { privacyPage, supportPage } from "./pages.js";
 import { isLineId, LINES } from "./types.js";
 
 export const registerSchema = z.object({
@@ -22,13 +23,18 @@ export interface AppDeps {
   aggregator: Pick<StatusAggregator, "getAll" | "get">;
   store: DeviceStore;
   now?: () => Date;
+  /** Contact address shown on /privacy and /support. */
+  supportEmail?: string | null;
 }
 
-export function createApp({ aggregator, store, now = () => new Date() }: AppDeps) {
+export function createApp({ aggregator, store, now = () => new Date(), supportEmail = null }: AppDeps) {
   const app = new Hono();
   app.use("*", cors());
 
   app.get("/healthz", (c) => c.json({ ok: true }));
+
+  app.get("/privacy", (c) => c.html(privacyPage(supportEmail)));
+  app.get("/support", (c) => c.html(supportPage(supportEmail)));
 
   app.get("/v1/status", async (c) => {
     const snap = await aggregator.getAll();

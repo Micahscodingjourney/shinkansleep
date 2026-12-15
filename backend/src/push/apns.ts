@@ -5,7 +5,7 @@ import type { Pusher, PushPayload, PushResult } from "./types.js";
 export interface ApnsConfig {
   keyId: string;
   teamId: string;
-  /** Contents of the .p8 file (PEM). Literal "\n" sequences are accepted. */
+  /** Contents of the .p8 file. See `parseApnsKey` for the accepted shapes. */
   keyP8: string;
   bundleId: string;
   env: "sandbox" | "production";
@@ -15,6 +15,35 @@ export const APNS_HOSTS = {
   sandbox: "https://api.sandbox.push.apple.com",
   production: "https://api.push.apple.com",
 } as const;
+
+/**
+ * Turns APNS_KEY_P8 into a private key, however it was pasted into a hosting dashboard:
+ * - the .p8 file as is (PEM, multi-line)
+ * - PEM with literal "\n" sequences, or with its newlines collapsed into spaces (one line)
+ * - wrapped in quotes
+ * - the whole .p8 file base64-encoded (`base64 -i AuthKey_XXXX.p8`)
+ * - just the base64 body between the BEGIN/END lines
+ * Throws an error that never includes the key itself.
+ */
+export function parseApnsKey(raw: string): KeyObject {
+  let text = raw.trim().replace(/^["']|["']$/g, "").replace(/\\r/g, "").replace(/\\n/g, "\n").trim();
+  if (!text.includes("-----BEGIN")) {
+    const decoded = Buffer.from(text.replace(/\s+/g, ""), "base64").toString("utf8");
+    if (decoded.includes("-----BEGIN")) text = decoded;
+  }
+  const match = text.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
+  const label = match?.[1] ?? "PRIVATE KEY";
+  const body = (match?.[2] ?? text).replace(/\s+/g, "");
+  if (!/^[A-Za-z0-9+/]+=*$/.test(body)) {
+    throw new Error("APNS_KEY_P8 is not a valid .p8 key (expected the PEM text or its base64)");
+  }
+  const pem = `-----BEGIN ${label}-----\n${body.match(/.{1,64}/g)!.join("\n")}\n-----END ${label}-----\n`;
+  try {
+    return createPrivateKey(pem);
+  } catch {
+    throw new Error("APNS_KEY_P8 could not be read as a private key; paste the whole AuthKey_XXXX.p8 file");
+  }
+}
 
 const b64url = (b: Buffer | string) => Buffer.from(b).toString("base64url");
 
@@ -35,7 +64,7 @@ export class ApnsPusher implements Pusher {
   private jwt: { token: string; at: number } | null = null;
 
   constructor(private readonly cfg: ApnsConfig, private readonly now: () => Date = () => new Date()) {
-    this.key = createPrivateKey(cfg.keyP8.replace(/\\n/g, "\n"));
+    this.key = parseApnsKey(cfg.keyP8);
   }
 
   private bearer(): string {

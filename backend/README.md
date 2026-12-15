@@ -40,6 +40,7 @@ curl localhost:8787/v1/status/tohoku
 | `APNS_BUNDLE_ID` | `com.shinkansleep.app` | `apns-topic` |
 | `APNS_ENV` | `sandbox` | `sandbox` or `production` |
 | `PUSH_INTERVAL_MS` | `60000` | Push scheduler tick (min 30000) |
+| `SUPPORT_EMAIL` | — | Contact address shown on `/privacy` and `/support` (the App Store listing links there) |
 
 If any of `APNS_KEY_ID`/`APNS_TEAM_ID`/`APNS_KEY_P8` is missing the server uses the
 **DryRunPusher**, which logs pushes instead of sending them.
