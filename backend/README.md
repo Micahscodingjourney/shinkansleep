@@ -46,6 +46,11 @@ curl localhost:8787/v1/status/tohoku
 | `HISTORY_FILE` | – | Without a database: also append history to this JSONL file and reload it on start (dev only; Render's disk is ephemeral). Unset → memory only (bounded ring buffer, 50 000 rows per table). |
 | `HISTORY_EXPORT_TOKEN` | – | Bearer token for `GET /v1/history/export` (NDJSON for model training). Unset → the endpoint answers 404. |
 | `CRON_TOKEN` | – | Bearer token for `/v1/cron/tick` (runs one recording pass; used by the `History cron` workflow). Unset → 404. |
+| `ADMIN_TOKEN` | – | Bearer token for `POST /v1/admin/retrain` and `GET /v1/admin/model` (nightly `Nightly retrain` workflow). Unset → 404. |
+| `ANTHROPIC_API_KEY` | – | Enables the Claude disruption analyst (`GET /v1/disruptions/:line`). Unset → the rule-based analyst only. Keep it a Render secret; never commit it. |
+| `ANTHROPIC_MODEL` | `claude-opus-5-5` | Model for the analyst. Opus/Sonnet/Fable models get the server-side refusal fallback. |
+| `AI_MAX_CALLS_PER_HOUR` | `30` | Claude analyses per hour across all lines (token bucket); `0` disables Claude calls. |
+| `ML_TRAIN_DAYS` | `120` | Days of history per nightly retrain (14-366). Training is bounded to 60 000 rows. |
 
 If any of `APNS_KEY_ID`/`APNS_TEAM_ID`/`APNS_KEY_P8` is missing the server uses the
 **DryRunPusher**, which logs pushes instead of sending them.
@@ -178,10 +183,35 @@ src/
   reports/             crowd reports: ReportStore (memory/Postgres), ReportService (rate limit,
                        dedupe), summarizeReports, routes
   weather/openMeteo.ts Open-Meteo client + locations along the lines
+  ml/                  delay model: labels, features, ordinal fit, calibration, backtest, predictor
+  ai/                  disruption analyst (Claude loop + rules), retrieval, survival, crowd fusion
+eval/                  npm run eval harness, golden disruption scenarios, ML CLI
 test/                  vitest suites; fixtures/ = real captures from each operator (2026-12-15);
                        fixtures/openmeteo is in Open-Meteo's documented response format
                        Postgres tests run only with TEST_DATABASE_URL=postgres://… (throwaway DB)
 ```
+
+## Delay prediction and AI (docs/AI.md)
+
+- `src/ml/`: ordinal (proportional-odds, interval-censored) delay model trained in-process by
+  Newton-MAP with a prior centred on the heuristic model, per-horizon Platt/isotonic calibration,
+  Venn-Abers intervals, rolling-origin backtest against climatology and the prior, ship gate and
+  regression guard, optional GBDT challenger. Artifacts live in Postgres `kv_store`
+  (`ml:delay:latest`); without one, `GET /v1/forecast` serves the heuristic prior (`source: "prior"`).
+- `src/ai/`: incidents from history, cause classifier, BM25 + reciprocal-rank-fusion retrieval,
+  Kaplan-Meier clearance times, a Claude tool-using agent loop with strict tools, a terminal
+  `submit_analysis` tool, prompt caching, a grounding validator and a rule-based fallback; crowd fusion
+  with reporter reputation (`GET /v1/crowd/:line`).
+- `eval/`: `npm run eval` (offline, runs in CI): synthetic backtest table, analyst on 40 golden
+  scenarios replayed from `test/fixtures/llm/`, adversarial fallbacks, retrieval recall@5/MRR, crowd
+  simulations, grounding vectors; writes `reports/eval-<date>.json`, exits non-zero on a failed gate.
+  `npm run eval:record` re-records fixtures with the real API (needs `ANTHROPIC_API_KEY`;
+  `-- --simulate` records the scripted policy instead); `npm run eval:live` measures latency, tokens
+  and cost against the API. `npm run ml:backtest -- --from D --to D` and `npm run ml:train` run on the
+  real history in `DATABASE_URL`.
+- The checked-in fixtures were produced by the scripted policy (`producer: "simulated"` in each file):
+  they exercise the loop, tools and validator in CI, not Claude's quality. Run `npm run eval:record`
+  once with a key to replace them with real transcripts.
 
 ## Known gaps / TODO
 - JR East's and JR Kyushu's CDN (Akamai) answers `curl` with "Access Denied" but serves Node's

@@ -221,6 +221,103 @@ curl -H "Authorization: Bearer $HISTORY_EXPORT_TOKEN" \
 {"type":"report","id":"…","receivedAt":"…","line":"tohoku","kind":"slow","station":null,"deviceHash":"…"}
 ```
 
+## Delay forecast and AI endpoints
+
+Design and evaluation: `docs/AI.md` sections 3, 7 and 9. All responses are bilingual where they carry
+text. Every endpoint degrades instead of failing: no trained model → the heuristic prior; no
+`ANTHROPIC_API_KEY` or any model/validation failure → the rule-based analyst.
+
+### `GET /v1/forecast?line=&departure=`
+
+Calibrated probabilities that trains on `line` around `departure` (ISO 8601 with offset, from 10 min
+ago to 36 h ahead) are delayed by at least 10, 15 and 30 minutes (30 also covers suspension).
+`400 invalid_query` / `400 invalid_range` otherwise. `Cache-Control: public, max-age=60`.
+```json
+{ "line": "tohoku", "departureAt": "2026-12-15T23:30:00.000Z", "generatedAt": "2026-12-15T22:00:00.000Z",
+  "horizonMinutes": 90,
+  "thresholds": [
+    { "minutes": 10, "p": 0.11, "interval": [0, 0.26], "observable": false },
+    { "minutes": 15, "p": 0.07, "interval": [0, 0.19], "observable": false },
+    { "minutes": 30, "p": 0.03, "interval": [0, 0.11], "observable": true } ],
+  "drivers": [ { "feature": "winter_snow_belt", "direction": "up",
+                 "text": "Winter on a snow-belt line.", "textJa": "冬の豪雪地帯を走る路線です。" } ],
+  "source": "prior", "modelVersion": "prior-v1", "trainedThrough": null }
+```
+- `p` is non-increasing across thresholds. `interval` is the Venn-Abers interval (model) or a
+  pseudo-count interval (prior): show it as uncertainty, not as a promise.
+- `observable: false`: the line's operator (JR East, JR Hokkaido) only reports 30+ minute delays, so
+  the 10/15 values cannot be checked against what riders will see; clients should show only 30.
+- `source: "prior"` means no model has passed the ship gate yet: the UI must show words only
+  ("higher chance than usual"), not percentages. `source: "model"` → percentages are allowed.
+- `drivers`: at most 3, the largest contributions relative to an average departure.
+
+### `GET /v1/disruptions/:line`
+
+Analysis of the line's current disruption: cause, typical time to clear (from our own history),
+similar past incidents and curated options. One analysis per status change, shared by all users.
+`200` with the analysis, `204` when the line is not `delayed`/`suspended`, `404` unknown line,
+`429` (with `Retry-After`) past the per-IP limit (burst 30, then 1 per 2 s), `503` on an internal
+error. `Cache-Control: public, max-age=30`.
+```json
+{ "line": "tokaido", "statusKind": "delayed", "statusHash": "1e5562dc4572a209",
+  "cause": "signal",
+  "causeEvidence": ["小田原駅構内での信号トラブルの影響で、列車に最大25分の遅れが出ています。"],
+  "clearance": { "medianMin": 60, "p25Min": 40, "p75Min": 90, "n": 10, "basis": "line+cause" },
+  "similar": [ { "id": "tokaido-20261201T1325", "date": "2026-12-01", "durationMin": 35, "place": "Odawara" } ],
+  "options": [ { "id": "wait_update", "kind": "wait",
+                 "textEn": "Wait for the operator's next update before leaving.",
+                 "textJa": "出発前に運行会社の次の発表を確認してください。" } ],
+  "summaryEn": "Trains are running up to 25 min late because of a signal problem. Similar disruptions usually cleared in about 1 h.",
+  "summaryJa": "信号トラブルの影響で、最大25分の遅れが出ています。過去の同様の事例では約1時間で平常に戻りました。",
+  "promptVersion": "analyst-v1", "generatedAt": "2026-12-15T22:00:00.000Z",
+  "source": "rules", "model": null }
+```
+- `cause`: `signal | power | rolling_stock | track | snow | wind | rain | earthquake | person_injury |
+  animal | obstacle | inspection | congestion | other`. `causeEvidence` are verbatim operator sentences.
+- `clearance`: Kaplan-Meier quantiles of past durations (`p25Min` = the fastest quarter cleared by
+  then); `basis` is `line+cause`, `cause` or `all` (back-off when fewer than 10 incidents); all `null`
+  with `n: 0` when there is no history yet.
+- `options[].id` always comes from the curated table in `backend/src/ai/options.ts`.
+- `source: "claude"` (with `model`) once the background Claude analysis passed validation; the first
+  request after a status change returns `source: "rules"` immediately. Clients should re-fetch after
+  ~30 s if they want the richer version, and treat both the same way.
+- Text never contains alarm or sleep advice; clients must not change alarms from it.
+
+### `GET /v1/crowd/:line`
+
+Rider reports (`POST /v1/reports`) fused with the official status: log-odds pooling weighted by each
+reporter's track record and report age, one vote per reporter, crowd influence capped at ±2.5
+log-odds. `404` unknown line. `Cache-Control: public, max-age=15`.
+```json
+{ "line": "tokaido", "pDisrupted": 0.04, "officialPrior": 0.04, "crowdLogOdds": 0,
+  "effectiveReporters": 0, "badge": "none" }
+```
+`badge`: `none | riders_report_delays | riders_report_normal`, only with at least 3 established
+reporters (3+ scored reports each). Always present it as unconfirmed rider reports; crowd data
+never makes the app let anyone sleep longer.
+
+### `POST /v1/admin/retrain?days=`
+
+`Authorization: Bearer <ADMIN_TOKEN>`; `404` when `ADMIN_TOKEN` is unset, `401` on a wrong token,
+`409` while a retrain runs. Builds the dataset from history (`days` 7-366, default `ML_TRAIN_DAYS`),
+trains, backtests, applies the ship gate and regression guard, stores the artifact, reloads it, then
+re-scores crowd reporter reputation and rebuilds the incident index. Called nightly by
+`.github/workflows/retrain.yml`.
+```json
+{ "ok": true, "status": "promoted", "version": "ordinal-2026-12-15-78ed84", "previousVersion": null,
+  "rows": 24056, "serving": "prior",
+  "shipGate": { "passed": false, "reasons": ["only 3.1 weeks of data (< 8)"], "checks": { "dataWeeks": 3.1 } },
+  "regression": null, "durationMs": 9812, "backtest": { "…": "…" },
+  "reputation": { "scored": 12, "skipped": 0, "scoredThrough": "…" } }
+```
+`status`: `promoted | kept_previous | insufficient_data`. A promoted artifact that has not passed the
+ship gate is stored but not served (`serving: "prior"`).
+
+### `GET /v1/admin/model`
+
+Same auth. The loaded artifact's metadata (version, kind, sigma, rows, training range, backtest
+metrics, ship gate) and `serving: "model" | "prior"`.
+
 ## `GET|POST /v1/cron/tick`
 
 Runs one history recording pass now (and wakes a sleeping free instance). `Authorization: Bearer

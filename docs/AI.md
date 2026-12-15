@@ -339,8 +339,7 @@ Render free instances sleep when idle, have no persistent disk and little memory
 - Model artifacts are JSON (`ModelArtifact { version, featureNames, w, theta, delta, calibrators,
   trainedThrough, metrics }`, < 50 KB) stored through `ModelArtifactStore` (`get(): Promise<ModelArtifact
   | null>`, `put(a): Promise<void>`), implemented on the same database as `HistoryStore`. Ask the
-  history agent to expose a small key-value table; until then, a checked-in
-  `backend/models/delay-latest.json` loaded at boot.
+  history agent to expose a small key-value table (done: `kv_store`, see section 13).
 - Retrain nightly at 03:30 JST, triggered externally: a GitHub Actions scheduled workflow calls
   `POST /v1/admin/retrain` with `Authorization: Bearer $ADMIN_TOKEN` (the instance may be asleep, so
   an in-process timer is not enough). The route trains in-process (seconds), runs the backtest on the
@@ -968,3 +967,73 @@ Shared pieces:
 - On-device Japanese support must be checked at runtime (`supportsLocale`).
 - Real-time sleep staging needs a watch app; v1 relies on priors from past nights, which is a weaker
   signal. The bandit is designed so that, if the prior is useless, it converges to offset 0.
+
+## 13. As built on the server (deviations from the plan above)
+
+Server sections 3, 7, 9 and 10 are implemented in `backend/src/ml/`, `backend/src/ai/` and
+`backend/eval/`. Where the plan and the real history types or the data disagreed, the code follows
+the data; this list is the authoritative record.
+
+**Delay prediction (section 3)**
+- Labels follow the real `backend/src/history/` rows, which are stored on change plus an hourly
+  heartbeat (trains: 30-min heartbeat), not as fixed snapshots. A line's state at t is the last row
+  at or before t; it is missing (label `null`) when that row is older than 75 min (the heartbeat plus
+  slack), not 15 min. The label window is the worst state in [t - 5, t + 30 min]. JR Central lines use
+  the median delay of at least 3 running trains, otherwise the line row. `kind: unknown` → `null`.
+- Line thresholds are order-preserving per line: `tau_{l,1} = a_1 + d_{l,1}`,
+  `tau_{l,k} = tau_{l,k-1} + exp(a_k + d_{l,k})`, so no line can ever have crossing curves (the plan's
+  `theta_k - delta_{l,k}` form can cross). The prior is `d ~ N(0, 0.5^2)`, `a ~ N(prior, 1)`.
+- Newton stops on the Newton decrement (predicted decrease < 1e-9 of the objective), on a negligible
+  objective change, or after 50 iterations; sigma CV is warm-started across the grid. A retrain of
+  24k rows takes about 10 s on a laptop; rows are capped at 60k (stride subsampling with weights).
+- Weather: the history logs current conditions only (15-min precipitation and snowfall, gusts in km/h,
+  no snow depth). Training uses the logged conditions around the departure as a forecast proxy
+  (optimistic for the night-before horizon); serving uses the Open-Meteo hourly forecast. Snow depth
+  is not a feature. The Historical Forecast API is not used yet.
+- Calibration is per horizon (night-before, nowcast), with the pooled calibrator as fallback when a
+  horizon has fewer than 100 rows or 3 events. Isotonic only with >= 200 positives, else Platt.
+- Censored lines (JR East, JR Hokkaido) never enter calibration or metrics for P(>= 10)/P(>= 15):
+  their "normal" rows say nothing about those thresholds, and counting them biased the baselines.
+- The prior's typhoon multiplier is x2.5 on top of the stacked wind and rain multipliers (the plan's
+  x25 stacked to about x1000).
+- Prior intervals are pseudo-count intervals (n0 = 10), not Venn-Abers.
+- The GBDT challenger defaults to 120 rounds at learning rate 0.1 on at most the 10k most recent rows,
+  and is evaluated on the last 4 backtest weeks against the ordinal model on the same rows.
+- Artifacts are stored in Postgres `kv_store` (migration 2 of the history schema; keys
+  `ml:delay:latest` and `ml:delay:previous`), in memory without a database. There is no checked-in
+  `backend/models/delay-latest.json`; without an artifact the prior serves.
+- Extra endpoint: `GET /v1/admin/model` (artifact metadata, admin token).
+
+**Disruption analyst (section 7)**
+- `Incident` carries `lastSeen` and `censored` (recorder gaps of more than 75 min and ongoing incidents
+  are right-censored in the Kaplan-Meier estimate). Search excludes the still-open current incident.
+- The cause classifier and the number checker mask station and line names first (熊本 is not a bear,
+  鹿児島 not a deer, 九州 not the number 9).
+- The loop uses `output_config.effort: "low"`, adaptive thinking by default, `tool_choice: auto` with
+  strict tools (Opus 5.5 rejects forced tool choice), top-level prompt caching, and the server-side
+  refusal fallback (`fallbacks: "default"`) on Opus/Sonnet/Fable/Mythos models.
+- The Claude analysis runs in the background: the request path returns the rule-based analysis at once
+  and the validated Claude analysis replaces it when ready (same status hash only).
+- The checked-in fixtures in `backend/test/fixtures/llm/` were recorded from a scripted policy
+  (`producer: "simulated"`), because no API key was available when they were made. They test the loop,
+  tools, validator and replay plumbing in CI, not Claude's quality; re-record with
+  `npm run eval:record` and a key, and use `npm run eval:live` for real quality, latency and cost.
+- The 40 golden scenarios are hand-written from typical operator wording, not from logged incidents
+  (none existed yet). Replace them with real incidents as history accumulates.
+- `backend/src/ai/options.ts` is a small curated table that still needs owner review.
+
+**Crowd fusion (section 9)**
+- Report kinds map `not_moving` → stopped, `slow` → delayed, `resumed` → normal; `crowded` is ignored.
+- Badges use the crowd evidence alone (neutral prior) from established reporters (3+ scored reports,
+  weight >= 0.2); with the official prior and the ±2.5 clamp a badge could otherwise never appear on a
+  normal line. Reports without device attestation count half. Reputation is re-scored nightly by the
+  retrain job against the official status in the 30 min after each report.
+- Extra endpoint: `GET /v1/crowd/:line`.
+
+**Evaluation (section 10)**
+- `npm run eval` gates on the synthetic backtest (nowcast BSS vs climatology >= 0.05 and vs prior >= 0,
+  ECE <= 0.03 per threshold; night-before BSS vs prior >= 0 and ECE <= 0.03). Night-before BSS vs
+  climatology is reported but not gated: with 16 synthetic weeks it rests on a few dozen events and
+  is noise around zero. The production ship gate (section 3.8) is unchanged.
+- Retrieval relevance is the synthetic ground truth (same line, cause and place), on a one-year
+  synthetic corpus.
