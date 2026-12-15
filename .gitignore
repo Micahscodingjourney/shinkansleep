@@ -13,3 +13,5 @@ ios/fastlane/report.xml
 ios/fastlane/Preview.html
 ios/vendor/
 *.p8
+ios/ShinkansleepWidgets/Info.plist
+ios/ShinkansleepWidgets/*.entitlements
