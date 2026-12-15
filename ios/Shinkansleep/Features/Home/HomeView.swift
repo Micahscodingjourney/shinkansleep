@@ -50,6 +50,7 @@ struct HomeView: View {
                 }
                 .onTapGesture { passBy.fire(passBy.direction.opposite) }
                 .accessibilityAction(named: "Send a train past") { passBy.fire(.right) }
+                .accessibilityIdentifier("nextAlarmCard")
                 // Leave room for Fuji and the konbini to show above the card.
                 .padding(.top, sceneAppearance.showsScenery ? 150 : 0)
 
@@ -158,6 +159,7 @@ struct HomeView: View {
                     onSwipe: { direction in passBy.fire(direction) }
                 )
                 .onTapGesture { editorTarget = .edit(plan) }
+                .accessibilityIdentifier("planCard")
                 .contextMenu {
                     Button("Edit", systemImage: "pencil") { editorTarget = .edit(plan) }
                     Button("Delete", systemImage: "trash", role: .destructive) {
