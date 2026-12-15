@@ -25,6 +25,7 @@ struct AlarmEditorView: View {
     @State private var confirmDelete = false
     @State private var passBy = PassByState()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showTicketScan = false
 
     init(existing: TrainPlan? = nil, onSaved: @escaping (TrainPlan) -> Void = { _ in }) {
         self.existing = existing
@@ -169,6 +170,16 @@ struct AlarmEditorView: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }
             }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    showTicketScan = true
+                } label: {
+                    Label("Scan ticket", systemImage: "ticket")
+                }
+            }
+        }
+        .sheet(isPresented: $showTicketScan) {
+            TicketScanSheet { applyTicket($0) }
         }
         .trainPassBy(passBy)
         .confirmationDialog("Delete this train?", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -222,6 +233,16 @@ struct AlarmEditorView: View {
             return "With \(draft.prepMinutes) min to get ready you'd miss this train. Wake earlier or shorten prep."
         }
         return nil
+    }
+
+    /// Fills the form from a reviewed ticket scan. Nothing is saved until the user taps Save.
+    private func applyTicket(_ plan: TrainPlan) {
+        if draft.label.trimmingCharacters(in: .whitespaces).isEmpty { draft.label = plan.label }
+        draft.line = plan.line
+        if !plan.departureStation.isEmpty { draft.departureStation = plan.departureStation }
+        draft.weekdays = plan.weekdays
+        departure = WakeSchedule.date(from: plan.departureTime)
+        wake = WakeSchedule.date(from: plan.normalWakeTime)
     }
 
     private func save() {

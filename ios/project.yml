@@ -36,6 +36,7 @@ targets:
       # Widget-safe code shared with ShinkansleepWidgets (App Group store, Live Activity
       # attributes, platform intents).
       - path: Shinkansleep/Shared
+      - path: Shinkansleep/Intelligence
       - path: Shinkansleep/Resources
         excludes:
           - Info.plist
@@ -88,13 +89,15 @@ targets:
         ShinkansleepBackendURL: $(SHINKANSLEEP_BACKEND_URL)
         NSAlarmKitUsageDescription: "Shinkansleep sets your wake-up alarms and moves them later when your Shinkansen is delayed."
         NSSupportsLiveActivities: true
-        NSCalendarsFullAccessUsageDescription: "If you turn on “Check my first meeting”, Shinkansleep reads the first event of the day so extra sleep never makes you late. Events stay on your iPhone."
+        NSCalendarsFullAccessUsageDescription: "Shinkansleep reads the first event of your day so extra sleep never makes you late and your morning briefing can mention it. It never changes your calendar, and events stay on your iPhone."
         NSLocationWhenInUseUsageDescription: "If you turn on leave-home reminders, Shinkansleep uses your location to set your home and to time “Time to leave”. Your location stays on your iPhone."
         NSLocationAlwaysAndWhenInUseUsageDescription: "Leave-home reminders use geofences around your home and departure station so “Time to leave” and “You're at the station” work while the app is closed. Your location stays on your iPhone."
         CFBundleURLTypes:
           - CFBundleURLName: com.shinkansleep.app
             CFBundleURLSchemes:
               - shinkansleep
+        NSCameraUsageDescription: "Scan a Shinkansen ticket to fill in your train. The photo is read on this iPhone and not saved."
+        NSHealthShareUsageDescription: "Smart wake reads your sleep stages to ring a little earlier when you are usually in light sleep. Your data stays on this iPhone."
         UIBackgroundModes:
           - fetch
           - remote-notification
@@ -114,6 +117,7 @@ targets:
         aps-environment: development
         com.apple.security.application-groups:
           - group.com.shinkansleep.app
+        com.apple.developer.healthkit: true
 
   # Widgets (Home Screen, Lock Screen, StandBy), the journey Live Activity and the
   # Control Center control. Shares Core, Shared and a few Animations files with the app;

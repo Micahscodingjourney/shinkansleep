@@ -53,7 +53,7 @@ here are contracts. If you must change one, change this file in the same PR.
 | `ios/Shinkansleep/Core/Intelligence*.swift` (top level of Core) | Pure logic: facts, grounding checker, templates, intent parser, bandit, fusion, feasibility | iOS AI core agent | Compiled by Linux CI (`cp Core/*.swift`), Foundation only, no `FoundationModels`/`Vision`/`HealthKit` imports |
 | `ios/Shinkansleep/Intelligence/` (new folder) | Foundation Models sessions, tools, `@Generable` types, Vision OCR, speech, HealthKit reads, App Intents | iOS AI agent | **Not yet in `ios/project.yml`.** The iOS AI agent must add `- path: Shinkansleep/Intelligence` under `targets.Shinkansleep.sources` and run `xcodegen` |
 | `ios/ShinkansleepTests/Intelligence*Tests.swift` (top level) | Swift Testing / XCTest for the pure Core files | iOS AI core agent | Linux CI |
-| `ios/ShinkansleepTests/DeviceEvals/` (subfolder) | `Evaluations` framework suites, FM integration tests | iOS AI agent | Xcode only. Linux CI copies only top-level `*.swift`, so the subfolder is skipped by design. Wrap in `#if canImport(Evaluations)` |
+| `ios/ShinkansleepTests/DeviceEvals/` (subfolder) | `Evaluations` framework suites, FM integration tests | iOS AI agent | Xcode only. Linux CI copies only top-level `*.swift`, so the subfolder is skipped by design. Wrap in `#if canImport(Evaluations)` (implemented as `#if canImport(FoundationModels)` Swift Testing suites; see 10.1) |
 | `backend/src/ml/` | Features, labels, models, calibration, metrics, backtest, predictor | Backend ML agent | vitest |
 | `backend/src/ai/` | LLM client, analyst agent, tools, retrieval, grounding, crowd fusion | Backend LLM agent | vitest with recorded fixtures |
 | `backend/eval/` | Golden sets and eval runners (`npm run eval`) | Backend LLM agent | Offline mode in CI; live mode manual |
@@ -803,11 +803,11 @@ for the last 30 nights after the user grants read access (feature off without ac
 | Type / function | Signature |
 |---|---|
 | `WakeArm` | `enum WakeArm: Int, Codable, Sendable, CaseIterable { case offset0 = 0, minus5 = 5, minus10 = 10, minus15 = 15, minus20 = 20 }` (minutes earlier than `envelope.latest`) |
-| `WakeContext` | `struct WakeContext: Sendable { var isWeekend: Bool; var extraSleepMinutes: Int; var sleptHoursLastNight: Double?; var pLightAtArm: [WakeArm: Double] }` -> `func features(for arm: WakeArm) -> [Double]` (d = 6: bias, pLight at the arm, extra-sleep/30, slept-hours deficit, weekend, arm minutes/20) |
+| `BanditContext` | `struct BanditContext: Sendable { var isWeekend: Bool; var extraSleepMinutes: Int; var sleptHoursLastNight: Double?; var pLightAtArm: [WakeArm: Double] }` -> `func features(for arm: WakeArm) -> [Double]` (d = 6: bias, pLight at the arm, extra-sleep/30, slept-hours deficit, weekend, arm minutes/20) |
 | `LinearThompsonBandit` | `struct LinearThompsonBandit: Codable, Sendable { var d: Int; var A: [Double]; var b: [Double]; var noise: Double; mutating func update(x: [Double], reward: Double); func sample(x: [Double], using rng: inout some RandomNumberGenerator) -> Double }` (Bayesian linear regression, `A` d x d precision row-major, Sherman-Morrison update, Cholesky for sampling; Foundation only) |
-| `WakeBanditPolicy.choose` | `static func choose(context: WakeContext, envelope: WakeEnvelope, bandit: LinearThompsonBandit, rng: inout some RandomNumberGenerator) -> (arm: WakeArm, wakeAt: Date)` |
-| `WakeOutcome` | `struct WakeOutcome: Codable, Sendable { var mood: Int? /* 1...5 */; var snoozes: Int; var dismissedLateBy: Int /* min after ring */; var caughtTrain: Bool? }` |
-| `WakeReward.score` | `static func score(_ o: WakeOutcome) -> Double?` = (mood - 3)/2 - 0.3 * min(snoozes, 3) - 1.0 if `caughtTrain == false`; nil (no update) when mood is nil and there was no snooze |
+| `WakeBanditPolicy.choose` | `static func choose(context: BanditContext, envelope: WakeEnvelope, bandit: LinearThompsonBandit, rng: inout some RandomNumberGenerator) -> (arm: WakeArm, wakeAt: Date)` |
+| `BanditOutcome` | `struct BanditOutcome: Codable, Sendable { var mood: Int? /* 1...5 */; var snoozes: Int; var dismissedLateBy: Int /* min after ring */; var caughtTrain: Bool? }` |
+| `WakeReward.score` | `static func score(_ o: BanditOutcome) -> Double?` = (mood - 3)/2 - 0.3 * min(snoozes, 3) - 1.0 if `caughtTrain == false`; nil (no update) when mood is nil and there was no snooze |
 
 Prior: mean weights favour `offset0` (reward 0 for all arms, a small positive bias for offset0), so
 the policy starts by ringing at the deterministic time and moves only with evidence. Exploration is
@@ -938,6 +938,57 @@ Shared pieces:
 - Every model output logged in debug builds with `promptVersion`, model variant, latency, and
   validator verdict; failures can be exported from a hidden Settings screen to grow golden sets.
 - Latency budgets are enforced in code with timeouts (falling back), and measured in evals.
+
+### 10.1 Device side as built (differences from the plan above)
+
+The iOS AI work follows this document; where Core already had a name or a fact differed, Core
+wins. Differences:
+
+- **Bandit names.** `WakeContext` and `WakeOutcome` already exist in Core (CalendarGuard,
+  Outcomes), so the bandit types are `BanditContext` and `BanditOutcome` (section 8 updated).
+- **Forecast type.** Core's advisory type is `DelayPrediction` (CalendarGuard.swift); there is no
+  `DelayForecast` in Swift. `Core/IntelligenceForecast.swift` decodes the `/v1/forecast` wire
+  format (`DelayForecastWire`) and maps it to `DelayPrediction` (15-min threshold preferred;
+  confidence = 1 - Venn-Abers width, halved for the prior). `BriefingFactsBuilder.build` and
+  `CommuteFeasibility.evaluate` take `prediction: DelayPrediction?`; `AskAnswerTemplate.render`
+  also takes `plan:` and `prediction:` and a calendar.
+- **FactID.** Added `reason` (template choice from the sheet alone) and `operatorMessage`
+  (operator notice text from `get_status`; its numbers are allowed). Digits inside
+  `firstEventTitle` do not license numbers elsewhere in the text.
+- **Stations.** No second station table: `TicketStations` (IntelligenceTicket.swift) wraps
+  `TicketTextParser`'s dictionary. TODO: switch to `Core/StationCatalog.swift` when it lands.
+  `TicketCandidates` also extracts `trainNumbers`. `TicketDraft` has no date field, so the
+  model's date is not used.
+- **OCR.** `VNRecognizeTextRequest` (accurate, ja-JP + en-US, custom words) instead of the newer
+  document-recognition API, for SDK stability.
+- **Model variant.** `SystemLanguageModel.variant`, `DynamicProfile` and tool-calling modes are
+  iOS 27 SDK only and do not compile with the Xcode 26 SDK used by CI; the eval log records
+  `system-ios<major>.<minor>` instead.
+- **Ask routing** is a three-stage cascade: keyword parser (rules) -> guided `AskIntentDTO`
+  classification (closed enums, ranged ints) with an evidence check (a mutation needs a literal
+  skip word or the exact spoken time) -> tool-calling agent (budget 4 calls, 6 s, final text must
+  pass `NumberConsistencyChecker` against everything the tools returned). Deterministic
+  execution of every intent is in `Core/IntelligenceAskExecutor.swift` (Linux-tested).
+- **Ask tools** read a Sendable `AskSnapshot` captured once per question (plans, decisions,
+  statuses, forecast, first event, overrides), so answers within one question are consistent.
+- **App Intents.** `ShinkansenLineAppEnum` (an `AppEnum`) instead of `ShinkansenLineEntity`.
+  Intents: Ask, When is my alarm, Train status, Delay chance, Skip next alarm, One-off wake,
+  Play briefing; changes use `requestConfirmation`. Shortcut phrases are English; Japanese
+  phrases need an `AppShortcuts.xcstrings` catalog (not added).
+- **Briefing audio** uses the `.ambient` category so the silent switch is respected (owner
+  request), not `.playback`.
+- **Smart wake regret gate.** A 10% regret ratio after 60 mornings is not reachable by any
+  learner with this noise level (a NumPy replica of the simulation gives ~0.34 at 60 and ~0.13 at
+  200). The Linux test gates regret relative to a random policy: <= 0.5 at 60 mornings and
+  <= 0.25 at 200, plus "useless prior converges to offset 0".
+- **Ticket golden set.** 30 OCR-line fixtures (5 formats x 6 routes) plus adversarial model
+  outputs in CI; the 40 real photos are still to be supplied by the owner.
+- **Device evals** live in `ios/ShinkansleepTests/DeviceEvals/` as Swift Testing suites guarded by
+  `#if canImport(FoundationModels)` and enabled only when the model is available (the iOS 27
+  `Evaluations` framework is not in the CI SDK). Same golden sets and gates as the table above.
+- **Overrides.** Confirmed Ask proposals become per-day `PlanOverrides` (skip / one-off wake)
+  applied by `RefreshCoordinator` through three hooks (`occurrenceProvider`, `isSkipped`,
+  `wakeAdjuster`); undo restores the previous overrides.
 
 ## 11. Configuration and things the owner must provide
 

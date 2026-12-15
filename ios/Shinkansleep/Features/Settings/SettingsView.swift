@@ -148,6 +148,8 @@ struct SettingsView: View {
                 }
             }
 
+            IntelligenceSettingsSection()
+
             Section {
                 Text("Shinkansleep only ever moves your alarm *later* on a confirmed delay. No data, old data or a suspended line means your normal time.")
                     .font(.system(.footnote, design: .rounded))
@@ -225,4 +227,5 @@ struct SettingsView: View {
 #Preview {
     NavigationStack { SettingsView() }
         .environment(AppServices.shared)
+        .environment(IntelligenceCoordinator.shared)
 }

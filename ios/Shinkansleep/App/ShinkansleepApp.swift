@@ -17,6 +17,7 @@ struct ShinkansleepApp: App {
         WindowGroup {
             RootView()
                 .environment(services)
+                .environment(IntelligenceCoordinator.shared)
         }
         .backgroundTask(.appRefresh(BackgroundRefresh.taskIdentifier)) {
             await BackgroundRefresh.handleAppRefresh()
