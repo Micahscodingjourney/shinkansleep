@@ -1,0 +1,53 @@
+# Keeps the delay-history recorder running on Render's free plan.
+# Free instances spin down after ~15 min without traffic, which stops the in-process recorder.
+# Every 10 minutes this calls /v1/cron/tick, which wakes the instance and runs one recording pass.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   SHINKANSLEEP_URL  e.g. https://shinkansleep.onrender.com   (no trailing slash needed)
+#   CRON_TOKEN        same value as the CRON_TOKEN env var on Render
+# Without them the job prints a notice and succeeds.
+name: History cron
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: history-cron
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run a recording pass
+        env:
+          SHINKANSLEEP_URL: ${{ secrets.SHINKANSLEEP_URL }}
+          CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+        run: |
+          if [ -z "$SHINKANSLEEP_URL" ] || [ -z "$CRON_TOKEN" ]; then
+            echo "::notice::SHINKANSLEEP_URL or CRON_TOKEN secret not set; skipping history tick."
+            exit 0
+          fi
+          url="${SHINKANSLEEP_URL%/}/v1/cron/tick"
+          # A sleeping free instance can take ~1 min to boot: retry, generous timeout.
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o response.json -w '%{http_code}' --max-time 120 \
+              -X POST -H "Authorization: Bearer $CRON_TOKEN" "$url" || echo "000")
+            echo "attempt $attempt: HTTP $code"
+            if [ "$code" = "200" ]; then
+              cat response.json; echo
+              exit 0
+            fi
+            if [ "$code" = "401" ] || [ "$code" = "404" ]; then
+              echo "::error::/v1/cron/tick answered $code. Check that CRON_TOKEN matches on Render and GitHub."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "::warning::history tick failed after 3 attempts (instance down or deploying)."
+          exit 1
