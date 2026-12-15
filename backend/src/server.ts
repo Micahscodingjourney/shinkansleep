@@ -10,7 +10,7 @@ const aggregator = buildAggregator(cfg);
 const store = new InMemoryDeviceStore();
 const pusher = buildPusher(cfg);
 const scheduler = new PushScheduler(store, aggregator, pusher, { intervalMs: cfg.pushIntervalMs });
-const app = createApp({ aggregator, store });
+const app = createApp({ aggregator, store, supportEmail: cfg.supportEmail });
 
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {
   console.log(
