@@ -11,6 +11,7 @@
   },
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@hono/node-server": "^2.1.12",
     "cheerio": "^1.2.0",
     "hono": "^5.0.3",
