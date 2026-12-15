@@ -62,6 +62,7 @@ struct TrainPlan: Codable, Sendable, Identifiable, Equatable {
   var prepMinutes: Int                 // time needed from wake to being on the platform
   var maxExtraSleepMinutes: Int        // cap, default 30
   var isEnabled: Bool
+  var arrivalStation: String? = nil    // optional destination; older saved plans decode with nil
 }
 
 struct WakeDecision: Sendable, Equatable {
