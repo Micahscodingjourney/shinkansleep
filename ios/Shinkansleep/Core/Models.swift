@@ -201,6 +201,12 @@ extension TrainPlan {
         return copy
     }
 
+    /// "Sendai → Tokyo", or just "Sendai" without a destination.
+    var routeLabel: String {
+        guard let arrival = arrivalStation, !arrival.isEmpty else { return departureStation }
+        return "\(departureStation) → \(arrival)"
+    }
+
     /// True when the plan has no weekdays (rings once).
     var isOneOff: Bool { weekdays.isEmpty }
 }

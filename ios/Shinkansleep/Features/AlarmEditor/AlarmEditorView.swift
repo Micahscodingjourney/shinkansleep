@@ -3,7 +3,8 @@
 //  Shinkansleep — Features/AlarmEditor
 //
 //  Create or edit a TrainPlan: label, line, station, departure, normal wake,
-//  prep time, max extra sleep (0–90, step 5) and weekdays.
+//  prep time, max extra sleep (0–90, step 5) and weekdays. Stations autocomplete
+//  (StationField) and, once one is picked, a card suggests the line (LineSuggester).
 //
 
 import SwiftUI
@@ -23,6 +24,7 @@ struct AlarmEditorView: View {
     @State private var isSaving = false
     @State private var confirmDelete = false
     @State private var passBy = PassByState()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(existing: TrainPlan? = nil, onSaved: @escaping (TrainPlan) -> Void = { _ in }) {
         self.existing = existing
@@ -46,19 +48,37 @@ struct AlarmEditorView: View {
                 TextField("Commute to Tokyo", text: $draft.label)
                     .font(.system(.title3, design: .rounded, weight: .semibold))
                     .accessibilityLabel("Name")
-                TextField("Departure station, e.g. Sendai", text: $draft.departureStation)
-                    .textContentType(.location)
-                    .accessibilityLabel("Departure station")
+                StationField(placeholder: "Departure station, e.g. Sendai",
+                             accessibilityName: "Departure station",
+                             systemImage: "tram.fill",
+                             text: $draft.departureStation)
+                StationField(placeholder: "Going to (optional)",
+                             accessibilityName: "Going to",
+                             systemImage: "mappin.and.ellipse",
+                             text: arrivalBinding)
             } header: {
                 Text("Your train")
             }
 
             Section {
+                if !lineSuggestions.isEmpty {
+                    LineSuggestionCard(suggestions: lineSuggestions, selection: draft.line) { line in
+                        withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.3)) {
+                            draft.line = line
+                        }
+                    }
+                    .transition(.opacity)
+                }
                 LinePicker(selection: $draft.line)
                     .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
             } header: {
                 Text("Line")
+            } footer: {
+                if lineSuggestions.isEmpty {
+                    Text("Pick your station above and we'll suggest the line.")
+                }
             }
+            .animation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.2), value: lineSuggestions.map(\.line))
 
             Section {
                 DatePicker("Departs at", selection: $departure, displayedComponents: .hourAndMinute)
@@ -172,6 +192,21 @@ struct AlarmEditorView: View {
         )
     }
 
+    /// The "Going to" text; empty means no destination.
+    private var arrivalBinding: Binding<String> {
+        Binding(
+            get: { draft.arrivalStation ?? "" },
+            set: { draft.arrivalStation = $0.isEmpty ? nil : $0 }
+        )
+    }
+
+    /// Line suggestions once the departure station is a known station.
+    private var lineSuggestions: [LineSuggestion] {
+        guard let from = StationCatalog.match(name: draft.departureStation) else { return [] }
+        let to = draft.arrivalStation.flatMap { StationCatalog.match(name: $0) }
+        return LineSuggester.suggest(from: from, to: to, departure: WakeSchedule.components(from: departure))
+    }
+
     private var canSave: Bool {
         !draft.label.trimmingCharacters(in: .whitespaces).isEmpty
     }
@@ -193,6 +228,8 @@ struct AlarmEditorView: View {
         var plan = draft
         plan.label = plan.label.trimmingCharacters(in: .whitespacesAndNewlines)
         plan.departureStation = plan.departureStation.trimmingCharacters(in: .whitespacesAndNewlines)
+        let arrival = plan.arrivalStation?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        plan.arrivalStation = arrival.isEmpty ? nil : arrival
         plan.departureTime = WakeSchedule.components(from: departure)
         plan.normalWakeTime = WakeSchedule.components(from: wake)
         isSaving = true
