@@ -75,6 +75,7 @@ struct SettingsView: View {
             }
 
             PlatformSettingsSections()
+            WatchSettingsSection()
 
             Section {
                 #if DEBUG

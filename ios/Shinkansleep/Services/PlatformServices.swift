@@ -54,6 +54,7 @@ final class PlatformServices {
         calendarService = CalendarService()
         location = LocationService()
         sleepFocus = SharedSnapshotStore.sleepFocus
+        WatchSyncService.shared.activate()
 
         refresh.skipLedger = skipLedger
         refresh.contextProvider = { [weak self] plan, occurrence in
@@ -70,7 +71,9 @@ final class PlatformServices {
         guard !isScreenshotRun else { return }
         let now = Date()
         sleepFocus = SharedSnapshotStore.sleepFocus
-        publisher.publish(makeSnapshot(now: now), now: now)
+        let snapshot = makeSnapshot(now: now)
+        publisher.publish(snapshot, now: now)
+        WatchSyncService.shared.publish(snapshot, now: now)
         let candidate = nextJourney(now: now)
         let canStart = UIApplication.shared.applicationState == .active
         await journeys.sync(settings.liveActivityEnabled ? candidate : nil, now: now, canStart: canStart)
