@@ -837,7 +837,28 @@ when >= 7 observations and the posterior p90 differs from `prepMinutes` by >= 5 
 suggestion to **lower** prep time uses p90 (conservative), because lower prep means more sleep and
 less margin.
 
-### 8.5 Later: watchOS real-time light-sleep detection (not v1)
+### 8.5 watchOS real-time light-sleep detection (as built)
+
+Built in `Core/WristLightSleepDetector.swift` (tests: `WristLightSleepDetectorTests`), run by
+`ShinkansleepWatch/SmartAlarmController.swift`, trained by `Services/WatchSyncService.swift`:
+
+- Session: `WKExtendedRuntimeSession` smart alarm (`WKBackgroundModes` = `alarm`, background,
+  at most 30 min, scheduled with `start(at:)` only while the watch app is active). Window =
+  `WakeEnvelope` for the next alarm (`WatchArmingPlanner`), sent from the phone.
+- Features per one-minute epoch, relative to the night's baseline: robust movement z-score
+  (log activity vs. median, MAD scale), heart-rate z-score, bpm-spread z-score, and
+  logit(`LightSleepProfile.pLight`) for that minute; z-scores clipped to ±4.
+- Model: logistic, hand-set start weights [bias −1.0, movement 1.2, HR 0.7, variability 0.5,
+  prior 1.0]; fire after 2 consecutive epochs with p ≥ 0.7, or on a stir (movement z ≥ 3 with
+  p ≥ 0.5), never before the window opens, always at its end. Haptics escalate
+  (gentle → firm → urgent, stop after 5 min; the phone alarm is the fail-safe).
+- Self-supervised training on the phone: the next morning each logged epoch is labelled with
+  the HealthKit stage at its midpoint (deep = 0, core/REM/awake = 1); full-batch gradient
+  descent with an L2 pull toward the hand-set weights; updated weights go back to the watch
+  in the next application context.
+
+The original plan text follows.
+
 
 A watch app running a smart-alarm style extended runtime session in the window (session type and
 limits **unverified**) classifies wake-ability from accelerometer movement and heart-rate variability

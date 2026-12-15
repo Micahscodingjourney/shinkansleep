@@ -135,6 +135,55 @@ Known limits:
 3. Register App ID `com.shinkansleep.app.widgets`, enable **App Groups** with the same group.
 4. Regenerate provisioning profiles (Xcode's automatic signing does this) and run `xcodegen`.
 
+## Apple Watch
+
+`ShinkansleepWatch` is a single-target watchOS 26 app embedded in the iPhone app
+(`Shinkansleep.app/Watch`), with `ShinkansleepWatchWidgets` for complications. Building the
+`Shinkansleep` scheme builds both. The watch never decides or moves an alarm.
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Sync (phone) | `Services/WatchSyncService.swift`, `Core/WatchSync.swift` | After every refresh (`PlatformServices.refreshFinished`) sends a `WatchContext` (widget snapshot, wrist wake window, detector weights) with `updateApplicationContext`. Receives "I'm up", "On the platform" and wrist session logs |
+| Sync (watch) | `ShinkansleepWatch/WatchConnectivityClient.swift`, `WatchStore.swift` | Stores the context in the watch's App Group (`SharedSnapshotStore`) and reloads complications. "I'm up" goes as a message when the phone is reachable; everything else uses `transferUserInfo` (queued, guaranteed) |
+| Watch UI | `ShinkansleepWatch/WatchHomeView.swift`, `WatchJourneyView.swift` | Split-flap next alarm, delay badge, line status rail, the Shinkansen in your livery; the morning journey (phase, minutes to departure, next milestone); "I'm up" and "On the platform" |
+| Wake on my wrist | `ShinkansleepWatch/SmartAlarmController.swift`, `WristSensors.swift`, `Core/WristLightSleepDetector.swift` | Opt-in (Settings > Apple Watch). Smart-alarm extended runtime session over the `WakeEnvelope` window; heart rate (HealthKit) + accelerometer (10 Hz) → one-minute epochs → logistic light-sleep score → escalating haptics. See docs/AI.md 8.5 |
+| Complications | `ShinkansleepWatchWidgets/WatchComplications.swift` | Circular ring to the alarm, rectangular alarm + line status (Smart Stack card), corner gauge, inline. `TimelineEntryRelevance` rises in the 2 h before the alarm and through the first hour after it |
+
+How the wrist alarm decides (Core, tested on Linux): each minute gets four features relative
+to this night's baseline (movement, heart rate, heart-rate variability) plus the learned prior
+(`LightSleepProfile`). A logistic model gives P(light sleep or awake); two minutes above 0.7, or
+a clear stir, buzz the wrist. At the window's end it buzzes regardless. The window is
+`WakeEnvelope`: never later than the phone's decision and at most 20 min earlier. The weights
+start hand-set and are refined on the iPhone the next morning from HealthKit's sleep stages for
+the minutes the watch logged (gradient descent with an L2 pull toward the hand-set weights;
+needs the smart-wake Health permission). Nothing leaves your devices.
+
+What the platform allows (and what we don't do):
+
+- **AlarmKit is iOS only.** There is no AlarmKit on watchOS. Apple says AlarmKit alarms also
+  alert "right on Apple Watch, if it's paired to iPhone when the alarm fires", so the phone's
+  alarm already reaches the wrist; the watch app does not schedule its own copy.
+- **The phone alarm stays the fail-safe.** "I'm up" calls `AlarmManager.stop(id:)` only for an
+  alarm that is ringing right now (same as pressing Stop; a repeating plan's next occurrence is
+  scheduled by the normal refresh). An alarm that has not rung yet is never cancelled from the
+  watch, so if the wrist woke you early the phone still rings at the decided time. A queued
+  "I'm up" older than 10 minutes is ignored.
+- **Smart-alarm sessions** (`WKBackgroundModes` = `alarm`) run in the background for at most
+  30 minutes and can be scheduled with `start(at:)` up to 36 hours ahead, **only while the watch
+  app is in front**, one at a time. So the watch arms itself whenever you open it; open the
+  watch app once in the evening (after the phone's night-before update). If a delay moves the
+  wake time later after arming, the running session cannot follow: watchOS requires a haptic
+  in every session, so it plays one soft click and leaves the waking to the phone alarm.
+- **Heart rate**: without a workout session the watch writes heart rate every few minutes
+  during sleep, so some minutes have no reading (scored as neutral; movement still counts).
+  Heart-rate variability here is the spread of bpm readings, not beat-to-beat HRV.
+- No watch app icon is checked in yet (add a 1024 pt watch icon before TestFlight).
+
+Owner setup: register App IDs `com.shinkansleep.app.watchkitapp` (App Groups with
+`group.com.shinkansleep.app`, HealthKit) and `com.shinkansleep.app.watchkitapp.widgets` (App
+Groups), then let Xcode regenerate profiles. In Xcode the watch target should show
+*Background Modes > Session type: Smart Alarm* (from the generated Info.plist).
+
 ## Tests
 
 `⌘U` runs `ShinkansleepTests` (Core / `WakePlanner` rules).

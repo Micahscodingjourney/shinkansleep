@@ -24,7 +24,7 @@ struct ShinkansleepWatchWidgetsBundle: WidgetBundle {
 
 // MARK: - Timeline
 
-struct WatchEntry: TimelineEntry, Sendable {
+struct WatchEntry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot?
     let relevance: TimelineEntryRelevance?
