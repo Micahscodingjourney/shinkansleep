@@ -1,4 +1,5 @@
 import { MemoryReportStore, PostgresReportStore, type ReportStore } from "../reports/store.js";
+import { type KeyValueStore, MemoryKeyValueStore, PostgresKeyValueStore } from "./kv.js";
 import { PostgresHistoryStore } from "./postgres.js";
 import { type HistoryStore, MemoryHistoryStore } from "./store.js";
 
@@ -10,6 +11,8 @@ export interface HistoryStorageConfig {
 export interface HistoryStorage {
   history: HistoryStore;
   reports: ReportStore;
+  /** Derived state (model artifacts, reporter reputation): Postgres `kv_store` or memory. */
+  kv: KeyValueStore;
   close(): Promise<void>;
 }
 
@@ -27,7 +30,7 @@ export async function openHistoryStorage(
     const pg = new PostgresHistoryStore(cfg.databaseUrl, logger);
     try {
       await pg.init();
-      return { history: pg, reports: new PostgresReportStore(pg.pool), close: () => pg.close() };
+      return { history: pg, reports: new PostgresReportStore(pg.pool), kv: new PostgresKeyValueStore(pg.pool), close: () => pg.close() };
     } catch (err) {
       logger.error(`[history] Postgres unavailable (${(err as Error)?.message ?? err}); falling back to memory. History will not survive restarts.`);
       await pg.close().catch(() => {});
@@ -40,5 +43,5 @@ export async function openHistoryStorage(
     logger.error(`[history] cannot use HISTORY_FILE ${cfg.historyFile} (${(err as Error)?.message ?? err}); using memory only`);
     mem = new MemoryHistoryStore({ logger });
   }
-  return { history: mem, reports: new MemoryReportStore(), close: () => mem.close() };
+  return { history: mem, reports: new MemoryReportStore(), kv: new MemoryKeyValueStore(), close: () => mem.close() };
 }
