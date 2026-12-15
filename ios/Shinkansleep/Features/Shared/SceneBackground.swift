@@ -31,9 +31,9 @@ enum SceneMode: String, CaseIterable, Codable, Sendable {
     /// What to actually draw at `date`. Auto is day from 6:00 to 17:59 local time, else night.
     func appearance(at date: Date, calendar: Calendar = .current) -> SceneAppearance {
         switch self {
-        case .day: .day
-        case .night: .night
-        case .plain: .plain
+        case .day: return .day
+        case .night: return .night
+        case .plain: return .plain
         case .auto:
             let hour = calendar.component(.hour, from: date)
             return (6..<18).contains(hour) ? .day : .night

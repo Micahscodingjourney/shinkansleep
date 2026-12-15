@@ -148,8 +148,9 @@ private struct RevealGeometry {
             CGPoint(x: screen.minX, y: screen.minY), CGPoint(x: screen.maxX, y: screen.minY),
             CGPoint(x: screen.minX, y: screen.maxY), CGPoint(x: screen.maxX, y: screen.maxY),
         ]
+        let c = center
         endRadius = corners
-            .map { hypot($0.x - center.x, $0.y - center.y) }
+            .map { hypot($0.x - c.x, $0.y - c.y) }
             .max() ?? hypot(screen.width, screen.height)
     }
 }
