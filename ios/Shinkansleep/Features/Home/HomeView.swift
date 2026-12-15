@@ -30,6 +30,7 @@ struct HomeView: View {
 
     @State private var editorTarget: EditorTarget?
     @State private var passBy = PassByState()
+    @State private var showAsk = false
     /// Re-read every minute so Auto flips between day and night on time.
     @State private var sceneNow = Date.now
 
@@ -59,6 +60,8 @@ struct HomeView: View {
                                 isRefreshing: services.refresh.isRefreshing,
                                 fetchError: services.refresh.lastFetchError,
                                 demo: services.settings.demoDelayEnabled)
+
+                MorningCards()
 
                 plansSection
             }
@@ -92,7 +95,10 @@ struct HomeView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { sceneNow = .now }
+            if phase == .active {
+                sceneNow = .now
+                IntelligenceCoordinator.shared.appBecameActive()
+            }
         }
         .refreshable {
             await services.refresh.refresh(trigger: .manual)
@@ -125,7 +131,16 @@ struct HomeView: View {
                 }
                 .accessibilityLabel("Add a train")
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showAsk = true
+                } label: {
+                    Image(systemName: "bubble.left.and.text.bubble.right")
+                }
+                .accessibilityLabel("Ask Shinkansleep")
+            }
         }
+        .sheet(isPresented: $showAsk) { AskSheet() }
         .sheet(item: $editorTarget) { target in
             NavigationStack {
                 AlarmEditorView(existing: target.plan) { _ in
@@ -256,4 +271,5 @@ private struct EmptyPlansView: View {
     @Previewable @State var reveal = SettingsReveal()
     NavigationStack { HomeView(settingsReveal: $reveal) }
         .environment(AppServices.shared)
+        .environment(IntelligenceCoordinator.shared)
 }

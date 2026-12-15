@@ -51,4 +51,5 @@ struct RootView: View {
 #Preview {
     RootView()
         .environment(AppServices.shared)
+        .environment(IntelligenceCoordinator.shared)
 }

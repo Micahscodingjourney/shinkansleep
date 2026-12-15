@@ -62,6 +62,7 @@ final class AppServices {
     func start() {
         guard !started else { return }
         started = true
+        IntelligenceCoordinator.shared.attach(to: self)
         alarms.refreshAuthorization()
         alarms.startObserving()
         Task { await refresh.refresh(trigger: .launch) }
