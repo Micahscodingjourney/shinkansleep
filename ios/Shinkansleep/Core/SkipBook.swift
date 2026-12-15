@@ -57,13 +57,15 @@ extension PlanOverrides {
     /// anything changed. One-off wake times from Ask are kept.
     @discardableResult
     mutating func removeUpcomingSkips(plans: [TrainPlan], now: Date, calendar: Calendar) -> Bool {
-        let before = items.count
-        items.removeAll { item in
-            guard item.kind == .skip else { return false }
-            guard let plan = plans.first(where: { $0.id == item.planID }) else { return true }
-            return skipTime(item, plan: plan, calendar: calendar) > now
+        let snapshot = self
+        let kept = items.filter { item in
+            guard item.kind == .skip else { return true }
+            guard let plan = plans.first(where: { $0.id == item.planID }) else { return false }
+            return snapshot.skipTime(item, plan: plan, calendar: calendar) <= now
         }
-        return items.count != before
+        guard kept.count != items.count else { return false }
+        items = kept
+        return true
     }
 
     /// Drops overrides for days before today and for plans that no longer exist.
