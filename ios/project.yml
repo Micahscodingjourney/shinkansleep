@@ -33,10 +33,17 @@ targets:
       - path: Shinkansleep/Services
       - path: Shinkansleep/Features
       - path: Shinkansleep/Animations
+      # Widget-safe code shared with ShinkansleepWidgets (App Group store, Live Activity
+      # attributes, platform intents).
+      - path: Shinkansleep/Shared
       - path: Shinkansleep/Resources
         excludes:
           - Info.plist
           - Shinkansleep.entitlements
+    dependencies:
+      # Widgets, Live Activity and the Control Center control. Embedded in PlugIns/.
+      - target: ShinkansleepWidgets
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.shinkansleep.app
@@ -80,6 +87,14 @@ targets:
           - UIInterfaceOrientationPortrait
         ShinkansleepBackendURL: $(SHINKANSLEEP_BACKEND_URL)
         NSAlarmKitUsageDescription: "Shinkansleep sets your wake-up alarms and moves them later when your Shinkansen is delayed."
+        NSSupportsLiveActivities: true
+        NSCalendarsFullAccessUsageDescription: "If you turn on “Check my first meeting”, Shinkansleep reads the first event of the day so extra sleep never makes you late. Events stay on your iPhone."
+        NSLocationWhenInUseUsageDescription: "If you turn on leave-home reminders, Shinkansleep uses your location to set your home and to time “Time to leave”. Your location stays on your iPhone."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Leave-home reminders use geofences around your home and departure station so “Time to leave” and “You're at the station” work while the app is closed. Your location stays on your iPhone."
+        CFBundleURLTypes:
+          - CFBundleURLName: com.shinkansleep.app
+            CFBundleURLSchemes:
+              - shinkansleep
         UIBackgroundModes:
           - fetch
           - remote-notification
@@ -97,6 +112,63 @@ targets:
       path: Shinkansleep/Resources/Shinkansleep.entitlements
       properties:
         aps-environment: development
+        com.apple.security.application-groups:
+          - group.com.shinkansleep.app
+
+  # Widgets (Home Screen, Lock Screen, StandBy), the journey Live Activity and the
+  # Control Center control. Shares Core, Shared and a few Animations files with the app;
+  # never include files that reference app-only types (AppServices, Services/...).
+  ShinkansleepWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ShinkansleepWidgets
+        excludes:
+          - Info.plist
+          - ShinkansleepWidgets.entitlements
+      - path: Shinkansleep/Core
+      - path: Shinkansleep/Shared
+      - path: Shinkansleep/Features/Shared/Theme.swift
+      - path: Shinkansleep/Animations/TrainDirection.swift
+      - path: Shinkansleep/Animations/LiveryStyle.swift
+      - path: Shinkansleep/Animations/ShinkansenView.swift
+      - path: Shinkansleep/Animations/LivingTrack.swift
+      - path: Shinkansleep/Animations/HapticChoreography.swift
+      - path: Shinkansleep/Animations/Haptics.swift
+      - path: Shinkansleep/Animations/SplitFlapDisplay.swift
+      - path: Shinkansleep/Animations/SunriseScene.swift
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: ActivityKit.framework
+      - sdk: AppIntents.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shinkansleep.app.widgets
+        PRODUCT_NAME: ShinkansleepWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: ShinkansleepWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ShinkansleepWidgets/ShinkansleepWidgets.entitlements
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        ENABLE_PREVIEWS: YES
+        # Lets Shared/ files pick the extension-safe code path.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+    info:
+      path: ShinkansleepWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Shinkansleep
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ShinkansleepWidgets/ShinkansleepWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.shinkansleep.app
 
   ShinkansleepTests:
     type: bundle.unit-test

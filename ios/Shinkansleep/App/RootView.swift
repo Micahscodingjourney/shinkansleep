@@ -34,11 +34,38 @@ struct RootView: View {
         }
         .tint(Theme.blue)
         .fontDesign(.rounded)
+        // Sleep Focus filter "Calm interface": no haptics, no decorative motion.
+        .shinkansenHaptics(!services.platform.sleepFocus.calmInterface)
+        .transaction { [calm = services.platform.sleepFocus.calmInterface] transaction in
+            if calm { transaction.animation = nil }
+        }
         .task { services.start() }
+        .onOpenURL { url in
+            guard url.scheme == PlatformLink.scheme else { return }
+            services.platform.pendingRoute = url.host()
+        }
+        .onChange(of: services.platform.pendingRoute) { _, route in
+            guard let route else { return }
+            services.platform.pendingRoute = nil
+            switch route {
+            case "status":
+                // Home is the status screen.
+                closeSettings()
+            case "settings":
+                settingsReveal.isPresented = true
+            default:
+                break
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             services.alarms.refreshAuthorization()
-            Task { await services.refresh.refresh(trigger: .foreground) }
+            services.platform.calendarService.refreshAccess()
+            services.platform.location.refreshAccess()
+            Task {
+                await services.platform.consumePendingRequests()
+                await services.refresh.refresh(trigger: .foreground)
+            }
             Task { await services.weather.refresh() }
         }
     }
