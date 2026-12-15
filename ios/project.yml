@@ -33,6 +33,7 @@ targets:
       - path: Shinkansleep/Services
       - path: Shinkansleep/Features
       - path: Shinkansleep/Animations
+      - path: Shinkansleep/Intelligence
       - path: Shinkansleep/Resources
         excludes:
           - Info.plist
@@ -80,6 +81,9 @@ targets:
           - UIInterfaceOrientationPortrait
         ShinkansleepBackendURL: $(SHINKANSLEEP_BACKEND_URL)
         NSAlarmKitUsageDescription: "Shinkansleep sets your wake-up alarms and moves them later when your Shinkansen is delayed."
+        NSCameraUsageDescription: "Scan a Shinkansen ticket to fill in your train. The photo is read on this iPhone and not saved."
+        NSHealthShareUsageDescription: "Smart wake reads your sleep stages to ring a little earlier when you are usually in light sleep. Your data stays on this iPhone."
+        NSCalendarsFullAccessUsageDescription: "Shinkansleep reads your first event of the day for your morning briefing and to check you can make it. It never changes your calendar."
         UIBackgroundModes:
           - fetch
           - remote-notification
@@ -97,6 +101,7 @@ targets:
       path: Shinkansleep/Resources/Shinkansleep.entitlements
       properties:
         aps-environment: development
+        com.apple.developer.healthkit: true
 
   ShinkansleepTests:
     type: bundle.unit-test
