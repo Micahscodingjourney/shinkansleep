@@ -10,6 +10,16 @@ export interface Config {
   pushIntervalMs: number;
   /** Contact address shown on the /privacy and /support pages. */
   supportEmail: string | null;
+  /** Postgres connection string for durable history + crowd reports. Null → memory/file. */
+  databaseUrl: string | null;
+  /** History recorder pass interval (default 5 min, min 60 s). */
+  historyIntervalMs: number;
+  /** JSONL file for the history when no database is configured. Null → memory only. */
+  historyFile: string | null;
+  /** Bearer token for GET /v1/history/export. Null → endpoint answers 404. */
+  historyExportToken: string | null;
+  /** Bearer token for /v1/cron/tick. Null → endpoint answers 404. */
+  cronToken: string | null;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -32,5 +42,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     apns,
     supportEmail: env.SUPPORT_EMAIL?.trim() || null,
     pushIntervalMs: Math.max(30_000, Number(env.PUSH_INTERVAL_MS) || 60_000),
+    databaseUrl: env.DATABASE_URL?.trim() || null,
+    historyIntervalMs: Math.max(60_000, Number(env.HISTORY_INTERVAL_MS) || 5 * 60_000),
+    historyFile: env.HISTORY_FILE?.trim() || null,
+    historyExportToken: env.HISTORY_EXPORT_TOKEN?.trim() || null,
+    cronToken: env.CRON_TOKEN?.trim() || null,
   };
 }
