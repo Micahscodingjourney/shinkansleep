@@ -263,11 +263,11 @@ enum TrainRenderer {
         )
 
         // Livery, clipped to the body so it follows the nose.
-        var livery = ctx
-        livery.clip(to: body)
-        livery.fill(Path(CGRect(x: -1, y: 12.0, width: 103, height: 0.9)), with: .color(accent))
-        livery.fill(Path(CGRect(x: -1, y: 13.5, width: 103, height: 3.0)), with: .color(livery.stripe))
-        livery.fill(Path(CGRect(x: -1, y: 20.0, width: 103, height: 2.5)), with: .color(livery.skirt))
+        var stripes = ctx
+        stripes.clip(to: body)
+        stripes.fill(Path(CGRect(x: -1, y: 12.0, width: 103, height: 0.9)), with: .color(accent))
+        stripes.fill(Path(CGRect(x: -1, y: 13.5, width: 103, height: 3.0)), with: .color(livery.stripe))
+        stripes.fill(Path(CGRect(x: -1, y: 20.0, width: 103, height: 2.5)), with: .color(livery.skirt))
 
         // Doors.
         let doors: [CGFloat] = hasNose ? [2.6] : [2.6, 93.6]
