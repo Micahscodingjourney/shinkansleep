@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<IDS2Web xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<time>20261215030918</time>
+<info all="8">
+<aif all="0">
+<nm>Fukuoka-Kitakyushu</nm>
+<sts>0</sts>
+<map>0</map>
+</aif>
+<aif all="0">
+<nm>Oita</nm>
+<sts>0</sts>
+<map>0</map>
+</aif>
+<aif all="0">
+<nm>Saga-Nagasaki</nm>
+<sts>0</sts>
+<map>0</map>
+</aif>
+<aif all="0">
+<nm>Kumamoto</nm>
+<sts>0</sts>
+<map>0</map>
+</aif>
+<aif all="0">
+<nm>Miyazaki</nm>
+<sts>0</sts>
+<map>0</map>
+</aif>
+<aif all="0">
+<nm>Kagoshima</nm>
+<sts>0</sts>
+<map>0</map>
+</aif>
+<aif all="0">
+<nm>Kyushu-Shinkansen</nm>
+<sts>0</sts>
+<map>0</map>
+</aif>
+<aif all="0">
+<nm>Nishi-Kyushu-Shinkansen</nm>
+<sts>0</sts>
+<map>0</map>
+</aif>
+</info>
+</IDS2Web>

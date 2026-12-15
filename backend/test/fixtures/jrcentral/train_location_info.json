@@ -1,0 +1,908 @@
+{
+  "suspensionInfoIsEnabled" : true,
+  "trainLocationInfo" : {
+    "datetime" : 1797297434,
+    "atStation" : {
+      "bounds" : {
+        "1" : [ {
+          "station" : "1",
+          "trains" : [ ]
+        }, {
+          "station" : "2",
+          "trains" : [ {
+            "track" : 21,
+            "train" : "6",
+            "trainNumber" : "76",
+            "delay" : 0,
+            "sot" : true
+          } ]
+        }, {
+          "station" : "3",
+          "trains" : [ ]
+        }, {
+          "station" : "4",
+          "trains" : [ ]
+        }, {
+          "station" : "5",
+          "trains" : [ ]
+        }, {
+          "station" : "6",
+          "trains" : [ ]
+        }, {
+          "station" : "32",
+          "trains" : [ ]
+        }, {
+          "station" : "7",
+          "trains" : [ ]
+        }, {
+          "station" : "33",
+          "trains" : [ ]
+        }, {
+          "station" : "8",
+          "trains" : [ {
+            "track" : 5,
+            "train" : "1",
+            "trainNumber" : "700",
+            "delay" : 0,
+            "sot" : true
+          } ]
+        }, {
+          "station" : "9",
+          "trains" : [ ]
+        }, {
+          "station" : "34",
+          "trains" : [ ]
+        }, {
+          "station" : "10",
+          "trains" : [ {
+            "track" : 15,
+            "train" : "6",
+            "trainNumber" : "84",
+            "delay" : 2,
+            "sot" : true
+          } ]
+        }, {
+          "station" : "11",
+          "trains" : [ ]
+        }, {
+          "station" : "12",
+          "trains" : [ ]
+        }, {
+          "station" : "13",
+          "trains" : [ ]
+        }, {
+          "station" : "15",
+          "trains" : [ {
+            "track" : 26,
+            "train" : "1",
+            "trainNumber" : "646",
+            "delay" : 0,
+            "sot" : true
+          }, {
+            "track" : 25,
+            "train" : "6",
+            "trainNumber" : "352",
+            "delay" : 0,
+            "sot" : false
+          } ]
+        }, {
+          "station" : "16",
+          "trains" : [ ]
+        }, {
+          "station" : "17",
+          "trains" : [ ]
+        }, {
+          "station" : "18",
+          "trains" : [ ]
+        }, {
+          "station" : "19",
+          "trains" : [ ]
+        }, {
+          "station" : "20",
+          "trains" : [ ]
+        }, {
+          "station" : "21",
+          "trains" : [ ]
+        }, {
+          "station" : "22",
+          "trains" : [ ]
+        }, {
+          "station" : "35",
+          "trains" : [ ]
+        }, {
+          "station" : "23",
+          "trains" : [ ]
+        }, {
+          "station" : "41",
+          "trains" : [ ]
+        }, {
+          "station" : "24",
+          "trains" : [ {
+            "track" : 14,
+            "train" : "6",
+            "trainNumber" : "16",
+            "delay" : 0,
+            "sot" : true
+          } ]
+        }, {
+          "station" : "25",
+          "trains" : [ {
+            "track" : 2,
+            "train" : "2",
+            "trainNumber" : "946",
+            "delay" : 0,
+            "sot" : true
+          } ]
+        }, {
+          "station" : "26",
+          "trains" : [ ]
+        }, {
+          "station" : "27",
+          "trains" : [ ]
+        }, {
+          "station" : "42",
+          "trains" : [ ]
+        }, {
+          "station" : "28",
+          "trains" : [ ]
+        }, {
+          "station" : "29",
+          "trains" : [ ]
+        }, {
+          "station" : "30",
+          "trains" : [ {
+            "track" : 12,
+            "train" : "6",
+            "trainNumber" : "22",
+            "delay" : 0,
+            "sot" : true
+          } ]
+        } ],
+        "2" : [ {
+          "station" : "1",
+          "trains" : [ {
+            "track" : 16,
+            "train" : "6",
+            "trainNumber" : "253",
+            "delay" : 0,
+            "sot" : true
+          }, {
+            "track" : 19,
+            "train" : "2",
+            "trainNumber" : "817",
+            "delay" : 0,
+            "sot" : false
+          }, {
+            "track" : 18,
+            "train" : "6",
+            "trainNumber" : "25",
+            "delay" : 0,
+            "sot" : false
+          } ]
+        }, {
+          "station" : "2",
+          "trains" : [ ]
+        }, {
+          "station" : "3",
+          "trains" : [ {
+            "track" : 3,
+            "train" : "2",
+            "trainNumber" : "815",
+            "delay" : 0,
+            "sot" : true
+          } ]
+        }, {
+          "station" : "4",
+          "trains" : [ ]
+        }, {
+          "station" : "5",
+          "trains" : [ ]
+        }, {
+          "station" : "6",
+          "trains" : [ ]
+        }, {
+          "station" : "32",
+          "trains" : [ ]
+        }, {
+          "station" : "7",
+          "trains" : [ ]
+        }, {
+          "station" : "33",
+          "trains" : [ ]
+        }, {
+          "station" : "8",
+          "trains" : [ ]
+        }, {
+          "station" : "9",
+          "trains" : [ ]
+        }, {
+          "station" : "34",
+          "trains" : [ ]
+        }, {
+          "station" : "10",
+          "trains" : [ {
+            "track" : 17,
+            "train" : "6",
+            "trainNumber" : "241",
+            "delay" : 0,
+            "sot" : true
+          } ]
+        }, {
+          "station" : "11",
+          "trains" : [ ]
+        }, {
+          "station" : "12",
+          "trains" : [ {
+            "track" : 11,
+            "train" : "2",
+            "trainNumber" : "803",
+            "delay" : 0,
+            "sot" : true
+          } ]
+        }, {
+          "station" : "13",
+          "trains" : [ {
+            "track" : 14,
+            "train" : "6",
+            "trainNumber" : "61",
+            "delay" : 0,
+            "sot" : true
+          } ]
+        }, {
+          "station" : "15",
+          "trains" : [ {
+            "track" : 21,
+            "train" : "6",
+            "trainNumber" : "13",
+            "delay" : 0,
+            "sot" : true
+          }, {
+            "track" : 20,
+            "train" : "11",
+            "trainNumber" : "751",
+            "delay" : 0,
+            "sot" : false
+          } ]
+        }, {
+          "station" : "16",
+          "trains" : [ ]
+        }, {
+          "station" : "17",
+          "trains" : [ ]
+        }, {
+          "station" : "18",
+          "trains" : [ ]
+        }, {
+          "station" : "19",
+          "trains" : [ ]
+        }, {
+          "station" : "20",
+          "trains" : [ ]
+        }, {
+          "station" : "21",
+          "trains" : [ ]
+        }, {
+          "station" : "22",
+          "trains" : [ ]
+        }, {
+          "station" : "35",
+          "trains" : [ ]
+        }, {
+          "station" : "23",
+          "trains" : [ ]
+        }, {
+          "station" : "41",
+          "trains" : [ ]
+        }, {
+          "station" : "24",
+          "trains" : [ ]
+        }, {
+          "station" : "25",
+          "trains" : [ ]
+        }, {
+          "station" : "26",
+          "trains" : [ ]
+        }, {
+          "station" : "27",
+          "trains" : [ ]
+        }, {
+          "station" : "42",
+          "trains" : [ ]
+        }, {
+          "station" : "28",
+          "trains" : [ ]
+        }, {
+          "station" : "29",
+          "trains" : [ ]
+        }, {
+          "station" : "30",
+          "trains" : [ ]
+        } ]
+      }
+    },
+    "betweenStation" : {
+      "bounds" : {
+        "1" : [ {
+          "station" : "1",
+          "trains" : [ ]
+        }, {
+          "station" : "2",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "802",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "322",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "3",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "242",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "4",
+          "trains" : [ {
+            "train" : "1",
+            "trainNumber" : "640",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "78",
+            "delay" : 0
+          }, {
+            "train" : "2",
+            "trainNumber" : "804",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "5",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "328",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "6",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "2",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "32",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "806",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "7",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "244",
+            "delay" : 0
+          }, {
+            "train" : "1",
+            "trainNumber" : "642",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "33",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "80",
+            "delay" : 0
+          }, {
+            "train" : "2",
+            "trainNumber" : "808",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "334",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "8",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "82",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "9",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "810",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "4",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "34",
+          "trains" : [ ]
+        }, {
+          "station" : "10",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "246",
+            "delay" : 4
+          }, {
+            "train" : "2",
+            "trainNumber" : "812",
+            "delay" : 3
+          }, {
+            "train" : "6",
+            "trainNumber" : "340",
+            "delay" : 2
+          } ]
+        }, {
+          "station" : "11",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "86",
+            "delay" : 0
+          }, {
+            "train" : "1",
+            "trainNumber" : "644",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "12",
+          "trains" : [ ]
+        }, {
+          "station" : "13",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "6",
+            "delay" : 0
+          }, {
+            "train" : "1",
+            "trainNumber" : "702",
+            "delay" : 0
+          }, {
+            "train" : "2",
+            "trainNumber" : "816",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "88",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "15",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "8",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "248",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "16",
+          "trains" : [ {
+            "train" : "10",
+            "trainNumber" : "600",
+            "delay" : 0
+          }, {
+            "train" : "2",
+            "trainNumber" : "940",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "10",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "17",
+          "trains" : [ ]
+        }, {
+          "station" : "18",
+          "trains" : [ {
+            "train" : "1",
+            "trainNumber" : "704",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "12",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "19",
+          "trains" : [ ]
+        }, {
+          "station" : "20",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "942",
+            "delay" : 0
+          }, {
+            "train" : "11",
+            "trainNumber" : "742",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "21",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "14",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "22",
+          "trains" : [ ]
+        }, {
+          "station" : "35",
+          "trains" : [ {
+            "train" : "10",
+            "trainNumber" : "602",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "23",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "944",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "41",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "90",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "24",
+          "trains" : [ ]
+        }, {
+          "station" : "25",
+          "trains" : [ ]
+        }, {
+          "station" : "26",
+          "trains" : [ {
+            "train" : "11",
+            "trainNumber" : "744",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "27",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "18",
+            "delay" : 4
+          } ]
+        }, {
+          "station" : "42",
+          "trains" : [ ]
+        }, {
+          "station" : "28",
+          "trains" : [ {
+            "train" : "10",
+            "trainNumber" : "604",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "29",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "948",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "30",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "20",
+            "delay" : 0
+          } ]
+        } ],
+        "2" : [ {
+          "station" : "1",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "23",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "2",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "251",
+            "delay" : 1
+          }, {
+            "train" : "1",
+            "trainNumber" : "707",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "3",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "65",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "353",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "4",
+          "trains" : [ {
+            "train" : "1",
+            "trainNumber" : "637",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "5",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "813",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "249",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "6",
+          "trains" : [ ]
+        }, {
+          "station" : "32",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "811",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "21",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "7",
+          "trains" : [ {
+            "train" : "1",
+            "trainNumber" : "705",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "343",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "247",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "33",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "809",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "245",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "19",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "8",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "243",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "9",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "807",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "339",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "34",
+          "trains" : [ {
+            "train" : "1",
+            "trainNumber" : "635",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "63",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "10",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "17",
+            "delay" : 2
+          } ]
+        }, {
+          "station" : "11",
+          "trains" : [ {
+            "train" : "1",
+            "trainNumber" : "703",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "12",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "329",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "15",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "331",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "239",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "13",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "327",
+            "delay" : 0
+          }, {
+            "train" : "1",
+            "trainNumber" : "633",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "15",
+          "trains" : [ ]
+        }, {
+          "station" : "16",
+          "trains" : [ {
+            "train" : "1",
+            "trainNumber" : "701",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "11",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "17",
+          "trains" : [ {
+            "train" : "10",
+            "trainNumber" : "607",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "18",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "945",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "19",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "9",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "20",
+          "trains" : [ {
+            "train" : "11",
+            "trainNumber" : "749",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "21",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "7",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "22",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "943",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "35",
+          "trains" : [ {
+            "train" : "1",
+            "trainNumber" : "735",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "23",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "5",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "41",
+          "trains" : [ {
+            "train" : "11",
+            "trainNumber" : "747",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "24",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "941",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "25",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "3",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "26",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "1",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "27",
+          "trains" : [ {
+            "train" : "6",
+            "trainNumber" : "99",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "42",
+          "trains" : [ {
+            "train" : "2",
+            "trainNumber" : "937",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "28",
+          "trains" : [ {
+            "train" : "11",
+            "trainNumber" : "745",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "29",
+          "trains" : [ {
+            "train" : "10",
+            "trainNumber" : "605",
+            "delay" : 0
+          }, {
+            "train" : "6",
+            "trainNumber" : "103",
+            "delay" : 0
+          } ]
+        }, {
+          "station" : "30",
+          "trains" : [ ]
+        } ]
+      }
+    }
+  }
+}
