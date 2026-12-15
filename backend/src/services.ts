@@ -1,21 +1,34 @@
 import { StatusAggregator } from "./aggregator.js";
 import type { Config } from "./config.js";
+import { JrCentralProvider } from "./providers/jrcentral.js";
 import { JrEastProvider } from "./providers/jreast.js";
+import { JrHokkaidoProvider } from "./providers/jrhokkaido.js";
+import { JrKyushuProvider } from "./providers/jrkyushu.js";
+import { JrWestProvider } from "./providers/jrwest.js";
 import { MockProvider } from "./providers/mock.js";
 import { OdptProvider } from "./providers/odpt.js";
 import type { StatusProvider } from "./providers/types.js";
-import { UnsupportedProvider } from "./providers/unsupported.js";
 import { ApnsPusher } from "./push/apns.js";
 import { DryRunPusher } from "./push/dryrun.js";
 import type { Pusher } from "./push/types.js";
 
-/** Providers in priority order: mock > jreast > odpt > unsupported. */
+/**
+ * Providers in priority order. The operator that runs a line comes first for it:
+ * JR West (Sanyō, Hokuriku west) before JR Central (Tōkaidō; also sees Sanyō/Kyūshū trains),
+ * JR Kyushu (Kyūshū, Nishi-Kyūshū), JR Hokkaido before JR East (which only mirrors Tōhoku for
+ * Hokkaido). JR Central sits before JR Kyushu so its "through trains cut short" notice for
+ * Kyūshū is not hidden by a plain "normal". See StatusAggregator
+ * for how answers are combined.
+ */
 export function buildProviders(cfg: Config): StatusProvider[] {
   const list: StatusProvider[] = [];
   if (cfg.mockStatus) list.push(new MockProvider(cfg.mockStatus));
+  list.push(new JrWestProvider());
+  list.push(new JrCentralProvider());
+  list.push(new JrKyushuProvider());
+  list.push(new JrHokkaidoProvider());
   list.push(new JrEastProvider());
   if (cfg.odptConsumerKey) list.push(new OdptProvider(cfg.odptConsumerKey));
-  list.push(new UnsupportedProvider());
   return list.filter((p) => !cfg.disabledProviders.has(p.name));
 }
 

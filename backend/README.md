@@ -32,7 +32,7 @@ curl localhost:8787/v1/status/tohoku
 |---|---|---|
 | `PORT` | `8787` | HTTP port |
 | `MOCK_STATUS` | – | JSON statuses that override real providers (demos/tests). Object form `{"tohoku":{"kind":"delayed","delayMinutes":25,"message":"…"}}` or array form `[{"line":"tohoku","kind":"suspended"}]`. Invalid JSON aborts startup. |
-| `DISABLE_PROVIDERS` | – | Comma list of providers to turn off: `jreast`, `odpt`, `unsupported`, `mock` |
+| `DISABLE_PROVIDERS` | – | Comma list of providers to turn off: `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `odpt`, `mock` |
 | `ODPT_CONSUMER_KEY` | – | Enables the ODPT `odpt:TrainInformation` provider. Skipped when unset. |
 | `APNS_KEY_ID` | – | APNs auth key id (10 chars) |
 | `APNS_TEAM_ID` | – | Apple developer team id |
@@ -49,20 +49,37 @@ If any of `APNS_KEY_ID`/`APNS_TEAM_ID`/`APNS_KEY_P8` is missing the server uses 
 
 ```
 providers (priority order)          aggregator (60 s cache)         HTTP (Hono)
-  MockProvider      (MOCK_STATUS)  ─┐                              GET /v1/status
-  JrEastProvider    (HTML scrape)  ─┼─► StatusAggregator ─────────► GET /v1/status/:line
-  OdptProvider      (if key)       ─┤     one status per line       POST /v1/devices ─► DeviceStore
-  UnsupportedProvider (JRC/W/K)    ─┘            │                                        │
+  MockProvider       (MOCK_STATUS) ─┐                              GET /v1/status
+  JrWestProvider     (JSON)        ─┤                              GET /v1/status/:line
+  JrCentralProvider  (JSON)        ─┼─► StatusAggregator ─────────► POST /v1/devices ─► DeviceStore
+  JrKyushuProvider   (XML)         ─┤     one status per line                            │
+  JrHokkaidoProvider (JSON)        ─┤            │                                        │
+  JrEastProvider     (HTML scrape) ─┤            │                                        │
+  OdptProvider       (if key)      ─┘            │                                        │
                                                  └──── PushScheduler (60 s) ◄────────────┘
                                                           └─► ApnsPusher | DryRunPusher
 ```
 
-- **Merging:** for each line, the first provider (in the order above) with a non-`unknown`
-  answer wins; otherwise `unknown`. Every line id is always present.
+- **Sources** (all official operator pages; each page loads these files itself):
+
+  | Line(s) | Operator | URL | Notes |
+  |---|---|---|---|
+  | Sanyō, Hokuriku (Jōetsumyōkō–Tsuruga) | JR West | `trafficinfo.westjr.co.jp/api/v1/trafficinfo.json` | incidents with condition (一部列車遅延, 運転見合わせ…) and text; minutes from text |
+  | Tōkaidō (+ Sanyō, Kyūshū through trains) | JR Central | `traininfo.jr-central.co.jp/shinkansen/var/train_info/{service_status,train_location_info,suspension_info,ti01_ja}.json` | every running train's delay; line is `delayed` when the median train is ≥ 5 min late |
+  | Kyūshū, Nishi-Kyūshū | JR Kyushu | `www.jrkyushu.co.jp/trains/info/data/IDS2Web.xml` (+ `shin.txt`, `nishi.txt`) | area flag + notice text |
+  | Hokkaido | JR Hokkaido | `www3.jrhokkaido.co.jp/webunkou/json/senku/senku_24_en.json` | only cancellations / 30+ min delays |
+  | Tōhoku, Yamagata, Akita, Jōetsu, Hokuriku (Tokyo side) | JR East | `traininfo.jreast.co.jp/train_info/e/shinkansen.aspx` | HTML; only 30+ min delays |
+
+  Google, Yahoo and NAVITIME are deliberately not used (their terms forbid scraping).
+- **Merging:** for each line, in the order above: the first `delayed`/`suspended` answer wins
+  (two operators can see the same line, e.g. Hokuriku, and a disruption must not be hidden by the
+  other's "normal"); otherwise the first `normal`/`notice`; otherwise `unknown`. `MOCK_STATUS`
+  always wins. Every line id is always present.
 - **Failure handling:** each provider has a 10 s timeout. If one throws, its last good result is
   reused for up to 10 min (keeping the original `fetchedAt`, so the app can judge staleness),
   after which its lines become `unknown`. Endpoints never 500 because of a provider.
-- **JR East parser** (`src/providers/jreast.ts`): structure-agnostic. For each line it finds the
+- **JR East parser** (`src/providers/jreast.ts`): reads the page's `.rosenBox` rows (one per line)
+  when present. Otherwise it falls back to a structure-agnostic scan: for each line it finds the
   element naming "<Line> Shinkansen" (EN, macrons, or JA), climbs to the largest ancestor that
   names no other line, and classifies that block's text + icon `alt`/`title`
   (suspended > delayed > normal > notice). Delay minutes come from phrases like "delayed by up to
@@ -107,18 +124,18 @@ src/
   aggregator.ts        StatusAggregator (cache, timeouts, fallback, merge)
   config.ts services.ts  env parsing, provider/pusher factories
   types.ts             LineId / LineStatus (mirror of the Swift Core models)
-  providers/           jreast, odpt, unsupported, mock, text (classify + delay extraction)
+  providers/           jrwest, jrcentral, jrkyushu, jrhokkaido, jreast, odpt, mock, http, text
   push/                scheduler, apns (HTTP/2 + ES256 JWT), dryrun
   store/devices.ts     DeviceStore interface + InMemoryDeviceStore
-test/                  vitest suites; fixtures/jreast-shinkansen.html
+test/                  vitest suites; fixtures/ = real captures from each operator (2026-12-15)
 ```
 
 ## Known gaps / TODO
-- `test/fixtures/jreast-shinkansen.html` is **reconstructed**, not a real capture (the build
-  sandbox could not reach traininfo.jreast.co.jp). Replace it with a real capture
-  (`curl -A "Shinkansleep/0.1 (status checker)" https://traininfo.jreast.co.jp/train_info/e/shinkansen.aspx`)
-  and check `npm test` plus `curl localhost:8787/v1/status` against the live page before launch.
-- Tōkaidō / San'yō / Kyūshū / Nishi-Kyūshū: no public feed → always `unknown` (`UnsupportedProvider`).
+- JR East's and JR Kyushu's CDN (Akamai) answers `curl` with "Access Denied" but serves Node's
+  `fetch`; to re-capture a fixture use Node, not curl.
+- The operator JSON formats are undocumented. Each parser validates the shape (zod) and throws on
+  surprises, so a format change shows up as `unknown` for that line, never as a wrong delay.
+- Line-level only: a "40 min" delay may apply to a few trains. The app caps extra sleep.
 - ODPT railway ids for Shinkansen are matched by name pattern (`…TohokuShinkansen`); verify
   against real ODPT data once a key is available.
 - Native `fetch` ignores `HTTPS_PROXY`; if deploying behind an egress proxy, add an undici

@@ -18,9 +18,14 @@ export interface Snapshot {
 }
 
 /**
- * Combines providers (given in priority order) into one status per line.
- * For each line the first provider with a non-"unknown" answer wins; otherwise the first
- * "unknown" answer; otherwise a synthesized "unknown". Never throws.
+ * Combines providers (given in priority order) into one status per line. Never throws.
+ * For each line:
+ *  1. an `authoritative` provider's answer (MOCK_STATUS) wins outright;
+ *  2. else the first "delayed"/"suspended" answer (several operators can see the same line,
+ *     e.g. JR East and JR West both run the Hokuriku Shinkansen, so a disruption seen by
+ *     either one must not be hidden by the other's "normal");
+ *  3. else the first "normal"/"notice" answer;
+ *  4. else the first "unknown" answer, else a synthesized "unknown".
  */
 export class StatusAggregator {
   private cache: { at: number; snapshot: Snapshot } | null = null;
@@ -85,14 +90,21 @@ export class StatusAggregator {
     const results = await Promise.all(this.providers.map((p) => this.runProvider(p)));
     const now = this.now();
     const lines: LineStatus[] = LINES.map((line) => {
+      let firstDisrupted: LineStatus | undefined;
+      let firstKnown: LineStatus | undefined;
       let firstUnknown: LineStatus | undefined;
-      for (const res of results) {
+      for (const [i, res] of results.entries()) {
         const s = res.find((x) => x.line === line);
         if (!s) continue;
-        if (s.kind !== "unknown") return s;
-        firstUnknown ??= s;
+        if (this.providers[i]!.authoritative && s.kind !== "unknown") return s;
+        if (s.kind === "delayed" || s.kind === "suspended") firstDisrupted ??= s;
+        else if (s.kind === "unknown") firstUnknown ??= s;
+        else firstKnown ??= s;
       }
-      return firstUnknown ?? unknownStatus(line, "none", "No status source configured for this line.", now);
+      return (
+        firstDisrupted ?? firstKnown ?? firstUnknown ??
+        unknownStatus(line, "none", "No status source configured for this line.", now)
+      );
     });
     const snapshot = { generatedAt: now.toISOString(), lines };
     this.cache = { at: now.getTime(), snapshot };

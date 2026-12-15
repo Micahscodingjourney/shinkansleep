@@ -19,6 +19,7 @@ const mockSchema = z.union([
 
 export class MockProvider implements StatusProvider {
   readonly name = "mock";
+  readonly authoritative = true;
   readonly lines: readonly LineId[];
   private readonly entries: Array<z.infer<typeof entry> & { line: LineId }>;
 

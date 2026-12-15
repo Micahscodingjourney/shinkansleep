@@ -22,7 +22,7 @@ export interface LineStatus {
   /** Best estimate in minutes; null when the source gives no number. */
   delayMinutes: number | null;
   message: string | null;
-  /** "jreast" | "odpt" | "mock" | "unsupported" | ... */
+  /** "jreast" | "jrcentral" | "jrwest" | "jrkyushu" | "jrhokkaido" | "odpt" | "mock" | "none" */
   source: string;
   /** ISO-8601 UTC, when the backend fetched it. */
   fetchedAt: string;
