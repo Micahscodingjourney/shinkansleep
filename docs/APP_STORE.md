@@ -27,7 +27,7 @@ Environment variables:
 
 | Var | Value |
 | --- | --- |
-| `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_KEY_P8` | From developer.apple.com → Keys → **+** → *Apple Push Notifications service*. Download the `.p8` once; paste its contents |
+| `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_KEY_P8` | From developer.apple.com → Keys → **+** → *Apple Push Notifications service*. Download the `.p8` once. For `APNS_KEY_P8`, paste the whole file including the BEGIN/END lines (one line is fine), or its base64 (`base64 -i AuthKey_XXXX.p8`). A bad key logs `[push] APNs disabled` and the server keeps running without push |
 | `APNS_ENV` | `production` (TestFlight and App Store builds use production APNs) |
 | `APNS_BUNDLE_ID` | `com.shinkansleep.app` (or yours, see step 3) |
 | `SUPPORT_EMAIL` | An address you're happy to make public |

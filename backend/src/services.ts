@@ -23,6 +23,13 @@ export function buildAggregator(cfg: Config): StatusAggregator {
   return new StatusAggregator(buildProviders(cfg));
 }
 
-export function buildPusher(cfg: Config): Pusher {
-  return cfg.apns ? new ApnsPusher(cfg.apns) : new DryRunPusher();
+/** APNs when configured. A bad key logs an error and falls back to dry-run instead of crashing the server. */
+export function buildPusher(cfg: Config, logger: Pick<Console, "error"> = console): Pusher {
+  if (!cfg.apns) return new DryRunPusher();
+  try {
+    return new ApnsPusher(cfg.apns);
+  } catch (err) {
+    logger.error(`[push] APNs disabled: ${err instanceof Error ? err.message : String(err)}`);
+    return new DryRunPusher();
+  }
 }
