@@ -189,6 +189,8 @@ export interface BacktestOptions {
   /** Only the last N test weeks (default: all weeks with >= 1 week of training and 1 of calibration). */
   weeks?: number;
   challenger?: GbdtOptions | false;
+  /** The GBDT challenger is fitted only for the last N test weeks (default 4; it is the expensive part). */
+  challengerWeeks?: number;
 }
 
 export interface BacktestResult {
@@ -197,7 +199,10 @@ export interface BacktestResult {
   model: ThresholdMetrics;
   prior: ThresholdMetrics;
   climatology: ThresholdMetrics;
+  /** Challenger metrics on the test weeks where it was fitted. */
   gbdt?: ThresholdMetrics;
+  /** The ordinal model on the same rows as `gbdt` (fair comparison). */
+  modelOnChallengerRows?: ThresholdMetrics;
 }
 
 export interface BacktestReport {
@@ -250,7 +255,8 @@ export function runBacktest(rowsIn: readonly DatasetRow[], opts: BacktestOptions
   const chosen = opts.weeks ? starts.slice(-opts.weeks) : starts;
   let warm: OrdinalParams | undefined;
   let challengerEvaluated = false;
-  for (const ws of chosen) {
+  const challengerFrom = chosen.length - Math.max(0, opts.challengerWeeks ?? 4);
+  for (const [wi, ws] of chosen.entries()) {
     const train = rows.filter((r) => r.t < ws - WEEK_MS);
     const cal = rows.filter((r) => r.t >= ws - WEEK_MS && r.t < ws);
     const test = rows.filter((r) => r.t >= ws && r.t < ws + WEEK_MS);
@@ -260,7 +266,7 @@ export function runBacktest(rowsIn: readonly DatasetRow[], opts: BacktestOptions
     const model = ordinalForecaster(fit);
     const clim = climatologyForecaster(train);
     let gb: Forecaster | null = null;
-    if (opts.challenger !== false && challengerEligible(train)) {
+    if (opts.challenger !== false && wi >= challengerFrom && challengerEligible(train)) {
       gb = gbdtForecaster(fitGbdtWithCalibration(train, cal, opts.challenger ?? {}));
       challengerEvaluated = true;
     }
@@ -286,7 +292,13 @@ export function runBacktest(rowsIn: readonly DatasetRow[], opts: BacktestOptions
         prior: thresholdMetrics(pr, y, { climatology: cl }),
         climatology: thresholdMetrics(cl, y),
       };
-      if (sel.every((p) => p.gbdt)) res.gbdt = thresholdMetrics(col((p) => p.gbdt), y, { climatology: cl, prior: pr });
+      const withG = sel.filter((p) => p.gbdt);
+      if (withG.length && withG.some((p) => outcome(p.row, k) === 1)) {
+        const yg = Uint8Array.from(withG, (p) => outcome(p.row, k)!);
+        const cg = (f: (p: Pred) => [number, number, number] | undefined) => Float64Array.from(withG, (p) => f(p)?.[k - 1] ?? NaN);
+        res.gbdt = thresholdMetrics(cg((p) => p.gbdt), yg, { climatology: cg((p) => p.clim), prior: cg((p) => p.prior) });
+        res.modelOnChallengerRows = thresholdMetrics(cg((p) => p.model), yg, { climatology: cg((p) => p.clim), prior: cg((p) => p.prior) });
+      }
       results.push(res);
     }
   }
@@ -332,14 +344,15 @@ export function runBacktest(rowsIn: readonly DatasetRow[], opts: BacktestOptions
   if (challengerEvaluated && results.every((r) => r.gbdt)) {
     wins = true;
     for (const r of results) {
-      const skill = 1 - r.gbdt!.brier / r.model.brier;
+      const base = r.modelOnChallengerRows!;
+      const skill = 1 - r.gbdt!.brier / base.brier;
       if (!(skill >= 0.01)) {
         wins = false;
         chReasons.push(`${r.horizon} P(>=${r.threshold}) skill vs ordinal ${skill.toFixed(4)} < 0.01`);
       }
-      if (r.gbdt!.ece > r.model.ece) {
+      if (r.gbdt!.ece > base.ece) {
         wins = false;
-        chReasons.push(`${r.horizon} P(>=${r.threshold}) ECE ${r.gbdt!.ece} > ${r.model.ece}`);
+        chReasons.push(`${r.horizon} P(>=${r.threshold}) ECE ${r.gbdt!.ece} > ${base.ece}`);
       }
     }
   } else chReasons.push("challenger not eligible (needs >= 3000 labelled rows and >= 150 class-3 rows)");

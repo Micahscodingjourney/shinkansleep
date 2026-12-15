@@ -1,3 +1,5 @@
+import { LINE_NAMES, STATIONS } from "./places.js";
+
 export const CAUSES = [
   "signal", "power", "rolling_stock", "track", "snow", "wind", "rain", "earthquake",
   "person_injury", "animal", "obstacle", "inspection", "congestion", "other",
@@ -31,8 +33,19 @@ export interface CauseResult {
  * Lexicon cause classifier. Scores each cause by summed pattern weights; ambiguous (top two within 25%) or
  * weak (< 1.5) evidence -> "other" (the Claude loop may refine "other").
  */
+/** Place names that contain lexicon characters (熊本 "bear", 鹿児島 "deer", 鳥栖 "bird"): masked before matching. */
+const PLACE_NAMES = [
+  ...new Set([...Object.values(STATIONS).flatMap((s) => s.flatMap(([en, ja]) => [ja, en])), ...Object.values(LINE_NAMES).flat(), "鳥栖", "鹿島", "熊谷", "鳥取", "Kumagaya", "Tosu"]),
+].sort((a, b) => b.length - a.length);
+
+function maskPlaces(text: string): string {
+  let t = text;
+  for (const p of PLACE_NAMES) if (t.includes(p)) t = t.split(p).join(" ");
+  return t;
+}
+
 export function classifyCause(text: string): CauseResult {
-  const t = text.normalize("NFKC");
+  const t = maskPlaces(text.normalize("NFKC"));
   const scores = new Map<CauseCategory, number>();
   const matched: string[] = [];
   for (const [cause, pats] of Object.entries(LEXICON) as [CauseCategory, [RegExp, number][]][]) {
