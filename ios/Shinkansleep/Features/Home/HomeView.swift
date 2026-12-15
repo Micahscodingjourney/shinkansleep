@@ -50,6 +50,7 @@ struct HomeView: View {
                 }
                 .onTapGesture { passBy.fire(passBy.direction.opposite) }
                 .accessibilityAction(named: "Send a train past") { passBy.fire(.right) }
+                .accessibilityIdentifier("nextAlarmCard")
                 // Leave room for Fuji and the konbini to show above the card.
                 .padding(.top, sceneAppearance.showsScenery ? 150 : 0)
 
@@ -73,6 +74,13 @@ struct HomeView: View {
         }
         .environment(\.sceneIsNight, sceneAppearance.isNight)
         .toolbarColorScheme(sceneAppearance.isNight ? .dark : nil, for: .navigationBar)
+        .task {
+            // App Store screenshots (`-openEditor`): show the editor for the first train.
+            guard ScreenshotMode.isActive, ScreenshotMode.flag("openEditor"),
+                  let first = services.planStore.plans.first else { return }
+            try? await Task.sleep(for: .seconds(1))
+            editorTarget = .edit(first)
+        }
         .task {
             // Wake at each minute boundary; the loop ends when the view goes away.
             while !Task.isCancelled {
@@ -158,6 +166,7 @@ struct HomeView: View {
                     onSwipe: { direction in passBy.fire(direction) }
                 )
                 .onTapGesture { editorTarget = .edit(plan) }
+                .accessibilityIdentifier("planCard")
                 .contextMenu {
                     Button("Edit", systemImage: "pencil") { editorTarget = .edit(plan) }
                     Button("Delete", systemImage: "trash", role: .destructive) {

@@ -57,6 +57,11 @@ Turn on **Settings → Demo delay**. The app then treats every line in your plan
 safe wake time), the Home card shows `+N min sleep 😴`, and you get a notification.
 Turn it off and the alarm moves back to your normal time.
 
+## App Store screenshots
+
+`cd ios && bundle exec fastlane screenshots` runs UI tests that tap through the app and save
+every App Store screenshot. Uploads and TestFlight are lanes too. See [`fastlane/README.md`](fastlane/README.md).
+
 ## How it's wired
 
 | Folder | What |

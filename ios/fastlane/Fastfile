@@ -1,0 +1,73 @@
+# Shinkansleep lanes. Run from ios/:  bundle exec fastlane <lane>
+# See fastlane/README.md for setup (Xcode 26, xcodegen, an App Store Connect API key for uploads).
+
+opt_out_usage
+default_platform(:ios)
+
+platform :ios do
+  desc "Take the App Store screenshots on the iPhone 17 Pro Max simulator (fastlane/screenshots)"
+  lane :screenshots do
+    generate_project
+    capture_screenshots
+  end
+
+  desc "Upload fastlane/screenshots to App Store Connect (replaces the ones there)"
+  lane :upload_screenshots do
+    upload_to_app_store(
+      api_key: asc_api_key,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+
+  desc "Upload the listing text in fastlane/metadata to App Store Connect"
+  lane :upload_metadata do
+    upload_to_app_store(
+      api_key: asc_api_key,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+
+  desc "Build a signed release and send it to TestFlight (run on your Mac, signed in to Xcode)"
+  lane :beta do
+    key = asc_api_key
+    generate_project
+    build_number = latest_testflight_build_number(api_key: key, initial_build_number: 0) + 1
+    build_app(
+      project: "Shinkansleep.xcodeproj",
+      scheme: "Shinkansleep",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "./fastlane/build",
+      xcargs: "-allowProvisioningUpdates CURRENT_PROJECT_VERSION=#{build_number}"
+    )
+    upload_to_testflight(api_key: key, skip_waiting_for_build_processing: true)
+  end
+
+  # xcodegen writes Shinkansleep.xcodeproj from project.yml (the project file is not committed).
+  private_lane :generate_project do
+    Dir.chdir("..") { sh("xcodegen", "generate") }
+  end
+
+  # App Store Connect API key (Users and Access > Integrations > App Store Connect API).
+  # Set ASC_KEY_ID, ASC_ISSUER_ID and either ASC_KEY_PATH (the .p8 file) or ASC_KEY_P8 (its text).
+  private_lane :asc_api_key do
+    UI.user_error!("Set ASC_KEY_ID and ASC_ISSUER_ID (see fastlane/README.md)") unless ENV["ASC_KEY_ID"] && ENV["ASC_ISSUER_ID"]
+    app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_filepath: ENV["ASC_KEY_PATH"],
+      key_content: ENV["ASC_KEY_P8"],
+      in_house: false
+    )
+  end
+end

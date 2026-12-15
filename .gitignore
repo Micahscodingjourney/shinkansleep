@@ -5,3 +5,11 @@ ios/Shinkansleep/Resources/Info.plist
 ios/Shinkansleep/Resources/*.entitlements
 .DS_Store
 xcuserdata/
+# fastlane output (screenshots are regenerated with `bundle exec fastlane screenshots`)
+ios/fastlane/screenshots/
+ios/fastlane/build/
+ios/fastlane/test_output/
+ios/fastlane/report.xml
+ios/fastlane/Preview.html
+ios/vendor/
+*.p8

@@ -125,7 +125,7 @@ final class PushService {
     /// POST /v1/devices with the token and each enabled plan's upcoming normal wake.
     /// Skipped when nothing changed since the last successful post.
     func syncRegistration() async {
-        guard let token = apnsTokenHex else { return }
+        guard !ScreenshotMode.isActive, let token = apnsTokenHex else { return }
         let now = Date()
         let plans: [DelayAPIClient.DevicePlan] = planStore.enabledPlans.compactMap { plan in
             let pending = alarms.record(for: plan.id).flatMap { $0.fireDate > now ? $0.normalWakeAt : nil }

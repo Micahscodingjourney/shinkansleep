@@ -1,0 +1,1 @@
+shinkansen,alarm,train,delay,commute,JR,bullet train,wake up,sleep,Tohoku,Joetsu,Hokuriku,新幹線,遅延

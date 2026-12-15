@@ -23,6 +23,12 @@ struct ShinkansenPassByView: View {
     @State private var run: PassRun?
     @State private var haptic = PassHaptic()
 
+    /// App Store screenshots only (`-passBy <seconds>`, see ScreenshotMode): hold a
+    /// right-bound train still at this moment of its run so the shot is repeatable.
+    private static let frozenTime: Double? = ScreenshotMode.isActive
+        ? ScreenshotMode.option("passBy").flatMap(Double.init)
+        : nil
+
     init(trigger: Int, direction: TrainDirection = .right, accent: Color = TrainPalette.green, cars: Int = 3) {
         self.trigger = trigger
         self.direction = direction
@@ -38,7 +44,11 @@ struct ShinkansenPassByView: View {
     var body: some View {
         let hapticsOn = hapticsEnabled
         GeometryReader { proxy in
-            if let run {
+            if let frozen = Self.frozenTime {
+                fullFrame(t: frozen,
+                          run: PassRun(id: UUID(), start: .now, direction: .right, reduced: false),
+                          size: proxy.size)
+            } else if let run {
                 TimelineView(.animation) { timeline in
                     let t = timeline.date.timeIntervalSince(run.start)
                     if run.reduced {

@@ -169,11 +169,14 @@ final class AlarmService {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var observeTask: Task<Void, Never>?
+    /// Screenshot mode: keep records but never call AlarmKit (no permission prompt, no real alarms).
+    @ObservationIgnored private let simulated: Bool
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, simulated: Bool = false) {
         self.defaults = defaults
+        self.simulated = simulated
         scheduled = Self.load(from: defaults)
-        authorization = AlarmKitBridge.currentAuthorization()
+        authorization = simulated ? .authorized : AlarmKitBridge.currentAuthorization()
     }
 
     // MARK: Authorization
@@ -181,11 +184,13 @@ final class AlarmService {
     var isAuthorized: Bool { authorization == .authorized }
 
     func refreshAuthorization() {
+        guard !simulated else { return }
         authorization = AlarmKitBridge.currentAuthorization()
     }
 
     @discardableResult
     func requestAuthorization() async -> Bool {
+        guard !simulated else { return true }
         do {
             authorization = try await AlarmKitBridge.requestAuthorization()
         } catch {
@@ -198,7 +203,7 @@ final class AlarmService {
     // MARK: Observation
 
     func startObserving() {
-        guard observeTask == nil else { return }
+        guard observeTask == nil, !simulated else { return }
         // AlarmService lives for the whole app lifetime (owned by AppServices).
         observeTask = Task {
             await AlarmKitBridge.observeUpdates { [weak self] allIDs, alertingIDs in
@@ -221,7 +226,7 @@ final class AlarmService {
     /// was not running). Returns the affected plan ids.
     @discardableResult
     func pruneFinished() -> [UUID] {
-        guard let ids = AlarmKitBridge.currentAlarmIDs() else { return [] }
+        guard !simulated, let ids = AlarmKitBridge.currentAlarmIDs() else { return [] }
         let finished = scheduled.filter { !ids.contains($0.value.alarmID) }.map(\.key)
         for planID in finished { scheduled[planID] = nil }
         if !finished.isEmpty { persist() }
@@ -255,7 +260,9 @@ final class AlarmService {
             extraSleepMinutes: extra
         )
         do {
-            try await AlarmKitBridge.schedule(id: newID, at: fireDate, title: title, metadata: metadata)
+            if !simulated {
+                try await AlarmKitBridge.schedule(id: newID, at: fireDate, title: title, metadata: metadata)
+            }
         } catch {
             lastError = "Couldn't set the alarm: \(error.localizedDescription)"
             throw error
@@ -268,7 +275,7 @@ final class AlarmService {
             note: note
         )
         persist()
-        if let previous {
+        if let previous, !simulated {
             try? AlarmKitBridge.cancel(id: previous.alarmID)
         }
         lastError = nil
@@ -281,7 +288,7 @@ final class AlarmService {
 
     func cancel(planID: UUID) {
         guard let record = scheduled[planID] else { return }
-        try? AlarmKitBridge.cancel(id: record.alarmID)
+        if !simulated { try? AlarmKitBridge.cancel(id: record.alarmID) }
         scheduled[planID] = nil
         persist()
     }

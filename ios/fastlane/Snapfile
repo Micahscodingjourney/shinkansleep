@@ -1,0 +1,21 @@
+# fastlane snapshot settings, used by `bundle exec fastlane screenshots`.
+# The UI tests that tap through the app are in ShinkansleepUITests/ScreenshotTests.swift.
+
+project("./Shinkansleep.xcodeproj")
+scheme("Screenshots")
+
+# App Store needs one 6.9" iPhone set; smaller iPhones are scaled from it.
+devices(["iPhone 17 Pro Max"])
+languages(["en-US"])
+
+output_directory("./fastlane/screenshots")
+clear_previous_screenshots(true)
+skip_open_summary(true)
+stop_after_first_error(true)
+
+# 9:41, full battery and full signal, like Apple's own screenshots.
+override_status_bar(true)
+dark_mode(false)
+
+# Simulator only: no signing needed, so this also works on CI.
+xcargs("CODE_SIGNING_ALLOWED=NO")

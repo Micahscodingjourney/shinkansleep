@@ -25,10 +25,13 @@ final class AppServices {
     @ObservationIgnored private var started = false
 
     private init() {
-        let settings = AppSettings()
-        let planStore = PlanStore()
-        let statusCache = StatusCache()
-        let alarms = AlarmService()
+        // Screenshot UI tests get their own seeded storage and simulated alarms.
+        let screenshots = ScreenshotMode.isActive
+        let defaults = screenshots ? ScreenshotMode.makeDefaults() : .standard
+        let settings = AppSettings(defaults: defaults)
+        let planStore = PlanStore(defaults: defaults)
+        let statusCache = StatusCache(defaults: defaults)
+        let alarms = AlarmService(defaults: defaults, simulated: screenshots)
         let refresh = RefreshCoordinator(planStore: planStore, statusCache: statusCache,
                                          alarms: alarms, settings: settings)
         let push = PushService(settings: settings, planStore: planStore, alarms: alarms, refresh: refresh)
@@ -38,11 +41,13 @@ final class AppServices {
         self.alarms = alarms
         self.refresh = refresh
         self.push = push
-        self.weather = WeatherService()
+        self.weather = WeatherService(defaults: defaults)
 
         // After every refresh: queue the next BG refresh and tell the backend our wake times.
         refresh.onRefreshFinished = { [weak alarms, weak push] in
             guard let alarms, let push else { return }
+            // Screenshot runs schedule no background work (PushService skips them too).
+            guard !screenshots else { return }
             BackgroundRefresh.scheduleNext(before: BackgroundRefresh.referenceWake(from: Array(alarms.scheduled.values)))
             await push.syncRegistration()
         }
