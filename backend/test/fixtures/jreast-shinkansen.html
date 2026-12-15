@@ -1,64 +1,342 @@
+
 <!DOCTYPE html>
-<!--
-  RECONSTRUCTED FIXTURE. The real page (https://traininfo.jreast.co.jp/train_info/e/shinkansen.aspx)
-  could not be fetched from the build sandbox (egress to that host blocked). This file mirrors the
-  page's general shape: a site header/menu that also names every line, then one status row per
-  Shinkansen line with an icon (alt text = status) and an optional detail sentence.
-  Replace with a real capture:  curl -A "Shinkansleep/0.1 (status checker)" <url> > this file
-  and re-run `npm test` (test/jreast.test.ts asserts only structure-independent facts).
--->
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Train Operation Information (Shinkansen) | JR-EAST</title>
-  <script>var tracking = "Tohoku Shinkansen delayed";</script>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Train Status Information | JR-EAST</title>
+    <meta name="description" content="">
+    <meta name="keywords" content="">
+    <meta name="robots" content="index,follow">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+    <meta name="format-detection" content="telephone=no">
+
+    <meta property="og:title" content="Train Status Information | JR-EAST">
+    <meta property="og:description" content="">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://traininfo.jreast.co.jp/train_info/e/shinkansen.aspx">
+    <meta property="og:site_name" content="JR-EAST - East Japan Railway Company">
+
+    <link rel="shortcut icon" href="https://www.jreast.co.jp/favicon.ico">
+    <link rel="canonical" href="https://traininfo.jreast.co.jp/train_info/e/">
+
+    <!--共通CSS-->
+    <link rel="stylesheet" href="/material/css/common.css" media="all">
+    <link rel="stylesheet" href="/material/css/style.css" media="all">
+    <link rel="stylesheet" href="/material/css/multi_header.css" media="all">
+    <link rel="stylesheet" href="/material/css/multi_footer.css" media="all">
+
+    <!--共通JS-->
+    <script src="/material/js/assets/common.js"></script>
+    <script src="/material/js/assets/multi_header.js"></script>
+    <script src="/material/js/assets/multi_footer.js"></script>
+
+    <!-- Google Tag Manager -->
+<script> (function(w,d,s,l,i){w[l]=w[l]|| [];w[l].push({'gtm.start':
+new Date().getTime(), event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'//www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-T6RWTC');</script>
+<!-- End Google Tag Manager -->
+
+    <!--個別CSS-->
+    <link rel="stylesheet" href="/train_info/css/train_info_mtd.css" media="all">
+    <link rel="stylesheet" href="/train_info/css/gdpr.css" media="all">
+
+    <!--個別JS-->
+    <script src="/train_info/js/train_info_multi.js"></script>
+    <script src="/train_info/e/js/gdpr.js"></script>
+    <script src="/train_info/js/getinformation-multi-shinkansen.js"></script>
+
 </head>
-<body>
-  <header>
-    <h1>JR-EAST Train Operation Information</h1>
-  </header>
-  <div class="area_menu">
-    <ul>
-      <li><a href="#tohoku">Tohoku Shinkansen</a></li>
-      <li><a href="#yamagata">Yamagata Shinkansen</a></li>
-      <li><a href="#akita">Akita Shinkansen</a></li>
-      <li><a href="#joetsu">Joetsu Shinkansen</a></li>
-      <li><a href="#hokuriku">Hokuriku Shinkansen</a></li>
-    </ul>
-  </div>
-  <div id="contents">
-    <p class="update">Updated: 06:42, December 15, 2026</p>
-    <table class="tbl_status">
-      <tbody>
-        <tr id="tohoku">
-          <th class="line_name">Tohoku Shinkansen</th>
-          <td class="status"><img src="/train_info/e/img/icon_normal.png" alt="Normal operation"></td>
-          <td class="detail"></td>
-        </tr>
-        <tr id="yamagata">
-          <th class="line_name">Yamagata Shinkansen</th>
-          <td class="status"><img src="/train_info/e/img/icon_delay.png" alt="Delay"></td>
-          <td class="detail">Due to snow, some trains between Fukushima and Shinjo are delayed by up to 40 minutes.</td>
-        </tr>
-        <tr id="akita">
-          <th class="line_name">Akita Shinkansen</th>
-          <td class="status"><img src="/train_info/e/img/icon_suspend.png" alt="Service suspended"></td>
-          <td class="detail">Due to strong winds, operations between Omagari and Akita have been suspended. Resumption is expected around 9:00.</td>
-        </tr>
-        <tr id="joetsu">
-          <th class="line_name">Joetsu Shinkansen</th>
-          <td class="status"><img src="/train_info/e/img/icon_normal.png" alt="Normal operation"></td>
-          <td class="detail"></td>
-        </tr>
-        <tr id="hokuriku">
-          <th class="line_name">Hokuriku Shinkansen</th>
-          <td class="status"><img src="/train_info/e/img/icon_other.png" alt="Information"></td>
-          <td class="detail">Some trains will be operated with a reduced number of cars today.</td>
-        </tr>
-      </tbody>
-    </table>
-    <p class="note">Delays of less than 30 minutes are not shown. Train services are subject to change.</p>
-  </div>
-  <footer>Copyright East Japan Railway Company</footer>
+<body id="service_e">
+    <noscript><iframe src="//www.googletagmanager.com/ns.html?id=GTM-T6RWTC"
+height="0"width="0"style="display:none;visibility:hidden"></iframe></noscript>
+    <noscript>
+        <div class="noscriptBox">
+            <p>To view this content, JavaScript must be enabled.</p>
+        </div>
+    </noscript>
+
+    <!--JR東共通ヘッダー-->
+    <header id="multi_header"></header>
+    <!--//JR東共通ヘッダー-->
+
+    <div id="mainContents">
+
+        <div id="mainVisual" class="main3">
+            <div id="breadcrumb">
+                <ul class="bread">
+                    <li><a href="https://www.jreast.co.jp/multi/">Home</a></li>
+                    <li><a href="https://www.jreast.co.jp/multi/pass/">Find Your Pass</a></li>
+                    <li><a href="/train_info/e/service.aspx">Train Status Information</a></li>
+                    <li>Train Status Information(Shinkansen)</li>
+                </ul>
+                <!--//#breadcrumb-->
+            </div>
+            <div class="mainVisual_in">
+                <h1 class="heading01 dispFlex jcC aiC"><p class="h1_trainIcon"><img src="/train_info/img/ico_shinkansen.svg" alt=""></p><p><span class="font16 dispB pb5 sp_pb0">Train Status Information</span>Shinkansen</p></h1>
+            </div>
+            <!--//#mainVisual-->
+        </div>
+
+        <main id="contents">
+
+            <section class="container bgGray pt40 sp_pt30">
+                <section class="contentsWrapper">
+                    <section id="operation_info_box" class="lang_multi">
+                        <!--運行情報・遅延証明書-->
+                        <div class="operation_box">
+                            <script type="text/javascript" src="/train_info/e/infotop.aspx"></script>
+                            <ul class="operation_box_btn">
+                                <li id="btn_reload"><a href="#" onclick="location.reload()" title="Update">Update</a></li>
+                                <li id="btn_delay_certificate"><a href="/delay_certificate/e/">Delay certificate</a></li>
+                            </ul>
+                        </div>
+                        <p class="operation_infoText_multi">This screen does not update automatically.</p>
+                        <p class="linkRight ta-r"><a href="https://www.jreast.co.jp/multi/ticket/changes.html">Ticket Exchange Refund Policy</a></p>
+                        <!--//運行情報・遅延証明書-->
+                    </section>
+                    <section class="area_wrapper">
+                        
+                        <h2 class="current_time ta-l">Current as of: 12/15/2026 at 10:17</h2>
+                        
+                        <p class="pt25 pb30 sp_pb15">From 4 am until 2 am the following day, this page will report train information regarding anticipated and actual delays in excess of 30 minutes of trains operated by JR-EAST, including the Tohoku, Joetsu, Hokuriku, Yamagata and Akita Shinkansen. Although we update this page regularly, actual train operations may differ from information shown here. Use this information as a guide only.<br>We are not responsible for any damages that may result by you, the customer, taking action based on this information.<br>AI translation service is used in a part of this page. Therefore, there is a possibility that the result of translation provided by this automatic AI translation service may contain some inaccurate information not reflecting the original intention in Japanese language. We disclaims any guarantees for results of those translation.</p>
+                    </section>
+
+                </section>
+
+                <!--お知らせ-->
+                
+                <section id="contentsWrapper">
+                    <section class="afterwriteinfo"></section>
+                </section>
+                
+                
+                <!--//お知らせ-->
+
+                <section class="contentsWrapper">
+                    <section class="area_wrapper sp_mb40">
+                        <!--新幹線の運行情報-->
+                        
+                        <h2 class="heading02">The Shinkansen operation information</h2>
+
+                        
+                        
+                        <div class="statusTable">
+                            
+                            <div class="rosenBox">
+                                <div class="rosen_nameBox">
+                                    <div class="rosen_nameBox_inn">
+                                        <p class="rosen_name">
+                                            
+                                            <span class="rosen_color tohokushinkansen"></span>
+                                            
+                                            <span class="name">Tōhoku Shinkansen</span>
+                                        </p>
+                                        
+                                    </div>
+                                </div>
+                                <div class="rosen_infoBox">
+                                    
+                                    
+                                    <div class="status normal">
+                                        <p class="statusIcon">
+                                            
+                                            <img src="/train_info/img/ico_info_normal.svg" alt="Normal operation">
+                                        </p>
+                                        
+                                        <p>Normal operation</p>
+                                    </div>
+                                    
+                                    
+                                </div>
+                            </div>
+
+                        
+                            <div class="rosenBox">
+                                <div class="rosen_nameBox">
+                                    <div class="rosen_nameBox_inn">
+                                        <p class="rosen_name">
+                                            
+                                            <span class="rosen_color yamagatashinkansen"></span>
+                                            
+                                            <span class="name">Yamagata Shinkansen</span>
+                                        </p>
+                                        
+                                    </div>
+                                </div>
+                                <div class="rosen_infoBox">
+                                    
+                                    
+                                    <div class="status normal">
+                                        <p class="statusIcon">
+                                            
+                                            <img src="/train_info/img/ico_info_normal.svg" alt="Normal operation">
+                                        </p>
+                                        
+                                        <p>Normal operation</p>
+                                    </div>
+                                    
+                                    
+                                </div>
+                            </div>
+
+                        
+                            <div class="rosenBox">
+                                <div class="rosen_nameBox">
+                                    <div class="rosen_nameBox_inn">
+                                        <p class="rosen_name">
+                                            
+                                            <span class="rosen_color akitashinkansen"></span>
+                                            
+                                            <span class="name">Akita Shinkansen</span>
+                                        </p>
+                                        
+                                    </div>
+                                </div>
+                                <div class="rosen_infoBox">
+                                    
+                                    
+                                    <div class="status normal">
+                                        <p class="statusIcon">
+                                            
+                                            <img src="/train_info/img/ico_info_normal.svg" alt="Normal operation">
+                                        </p>
+                                        
+                                        <p>Normal operation</p>
+                                    </div>
+                                    
+                                    
+                                </div>
+                            </div>
+
+                        
+                            <div class="rosenBox">
+                                <div class="rosen_nameBox">
+                                    <div class="rosen_nameBox_inn">
+                                        <p class="rosen_name">
+                                            
+                                            <span class="rosen_color hokurikushinkansen"></span>
+                                            
+                                            <span class="name">Hokuriku Shinkansen</span>
+                                        </p>
+                                        
+                                    </div>
+                                </div>
+                                <div class="rosen_infoBox">
+                                    
+                                    
+                                    <div class="status normal">
+                                        <p class="statusIcon">
+                                            
+                                            <img src="/train_info/img/ico_info_normal.svg" alt="Normal operation">
+                                        </p>
+                                        
+                                        <p>Normal operation</p>
+                                    </div>
+                                    
+                                    
+                                </div>
+                            </div>
+
+                        
+                            <div class="rosenBox">
+                                <div class="rosen_nameBox">
+                                    <div class="rosen_nameBox_inn">
+                                        <p class="rosen_name">
+                                            
+                                            <span class="rosen_color joetsushinkansen"></span>
+                                            
+                                            <span class="name">Jōetsu Shinkansen</span>
+                                        </p>
+                                        
+                                    </div>
+                                </div>
+                                <div class="rosen_infoBox">
+                                    
+                                    
+                                    <div class="status normal">
+                                        <p class="statusIcon">
+                                            
+                                            <img src="/train_info/img/ico_info_normal.svg" alt="Normal operation">
+                                        </p>
+                                        
+                                        <p>Normal operation</p>
+                                    </div>
+                                    
+                                    
+                                </div>
+                            </div>
+
+                        
+                            </div>
+                            
+                        
+
+                        
+                        <ul class="pc_dispFlex jcSb flexWrap">
+                            <li class="linkBlank02 w48p sp_w100p"><a href="https://global.jr-central.co.jp/en/" target="_blank" title="Opens in a new window.">The Tokaido Shinkansen operation information (to the JR TOKAI website)</a></li>
+                            <li class="linkBlank02 w48p sp_w100p"><a href="https://www.westjr.co.jp/global/" target="_blank" title="Opens in a new window.">Sanyo Shinkansen West Japan Railway Company (JR West)</a></li>
+                            <li class="linkBlank02 w48p sp_w100p"><a href="https://www.jrhokkaido.co.jp/global/index.html" target="_blank" title="Opens in a new window.">Hokkaido Shinkansen JR Hokkaido Railway Company(JR Hokkaido)</a></li>
+                        </ul>
+                    </section>
+                    <!--//新幹線の運行情報-->
+
+                    <!--新幹線の運休情報-->
+                    <section id="suspensionWrap" class="shinkansen_wrapper sp_mb40">
+                        
+                        <h2 class="heading02">The Shinkansen service suspension information</h2>
+
+
+                        
+                        <div class="cardsBox ta-c mb50 sp_mb30">
+                                <p>
+                                    Currently, there is no suspension information.
+                                </p>
+                            </div>
+                        
+                        <!--//新幹線の運休情報-->
+                        
+
+                        
+                        <ul class="mb70 sp_mb30">
+                            <li><span class="fontRed">Between 4:00 AM and 2:00 AM, </span>we provide information on service suspensions for the Tōhoku, Jōetsu, Hokuriku, Yamagata, and Akita Shinkansen within the JR East network.</li>
+                            <li>Even though we have update the latest information on this page, it may differ from the actual train operation.Please use as an estimation. </li>
+                        </ul>
+                    </section>
+                    <!--アプリ・ソーシャルメディア-->
+                    <section id="appWrap" class="wrapper"></section>
+                    <!--//アプリ・ソーシャルメディア-->
+                </section>
+            </section>
+            <div class="pdf_linkBox aiC">
+                <p class="pdf_img">
+                    <a href="https://get.adobe.com/reader/" target="_blank" rel="noopener">
+                        <img src="/material/img/bnr-adobereader.png" alt="Get Adobe Reader(Opens in a new window.)">
+                    </a>
+                </p>
+                <div class="pdf_text">
+                    <p class="linkBlank">
+                        <a href="https://get.adobe.com/reader/" target="_blank" rel="noopener" title="Download Adobe Reader to view PDF files.">Download Adobe Reader to view PDF files.<span class="screen-reader-text">Opens in a new window.</span></a>
+                    </p>
+                </div>
+            </div>
+
+        </main>
+
+        <p id="btn_pageTop">
+            <a href="#">
+                <img src="/material/img/ico_multi_pagetop.svg" alt="">
+            </a>
+        </p>
+
+        <!--JR東共通フッター-->
+        <footer id="multi_footer"></footer>
+        <!--//JR東共通フッター-->
+
+        <!--//#mainContents-->
+    </div>
+    <script>getInformation();</script>
 </body>
 </html>

@@ -42,6 +42,8 @@ function summarize(blockText: string, line: JrEastLine): string {
   // de-duplicate repeated phrases (icon alt + visible label often repeat the same words)
   const parts = msg.split(/(?<=[.。])\s+/).map((p) => p.trim()).filter(Boolean);
   msg = [...new Set(parts)].join(" ");
+  // icon alt text + visible label often say the same thing ("Normal operation Normal operation")
+  msg = msg.replace(/^(.+?)(?:\s+\1)+$/, "$1");
   if (msg.length > 280) msg = msg.slice(0, 277).trimEnd() + "…";
   return msg;
 }
@@ -61,7 +63,18 @@ export function parseJrEastHtml(html: string, fetchedAt: Date): LineStatus[] {
   const at = fetchedAt.toISOString();
   const blocks = new Map<JrEastLine, string>();
 
-  for (const line of JR_EAST_LINES) {
+  // Current layout (checked against the live page, Dec 2026): one `.rosenBox` per line, with the
+  // name in `.rosen_name` and the status in `.rosen_infoBox`. Reading it directly avoids the intro
+  // paragraph ("...Yamagata and Akita Shinkansen") being mistaken for the Akita row.
+  $(".rosenBox").each((_, box) => {
+    const nameText = clean($(box).find(".rosen_name, .name").first().text());
+    const line = JR_EAST_LINES.find((l) => LINE_PATTERNS[l].test(nameText));
+    const info = $(box).find(".rosen_infoBox").first();
+    if (line && info.length && !blocks.has(line)) blocks.set(line, richText($, info.get(0)!));
+  });
+
+  const structured = blocks.size > 0;
+  for (const line of structured ? [] : JR_EAST_LINES) {
     const pattern = LINE_PATTERNS[line];
     // deepest elements whose text mentions this line
     const candidates = $("body *")
