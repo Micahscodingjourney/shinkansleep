@@ -39,8 +39,14 @@ struct PlatformSettingsSections: View {
             Stepper(value: $settings.walkMinutes, in: 1...90) {
                 LabeledContent("Door to platform", value: "\(settings.walkMinutes) min")
             }
+            .onChange(of: settings.walkMinutes) { _, _ in
+                Task { await platform.platformSettingsChanged() }
+            }
             Stepper(value: $settings.rideMinutes, in: 10...360, step: 5) {
                 LabeledContent("Ride", value: "\(settings.rideMinutes) min")
+            }
+            .onChange(of: settings.rideMinutes) { _, _ in
+                Task { await platform.platformSettingsChanged() }
             }
         } header: {
             Text("Morning journey")
