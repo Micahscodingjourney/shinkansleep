@@ -135,7 +135,8 @@ struct LiveryTests {
 
     @Test func everyLiveryIsReachable() {
         let all = Set(Badge.allCases)
-        #expect(TrainLivery.allCases.allSatisfy { $0.isUnlocked(by: all) })
+        let reachable = TrainLivery.allCases.allSatisfy { $0.isUnlocked(by: all) }
+        #expect(reachable)
     }
 
     @Test func resolveFallsBackWhenLocked() {
@@ -149,7 +150,8 @@ struct LiveryTests {
             for hex in [livery.bodyHex, livery.stripeHex, livery.accentHex] {
                 #expect(hex.count == 7)
                 #expect(hex.hasPrefix("#"))
-                #expect(hex.dropFirst().allSatisfy(\.isHexDigit))
+                let isHex = hex.dropFirst().allSatisfy { $0.isHexDigit }
+                #expect(isHex)
             }
             #expect(!livery.displayName.isEmpty)
         }
