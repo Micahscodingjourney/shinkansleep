@@ -1,0 +1,1589 @@
+{
+ "version": 1,
+ "description": "Shared number-consistency vectors for the TypeScript (backend/src/ai/grounding.ts) and Swift (Core/IntelligenceGrounding.swift) checkers. Facts: {id, type: int|minutes|percent|clock|text|line, ...}. expected lists unsupported raw mentions after NFKC.",
+ "vectors": [
+  {
+   "id": "en-01",
+   "lang": "en",
+   "text": "The train is 25 min late.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-02",
+   "lang": "en",
+   "text": "The train is 30 min late.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "30"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-03",
+   "lang": "en",
+   "text": "Wake up at 7:12.",
+   "facts": [
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-04",
+   "lang": "en",
+   "text": "Wake up at 07:12.",
+   "facts": [
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-05",
+   "lang": "en",
+   "text": "Wake up at 7:15.",
+   "facts": [
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "15"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-06",
+   "lang": "en",
+   "text": "Leave at 7:12 pm.",
+   "facts": [
+    {
+     "id": "departureTime",
+     "type": "clock",
+     "hour": 19,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-07",
+   "lang": "en",
+   "text": "Departure at 19:12.",
+   "facts": [
+    {
+     "id": "departureTime",
+     "type": "clock",
+     "hour": 19,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-08",
+   "lang": "en",
+   "text": "Departure at 18:12.",
+   "facts": [
+    {
+     "id": "departureTime",
+     "type": "clock",
+     "hour": 19,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "18"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-09",
+   "lang": "en",
+   "text": "Delayed by forty minutes.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 40
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-10",
+   "lang": "en",
+   "text": "Delayed by forty-five minutes.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 40
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "forty-five"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-11",
+   "lang": "en",
+   "text": "About half an hour late.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 30
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-12",
+   "lang": "en",
+   "text": "About half an hour late.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "half an hour"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-13",
+   "lang": "en",
+   "text": "A quarter of an hour late.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 15
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-14",
+   "lang": "en",
+   "text": "Delayed by 1 h 10 min.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 70
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-15",
+   "lang": "en",
+   "text": "Delayed by 70 minutes.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 70
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-16",
+   "lang": "en",
+   "text": "Delayed by 1 h 20 min.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 70
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "20"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-17",
+   "lang": "en",
+   "text": "There is a 35% chance of delays.",
+   "facts": [
+    {
+     "id": "delayProbability",
+     "type": "percent",
+     "value": 35
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-18",
+   "lang": "en",
+   "text": "There is a 40% chance of delays.",
+   "facts": [
+    {
+     "id": "delayProbability",
+     "type": "percent",
+     "value": 35
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "40"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-19",
+   "lang": "en",
+   "text": "Twenty minutes of extra sleep.",
+   "facts": [
+    {
+     "id": "extraSleep",
+     "type": "minutes",
+     "value": 20
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-20",
+   "lang": "en",
+   "text": "Thirty minutes of extra sleep.",
+   "facts": [
+    {
+     "id": "extraSleep",
+     "type": "minutes",
+     "value": 20
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "thirty"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-21",
+   "lang": "en",
+   "text": "Nozomi 21 leaves at 7:30.",
+   "facts": [
+    {
+     "id": "trainName",
+     "type": "text",
+     "value": "Nozomi 21"
+    },
+    {
+     "id": "departureTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 30
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-22",
+   "lang": "en",
+   "text": "Nozomi 23 leaves at 7:30.",
+   "facts": [
+    {
+     "id": "trainName",
+     "type": "text",
+     "value": "Nozomi 21"
+    },
+    {
+     "id": "departureTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 30
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "23"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-23",
+   "lang": "en",
+   "text": "It is 3 degrees outside.",
+   "facts": [
+    {
+     "id": "tempC",
+     "type": "int",
+     "value": 3
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-24",
+   "lang": "en",
+   "text": "It is 8 degrees outside.",
+   "facts": [
+    {
+     "id": "tempC",
+     "type": "int",
+     "value": 3
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "8"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-25",
+   "lang": "en",
+   "text": "Trains are running normally.",
+   "facts": [],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-26",
+   "lang": "en",
+   "text": "Trains are running normally on the Tokaido line.",
+   "facts": [
+    {
+     "id": "line",
+     "type": "line",
+     "value": "tokaido"
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-27",
+   "lang": "en",
+   "text": "Trains on the Tohoku line are delayed.",
+   "facts": [
+    {
+     "id": "line",
+     "type": "line",
+     "value": "tokaido"
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [
+     "Tohoku"
+    ],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-28",
+   "lang": "en",
+   "text": "Service is suspended.",
+   "facts": [
+    {
+     "id": "statusKind",
+     "type": "text",
+     "value": "delayed"
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": [
+     "suspend"
+    ]
+   }
+  },
+  {
+   "id": "en-29",
+   "lang": "en",
+   "text": "Service is suspended.",
+   "facts": [
+    {
+     "id": "statusKind",
+     "type": "text",
+     "value": "suspended"
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-30",
+   "lang": "en",
+   "text": "You will definitely make it.",
+   "facts": [],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": [
+     "definitely"
+    ]
+   }
+  },
+  {
+   "id": "en-31",
+   "lang": "en",
+   "text": "Your first meeting is at 9:00.",
+   "facts": [
+    {
+     "id": "firstEventTime",
+     "type": "clock",
+     "hour": 9,
+     "minute": 0
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-32",
+   "lang": "en",
+   "text": "Your first meeting is at 9:30.",
+   "facts": [
+    {
+     "id": "firstEventTime",
+     "type": "clock",
+     "hour": 9,
+     "minute": 0
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "30"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-33",
+   "lang": "en",
+   "text": "Delayed by 25 minutes, so wake at 7:40.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    },
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 40
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-34",
+   "lang": "en",
+   "text": "Delayed by 25 minutes, so wake at 7:45.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    },
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 40
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "45"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-35",
+   "lang": "en",
+   "text": "One train is late.",
+   "facts": [],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "one"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-36",
+   "lang": "en",
+   "text": "The ２５ minute delay continues.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-37",
+   "lang": "en",
+   "text": "The ２６ minute delay continues.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "26"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-38",
+   "lang": "en",
+   "text": "Ninety-nine trains are late.",
+   "facts": [],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "ninety-nine"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-39",
+   "lang": "en",
+   "text": "Delayed 0 min.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 0
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-40",
+   "lang": "en",
+   "text": "Up to 120 minutes late.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 120
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-41",
+   "lang": "en",
+   "text": "Up to 2 h late.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 120
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "en-42",
+   "lang": "en",
+   "text": "Up to 3 h late.",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 120
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "3"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-01",
+   "lang": "ja",
+   "text": "最大25分の遅れです。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-02",
+   "lang": "ja",
+   "text": "最大30分の遅れです。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "30"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-03",
+   "lang": "ja",
+   "text": "7時12分に起きましょう。",
+   "facts": [
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-04",
+   "lang": "ja",
+   "text": "7時15分に起きましょう。",
+   "facts": [
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "15"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-05",
+   "lang": "ja",
+   "text": "7時半に起きましょう。",
+   "facts": [
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 30
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-06",
+   "lang": "ja",
+   "text": "7時半に起きましょう。",
+   "facts": [
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "半"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-07",
+   "lang": "ja",
+   "text": "午後7時12分発です。",
+   "facts": [
+    {
+     "id": "departureTime",
+     "type": "clock",
+     "hour": 19,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-08",
+   "lang": "ja",
+   "text": "19時12分発です。",
+   "facts": [
+    {
+     "id": "departureTime",
+     "type": "clock",
+     "hour": 19,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-09",
+   "lang": "ja",
+   "text": "二十五分遅れています。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-10",
+   "lang": "ja",
+   "text": "三十分遅れています。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "三十"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-11",
+   "lang": "ja",
+   "text": "１時間１０分の遅れです。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 70
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-12",
+   "lang": "ja",
+   "text": "1時間20分の遅れです。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 70
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "20"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-13",
+   "lang": "ja",
+   "text": "遅れる確率は35パーセントです。",
+   "facts": [
+    {
+     "id": "delayProbability",
+     "type": "percent",
+     "value": 35
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-14",
+   "lang": "ja",
+   "text": "遅れる確率は40%です。",
+   "facts": [
+    {
+     "id": "delayProbability",
+     "type": "percent",
+     "value": 35
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "40"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-15",
+   "lang": "ja",
+   "text": "一部の列車に遅れが出ています。",
+   "facts": [],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-16",
+   "lang": "ja",
+   "text": "一時運転を見合わせています。",
+   "facts": [
+    {
+     "id": "statusKind",
+     "type": "text",
+     "value": "suspended"
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-17",
+   "lang": "ja",
+   "text": "運転を見合わせています。",
+   "facts": [
+    {
+     "id": "statusKind",
+     "type": "text",
+     "value": "delayed"
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": [
+     "運転を見合わせ"
+    ]
+   }
+  },
+  {
+   "id": "ja-18",
+   "lang": "ja",
+   "text": "運休となりました。",
+   "facts": [
+    {
+     "id": "statusKind",
+     "type": "text",
+     "value": "delayed"
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": [
+     "運休"
+    ]
+   }
+  },
+  {
+   "id": "ja-19",
+   "lang": "ja",
+   "text": "必ず間に合います。",
+   "facts": [],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": [
+     "必ず"
+    ]
+   }
+  },
+  {
+   "id": "ja-20",
+   "lang": "ja",
+   "text": "のぞみ21号は7時30分発です。",
+   "facts": [
+    {
+     "id": "trainName",
+     "type": "text",
+     "value": "のぞみ21号"
+    },
+    {
+     "id": "departureTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 30
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-21",
+   "lang": "ja",
+   "text": "のぞみ23号は7時30分発です。",
+   "facts": [
+    {
+     "id": "trainName",
+     "type": "text",
+     "value": "のぞみ21号"
+    },
+    {
+     "id": "departureTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 30
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "23"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-22",
+   "lang": "ja",
+   "text": "東海道新幹線は平常どおり運転しています。",
+   "facts": [
+    {
+     "id": "line",
+     "type": "line",
+     "value": "tokaido"
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-23",
+   "lang": "ja",
+   "text": "東北新幹線に遅れが出ています。",
+   "facts": [
+    {
+     "id": "line",
+     "type": "line",
+     "value": "tokaido"
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [
+     "東北"
+    ],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-24",
+   "lang": "ja",
+   "text": "十五分ほど遅れています。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 15
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-25",
+   "lang": "ja",
+   "text": "十分に注意してください。",
+   "facts": [],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-26",
+   "lang": "ja",
+   "text": "十分遅れています。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 10
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-27",
+   "lang": "ja",
+   "text": "十分遅れています。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 15
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "十"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-28",
+   "lang": "ja",
+   "text": "最初の予定は9時です。",
+   "facts": [
+    {
+     "id": "firstEventTime",
+     "type": "clock",
+     "hour": 9,
+     "minute": 0
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-29",
+   "lang": "ja",
+   "text": "最初の予定は9時半です。",
+   "facts": [
+    {
+     "id": "firstEventTime",
+     "type": "clock",
+     "hour": 9,
+     "minute": 0
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "半"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-30",
+   "lang": "ja",
+   "text": "現在の気温は3度です。",
+   "facts": [
+    {
+     "id": "tempC",
+     "type": "int",
+     "value": 3
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-31",
+   "lang": "ja",
+   "text": "現在の気温は5度です。",
+   "facts": [
+    {
+     "id": "tempC",
+     "type": "int",
+     "value": 3
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "5"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-32",
+   "lang": "ja",
+   "text": "遅れは２５分です。",
+   "facts": [
+    {
+     "id": "delay",
+     "type": "minutes",
+     "value": 25
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-33",
+   "lang": "ja",
+   "text": "運賃は千二百円です。",
+   "facts": [
+    {
+     "id": "fare",
+     "type": "int",
+     "value": 1200
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-34",
+   "lang": "ja",
+   "text": "運賃は二千円です。",
+   "facts": [
+    {
+     "id": "fare",
+     "type": "int",
+     "value": 1200
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "二千"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-35",
+   "lang": "ja",
+   "text": "20分長く眠れます。",
+   "facts": [
+    {
+     "id": "extraSleep",
+     "type": "minutes",
+     "value": 20
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-36",
+   "lang": "ja",
+   "text": "40分長く眠れます。",
+   "facts": [
+    {
+     "id": "extraSleep",
+     "type": "minutes",
+     "value": 20
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [
+     "40"
+    ],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-37",
+   "lang": "ja",
+   "text": "一旦停止しています。",
+   "facts": [],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-38",
+   "lang": "ja",
+   "text": "列車は一本も動いていません。",
+   "facts": [],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-39",
+   "lang": "ja",
+   "text": "山陽新幹線で遅れが出ています。",
+   "facts": [
+    {
+     "id": "line",
+     "type": "line",
+     "value": "sanyo"
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-40",
+   "lang": "ja",
+   "text": "九州新幹線で遅れが出ています。",
+   "facts": [
+    {
+     "id": "line",
+     "type": "line",
+     "value": "nishiKyushu"
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [
+     "九州新幹線"
+    ],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-41",
+   "lang": "ja",
+   "text": "西九州新幹線で遅れが出ています。",
+   "facts": [
+    {
+     "id": "line",
+     "type": "line",
+     "value": "nishiKyushu"
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  },
+  {
+   "id": "ja-42",
+   "lang": "ja",
+   "text": "7:12に起床しましょう。",
+   "facts": [
+    {
+     "id": "wakeTime",
+     "type": "clock",
+     "hour": 7,
+     "minute": 12
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "unsupportedNumbers": [],
+    "unsupportedEntities": [],
+    "forbiddenClaims": []
+   }
+  }
+ ]
+}

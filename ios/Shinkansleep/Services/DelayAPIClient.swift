@@ -25,6 +25,8 @@ struct DelayAPIClient: Sendable {
     struct StatusResponse: Sendable {
         var generatedAt: Date
         var lines: [LineStatus]
+        /// Rider reports from the last 30 min, for lines that have any (informational only).
+        var crowd: [ShinkansenLine: CrowdSnapshot] = [:]
     }
 
     struct DevicePlan: Encodable, Sendable {
@@ -48,7 +50,13 @@ struct DelayAPIClient: Sendable {
     func fetchStatus() async throws -> StatusResponse {
         let data = try await get(path: "v1/status")
         let wire = try Self.decoder.decode(WireStatusResponse.self, from: data)
-        return StatusResponse(generatedAt: wire.generatedAt, lines: wire.lines.compactMap(\.value))
+        var crowd: [ShinkansenLine: CrowdSnapshot] = [:]
+        if let extras = try? Self.decoder.decode(WireCrowdResponse.self, from: data) {
+            for item in extras.lines.compactMap(\.value) {
+                if let line = ShinkansenLine(rawValue: item.line), let snapshot = item.crowd { crowd[line] = snapshot }
+            }
+        }
+        return StatusResponse(generatedAt: wire.generatedAt, lines: wire.lines.compactMap(\.value), crowd: crowd)
     }
 
     /// GET /v1/status/:line
@@ -81,7 +89,7 @@ struct DelayAPIClient: Sendable {
 
     // MARK: Plumbing
 
-    private func makeRequest(path: String) -> URLRequest {
+    func makeRequest(path: String) -> URLRequest {
         var request = URLRequest(url: baseURL.appending(path: path))
         request.timeoutInterval = timeout
         request.cachePolicy = .reloadIgnoringLocalCacheData
@@ -89,13 +97,13 @@ struct DelayAPIClient: Sendable {
         return request
     }
 
-    private func get(path: String) async throws -> Data {
+    func get(path: String) async throws -> Data {
         let (data, response) = try await session.data(for: makeRequest(path: path))
         try Self.validate(response)
         return data
     }
 
-    private static func validate(_ response: URLResponse) throws {
+    static func validate(_ response: URLResponse) throws {
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
         switch http.statusCode {
         case 200..<300: return
@@ -135,7 +143,16 @@ struct DelayAPIClient: Sendable {
         var lines: [Lossy<LineStatus>]
     }
 
-    private struct Lossy<Value: Decodable>: Decodable {
+    /// The optional `crowd` objects of `/v1/status` (docs/API.md).
+    private struct WireCrowdResponse: Decodable {
+        struct Item: Decodable {
+            var line: String
+            var crowd: CrowdSnapshot?
+        }
+        var lines: [Lossy<Item>]
+    }
+
+    struct Lossy<Value: Decodable>: Decodable {
         var value: Value?
         init(from decoder: any Decoder) throws {
             value = try? Value(from: decoder)

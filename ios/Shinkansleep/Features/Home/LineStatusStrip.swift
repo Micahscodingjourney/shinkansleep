@@ -76,21 +76,30 @@ struct LineStatusChip: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(line.color)
-                .frame(width: 10, height: 10)
-            Text(line.englishName)
-                .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                .foregroundStyle(Theme.ink)
-            Label(detail, systemImage: kind.symbol)
-                .font(.system(.subheadline, design: .rounded, weight: .bold))
-                .foregroundStyle(kind.color)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(line.color)
+                    .frame(width: 10, height: 10)
+                Text(line.englishName)
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                Label(LocalizedStringKey(detail), systemImage: kind.symbol)
+                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+                    .foregroundStyle(kind.color)
+            }
+            // The rail breathes with the line: calm when on time, pulsing when delayed,
+            // broken when suspended. Static under Reduce Motion.
+            LivingTrack(kind: kind, delayMinutes: status?.delayMinutes, haptics: false)
+                .frame(maxWidth: .infinity)
+                .frame(height: 12)
         }
+        // Equal-width trick: the rail stretches to the label row's width.
+        .fixedSize(horizontal: true, vertical: false)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(Theme.card, in: .capsule)
-        .overlay(Capsule().strokeBorder(kind.color.opacity(0.35), lineWidth: 1.5))
+        .background(Theme.card, in: .rect(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(kind.color.opacity(0.35), lineWidth: 1.5))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }

@@ -1,0 +1,7 @@
+/* Japanese usage descriptions (Info.plist keys). */
+"NSAlarmKitUsageDescription" = "新幹線が遅れたとき、Shinkansleepがアラームをセットして、時刻を遅らせます。";
+"NSCalendarsFullAccessUsageDescription" = "睡眠を延ばしても最初の予定に遅れないよう、その日最初の予定だけを読み取ります。朝のブリーフィングでも触れることがあります。カレンダーを変更することはなく、予定はこのiPhoneの中だけで扱います。";
+"NSLocationWhenInUseUsageDescription" = "出発リマインダーをオンにすると、自宅の設定と「そろそろ出発」の時刻合わせに位置情報を使います。位置情報はこのiPhoneの外に出ません。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "出発リマインダーは自宅と出発駅の周りのジオフェンスを使うので、アプリを閉じていても「そろそろ出発」や「駅に着きました」が届きます。位置情報はこのiPhoneの外に出ません。";
+"NSCameraUsageDescription" = "新幹線のきっぷを撮影して列車の情報を入力します。写真はこのiPhoneで読み取るだけで、保存しません。";
+"NSHealthShareUsageDescription" = "スマートウェイクは睡眠ステージを読み取り、眠りが浅いことが多いタイミングで少し早めに鳴らします。データはこのiPhoneの中だけで扱います。";

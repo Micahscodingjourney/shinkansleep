@@ -1,0 +1,24 @@
+{
+  "id": "tohoku-mixed-snow-inspection",
+  "line": "tohoku",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": null,
+    "message": "大雪の影響で、線路の点検を行っているため、列車に遅れが出ています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "snow",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

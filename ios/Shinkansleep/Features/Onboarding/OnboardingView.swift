@@ -54,7 +54,7 @@ struct OnboardingView: View {
         }
     }
 
-    private var buttonTitle: String {
+    private var buttonTitle: LocalizedStringKey {
         switch page {
         case 0: "How does it work?"
         case 1: "Next"
@@ -81,8 +81,8 @@ struct OnboardingView: View {
 // MARK: - Pages
 
 private struct OnboardingPage<Art: View>: View {
-    var title: String
-    var message: String
+    var title: LocalizedStringKey
+    var message: LocalizedStringKey
     @ViewBuilder var art: Art
 
     var body: some View {
@@ -166,7 +166,7 @@ private struct PermissionsPage: View {
 }
 
 private struct PermissionRow: View {
-    var title: String
+    var title: LocalizedStringKey
     var systemImage: String
     var isGranted: Bool
     var action: () -> Void

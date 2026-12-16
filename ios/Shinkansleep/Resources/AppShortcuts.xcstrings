@@ -1,0 +1,96 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "${applicationName} train status": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}の運行状況"
+          }
+        }
+      }
+    },
+    "Ask ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}に聞く"
+          }
+        }
+      }
+    },
+    "Ask ${applicationName} a question": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}に質問する"
+          }
+        }
+      }
+    },
+    "Is my train running in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で列車の運行状況を確認"
+          }
+        }
+      }
+    },
+    "Play my ${applicationName} briefing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}のブリーフィングを再生"
+          }
+        }
+      }
+    },
+    "Skip my next ${applicationName} alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}の次のアラームをスキップ"
+          }
+        }
+      }
+    },
+    "When is my ${applicationName} alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}のアラームは何時"
+          }
+        }
+      }
+    },
+    "Why did my ${applicationName} alarm move": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}のアラームが動いた理由"
+          }
+        }
+      }
+    },
+    "Will my train be late in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で列車が遅れそうか確認"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

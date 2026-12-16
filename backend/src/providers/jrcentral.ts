@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { LineId, LineStatus, LineStatusKind } from "../types.js";
-import type { FetchLike, StatusProvider } from "./types.js";
+import type { FetchLike, StatusProvider, TrainDelay, TrainDelaySource, TrainSnapshot } from "./types.js";
 import { fetchJson } from "./http.js";
 import { clean, extractDelayMinutes } from "./text.js";
 
@@ -31,6 +31,14 @@ const SANYO = new Set(["16", "17", "18", "19", "20", "21", "22", "35", "23", "41
 const KYUSHU = new Set(["46", "47", "48", "49", "50", "51", "52", "53", "54", "55", "56"]);
 /** Train type codes that carry passengers (Nozomi, Hikari, Kodama, Mizuho, Sakura, Tsubame). */
 const COMMERCIAL = new Set(["1", "2", "6", "10", "11", "12"]);
+
+/**
+ * Service names by train type code. Inferred from train-number ranges in captured data
+ * (Nozomi 1–99/200–399, Hikari 500–699, Kodama 700–899…); best effort, used for labels only.
+ */
+const TRAIN_NAMES: Record<string, string> = { "6": "Nozomi", "1": "Hikari", "2": "Kodama", "10": "Mizuho", "11": "Sakura", "12": "Tsubame" };
+/** train_location_info bounds: "1" = up (上り, towards Tokyo, even numbers), "2" = down (下り, odd numbers). */
+const BOUND_DIRECTION: Record<string, "up" | "down"> = { "1": "up", "2": "down" };
 
 /** A line counts as delayed when the typical (median) running train is at least this late. */
 const MEDIAN_DELAY_THRESHOLD = 5;
@@ -217,9 +225,47 @@ export function parseJrCentral(data: JrCentralData, fetchedAt: Date): LineStatus
   return out;
 }
 
-export class JrCentralProvider implements StatusProvider {
+/**
+ * Every running passenger train in train_location_info.json with its delay and position. A train
+ * listed twice (at a station and between stations) is kept once (first sighting wins). Trains
+ * without a numeric delay or outside the Tōkaidō/Sanyō/Kyūshū station list are skipped.
+ * Throws on an unexpected shape, like parseJrCentral.
+ */
+export function parseJrCentralTrains(trainLocation: unknown): TrainDelay[] {
+  const loc = trainLocationSchema.parse(trainLocation).trainLocationInfo;
+  const seen = new Map<string, TrainDelay>();
+  for (const [position, part] of [["at", loc.atStation], ["between", loc.betweenStation]] as const) {
+    for (const [bound, stations] of Object.entries(part.bounds)) {
+      for (const st of stations) {
+        const line = lineOfStation(st.station);
+        if (!line) continue;
+        for (const t of st.trains) {
+          if (!COMMERCIAL.has(t.train) || typeof t.delay !== "number") continue;
+          const key = `${bound}:${t.train}:${t.trainNumber}`;
+          if (seen.has(key)) continue;
+          seen.set(key, {
+            line,
+            operator: "jrcentral",
+            trainType: t.train,
+            trainName: TRAIN_NAMES[t.train] ?? null,
+            trainNumber: t.trainNumber,
+            direction: BOUND_DIRECTION[bound] ?? "unknown",
+            delayMinutes: t.delay,
+            stationId: st.station,
+            stationName: STATION_NAMES[st.station] ?? null,
+            position,
+          });
+        }
+      }
+    }
+  }
+  return [...seen.values()];
+}
+
+export class JrCentralProvider implements StatusProvider, TrainDelaySource {
   readonly name = "jrcentral";
   readonly lines: readonly LineId[] = ["tokaido", "sanyo", "kyushu"];
+  private trains: TrainSnapshot | null = null;
 
   constructor(
     private readonly fetchImpl: FetchLike = fetch,
@@ -235,6 +281,19 @@ export class JrCentralProvider implements StatusProvider {
       get("suspension_info"),
       get("ti01_ja").catch(() => undefined),
     ]);
-    return parseJrCentral({ serviceStatus, trainLocation, suspension, pageMessage }, this.now());
+    const fetchedAt = this.now();
+    const statuses = parseJrCentral({ serviceStatus, trainLocation, suspension, pageMessage }, fetchedAt);
+    // Side channel for the history recorder; never affects the statuses above.
+    try {
+      this.trains = { fetchedAt: fetchedAt.toISOString(), trains: parseJrCentralTrains(trainLocation) };
+    } catch {
+      this.trains = null;
+    }
+    return statuses;
+  }
+
+  /** Per-train delays from the most recent successful fetch, or null before the first one. */
+  latestTrains(): TrainSnapshot | null {
+    return this.trains;
   }
 }

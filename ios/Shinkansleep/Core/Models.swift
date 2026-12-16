@@ -139,6 +139,32 @@ struct TrainPlan: Codable, Sendable, Identifiable, Equatable {
     /// Cap on extra sleep, default 30, valid range 0...90.
     var maxExtraSleepMinutes: Int
     var isEnabled: Bool
+    /// Where the user is going (optional, added later). Helps suggest the line; old
+    /// saved plans decode with nil.
+    var arrivalStation: String? = nil
+}
+
+extension TrainPlan {
+    enum CodingKeys: String, CodingKey {
+        case id, label, line, departureStation, departureTime, weekdays, normalWakeTime, prepMinutes
+        case maxExtraSleepMinutes, isEnabled, arrivalStation
+    }
+
+    /// Backward compatible: plans saved before `arrivalStation` existed still decode.
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        label = try c.decode(String.self, forKey: .label)
+        line = try c.decode(ShinkansenLine.self, forKey: .line)
+        departureStation = try c.decode(String.self, forKey: .departureStation)
+        departureTime = try c.decode(DateComponents.self, forKey: .departureTime)
+        weekdays = try c.decode(Set<Int>.self, forKey: .weekdays)
+        normalWakeTime = try c.decode(DateComponents.self, forKey: .normalWakeTime)
+        prepMinutes = try c.decode(Int.self, forKey: .prepMinutes)
+        maxExtraSleepMinutes = try c.decode(Int.self, forKey: .maxExtraSleepMinutes)
+        isEnabled = try c.decode(Bool.self, forKey: .isEnabled)
+        arrivalStation = try c.decodeIfPresent(String.self, forKey: .arrivalStation)
+    }
 }
 
 extension TrainPlan {
@@ -173,6 +199,12 @@ extension TrainPlan {
         copy.prepMinutes = max(0, prepMinutes)
         copy.weekdays = weekdays.filter { (1...7).contains($0) }
         return copy
+    }
+
+    /// "Sendai → Tokyo", or just "Sendai" without a destination.
+    var routeLabel: String {
+        guard let arrival = arrivalStation, !arrival.isEmpty else { return departureStation }
+        return "\(departureStation) → \(arrival)"
     }
 
     /// True when the plan has no weekdays (rings once).
