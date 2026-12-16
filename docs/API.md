@@ -2,8 +2,20 @@
 
 Base URL: configurable in the app; default `http://localhost:8787`.
 All dates are ISO-8601 UTC. All responses are JSON. CORS is enabled for all origins.
-Line ids are the `ShinkansenLine` raw values:
-`tokaido, sanyo, kyushu, tohoku, yamagata, akita, joetsu, hokuriku, hokkaido, nishiKyushu`.
+Line ids are the `ShinkansenLine` raw values (`LINES` in backend/src/types.ts):
+
+- Shinkansen: `tokaido, sanyo, kyushu, tohoku, yamagata, akita, joetsu, hokuriku, hokkaido, nishiKyushu`
+- JR East Tokyo area: `yamanote, keihinTohoku, saikyo, shonanShinjuku, uenoTokyo, tokaidoLine, yokosuka,
+  chuoRapid, chuoSobuLocal, sobuRapid, keiyo, musashino, nambu, yokohamaLine, jobanRapid, jobanLocal,
+  utsunomiya, takasaki, tokyoMonorail` (`tokaidoLine` is the commuter Tōkaidō Line, not the Shinkansen)
+- Tokyo subway: `metroGinza, metroMarunouchi, metroHibiya, metroTozai, metroChiyoda, metroYurakucho,
+  metroHanzomon, metroNamboku, metroFukutoshin, toeiAsakusa, toeiMita, toeiShinjuku, toeiOedo`
+- Yokohama ↔ Tokyo private lines: `tokyuToyoko, tokyuMeguro, tokyuDenEnToshi, keikyuMain, minatomirai,
+  sotetsuMain, yokohamaBlue`
+
+Clients must skip line ids they don't know (new lines get added). Forecasts (`/v1/forecast`) and
+disruption analysis (`/v1/disruptions/:line`, `/v1/crowd/:line`) cover the Shinkansen only; a
+commuter line there gets `404 {"error":"unsupported_line"}`.
 
 ## `LineStatus`
 
@@ -13,14 +25,14 @@ Line ids are the `ShinkansenLine` raw values:
 | `kind` | `"normal" \| "delayed" \| "suspended" \| "notice" \| "unknown"` | `notice` = operator message that is neither a delay nor a suspension (e.g. fewer cars) |
 | `delayMinutes` | int \| null | best estimate (largest number in the operator text); `null` when the source gives none. JR East only reports delays ≥ 30 min. |
 | `message` | string \| null | operator text (English when available) or an explanation for `unknown` |
-| `source` | string | `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `odpt`, `mock`, or `none` |
+| `source` | string | `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `jreast-kanto`, `odpt`, `odpt-public`, `mock`, or `none` |
 | `fetchedAt` | string | when the backend fetched the source data. May be up to 10 min old if the source is briefly failing; the app must treat data older than 10 min as stale. |
 
 `unknown` means "do not shift the alarm" (no feed for this line, source failing, or ambiguous).
 
 ## `GET /v1/status`
 
-All lines, always all ten. Cached server-side for 60 s.
+All lines, always every id above. Cached server-side for 60 s.
 
 ```bash
 curl http://localhost:8787/v1/status
