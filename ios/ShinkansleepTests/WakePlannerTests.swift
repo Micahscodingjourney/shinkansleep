@@ -462,6 +462,26 @@ struct ModelTests {
     @Test func rawValuesMatchApi() {
         #expect(ShinkansenLine.nishiKyushu.rawValue == "nishiKyushu")
         #expect(ShinkansenLine(rawValue: "tohoku") == .tohoku)
+        #expect(ShinkansenLine(rawValue: "yamanote") == .yamanote)
+        #expect(ShinkansenLine(rawValue: "metroGinza") == .metroGinza)
+        #expect(ShinkansenLine(rawValue: "tokyuToyoko") == .tokyuToyoko)
+        #expect(ShinkansenLine.allCases.count == 49)
+    }
+
+    @Test func commuterLinesReadNaturally() {
+        #expect(ShinkansenLine.yamanote.fullName == "Yamanote Line")
+        #expect(ShinkansenLine.tohoku.fullName == "Tōhoku Shinkansen")
+        #expect(ShinkansenLine.tokaidoLine.fullName == "Tōkaidō Line")
+        #expect(ShinkansenLine.yamanote.trainName == "Yamanote train")
+        #expect(ShinkansenLine.yamanote.lineCode == "JY")
+        #expect(ShinkansenLine.tohoku.lineCode == nil)
+        #expect(ShinkansenLine.metroGinza.category == .subway)
+        #expect(ShinkansenLine.keikyuMain.category == .privateRail)
+        #expect(ShinkansenLine.saikyo.category == .jrEast)
+        #expect(LineCategory.shinkansen.lines.count == 10)
+        // Every line is in exactly one picker group.
+        let grouped = LineCategory.allCases.flatMap(\.lines)
+        #expect(grouped.count == ShinkansenLine.allCases.count)
     }
 
     @Test func trainPlanRoundTripsThroughJSON() throws {

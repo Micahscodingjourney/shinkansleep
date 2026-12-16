@@ -14,12 +14,68 @@ import AppIntents
 import Foundation
 
 enum ShinkansenLineAppEnum: String, AppEnum {
-    case tokaido, sanyo, kyushu, tohoku, yamagata, akita, joetsu, hokuriku, hokkaido, nishiKyushu
+    case tokaido, sanyo, kyushu, tohoku, yamagata, akita
+    case joetsu, hokuriku, hokkaido, nishiKyushu, yamanote, keihinTohoku
+    case saikyo, shonanShinjuku, uenoTokyo, tokaidoLine, yokosuka, chuoRapid
+    case chuoSobuLocal, sobuRapid, keiyo, musashino, nambu, yokohamaLine
+    case jobanRapid, jobanLocal, utsunomiya, takasaki, tokyoMonorail, metroGinza
+    case metroMarunouchi, metroHibiya, metroTozai, metroChiyoda, metroYurakucho, metroHanzomon
+    case metroNamboku, metroFukutoshin, toeiAsakusa, toeiMita, toeiShinjuku, toeiOedo
+    case tokyuToyoko, tokyuMeguro, tokyuDenEnToshi, keikyuMain, minatomirai, sotetsuMain
+    case yokohamaBlue
 
-    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Shinkansen line" }
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Train line" }
     static var caseDisplayRepresentations: [ShinkansenLineAppEnum: DisplayRepresentation] {
-        [.tokaido: "Tōkaidō", .sanyo: "San'yō", .kyushu: "Kyūshū", .tohoku: "Tōhoku", .yamagata: "Yamagata",
-         .akita: "Akita", .joetsu: "Jōetsu", .hokuriku: "Hokuriku", .hokkaido: "Hokkaidō", .nishiKyushu: "Nishi-Kyūshū"]
+        [
+         .tokaido: "Tōkaidō",
+         .sanyo: "San'yō",
+         .kyushu: "Kyūshū",
+         .tohoku: "Tōhoku",
+         .yamagata: "Yamagata",
+         .akita: "Akita",
+         .joetsu: "Jōetsu",
+         .hokuriku: "Hokuriku",
+         .hokkaido: "Hokkaidō",
+         .nishiKyushu: "Nishi-Kyūshū",
+         .yamanote: "Yamanote Line",
+         .keihinTohoku: "Keihin-Tōhoku Line",
+         .saikyo: "Saikyō Line",
+         .shonanShinjuku: "Shōnan-Shinjuku Line",
+         .uenoTokyo: "Ueno-Tōkyō Line",
+         .tokaidoLine: "Tōkaidō Line",
+         .yokosuka: "Yokosuka Line",
+         .chuoRapid: "Chūō Line (Rapid)",
+         .chuoSobuLocal: "Chūō-Sōbu Line (Local)",
+         .sobuRapid: "Sōbu Line (Rapid)",
+         .keiyo: "Keiyō Line",
+         .musashino: "Musashino Line",
+         .nambu: "Nambu Line",
+         .yokohamaLine: "Yokohama Line",
+         .jobanRapid: "Jōban Line (Rapid)",
+         .jobanLocal: "Jōban Line (Local)",
+         .utsunomiya: "Utsunomiya Line",
+         .takasaki: "Takasaki Line",
+         .tokyoMonorail: "Tokyo Monorail",
+         .metroGinza: "Ginza Line",
+         .metroMarunouchi: "Marunouchi Line",
+         .metroHibiya: "Hibiya Line",
+         .metroTozai: "Tōzai Line",
+         .metroChiyoda: "Chiyoda Line",
+         .metroYurakucho: "Yūrakuchō Line",
+         .metroHanzomon: "Hanzōmon Line",
+         .metroNamboku: "Namboku Line",
+         .metroFukutoshin: "Fukutoshin Line",
+         .toeiAsakusa: "Toei Asakusa Line",
+         .toeiMita: "Toei Mita Line",
+         .toeiShinjuku: "Toei Shinjuku Line",
+         .toeiOedo: "Toei Ōedo Line",
+         .tokyuToyoko: "Tōkyū Tōyoko Line",
+         .tokyuMeguro: "Tōkyū Meguro Line",
+         .tokyuDenEnToshi: "Tōkyū Den-en-toshi Line",
+         .keikyuMain: "Keikyū Main Line",
+         .minatomirai: "Minatomirai Line",
+         .sotetsuMain: "Sōtetsu Main Line",
+         .yokohamaBlue: "Yokohama Blue Line"]
     }
 
     var line: ShinkansenLine? { ShinkansenLine(rawValue: rawValue) }
@@ -86,7 +142,7 @@ struct NextAlarmIntent: AppIntent {
 
 struct TrainStatusIntent: AppIntent {
     static let title: LocalizedStringResource = "Is my Shinkansen running?"
-    static var description: IntentDescription { IntentDescription("The latest status of your line or another Shinkansen line.") }
+    static var description: IntentDescription { IntentDescription("The latest status of your line or another train line.") }
 
     @Parameter(title: "Line")
     var line: ShinkansenLineAppEnum?

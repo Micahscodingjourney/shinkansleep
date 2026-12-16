@@ -11,17 +11,131 @@ import Foundation
 
 // MARK: - ShinkansenLine
 
-/// A Shinkansen line. Raw values are the line ids used by the backend API.
+/// A line the app can follow. Raw values are the line ids used by the backend API
+/// (backend/src/types.ts `LINES`).
+///
+/// The app started with the Shinkansen only, hence the type name. It now also covers the
+/// Tokyo-area JR East lines (Yamanote, Keihin-Tōhoku, Saikyō, Shōnan-Shinjuku, …), the
+/// Tokyo Metro and Toei subway, and the private lines between Yokohama and Tokyo. Old saved
+/// plans still decode because the Shinkansen raw values never changed.
 enum ShinkansenLine: String, Codable, CaseIterable, Sendable {
+    // Shinkansen
     case tokaido, sanyo, kyushu, tohoku, yamagata, akita, joetsu, hokuriku, hokkaido, nishiKyushu
+    // JR East, Tokyo area
+    case yamanote, keihinTohoku, saikyo, shonanShinjuku, uenoTokyo, tokaidoLine, yokosuka
+    case chuoRapid, chuoSobuLocal, sobuRapid, keiyo, musashino, nambu, yokohamaLine
+    case jobanRapid, jobanLocal, utsunomiya, takasaki, tokyoMonorail
+    // Tokyo Metro + Toei
+    case metroGinza, metroMarunouchi, metroHibiya, metroTozai, metroChiyoda, metroYurakucho
+    case metroHanzomon, metroNamboku, metroFukutoshin
+    case toeiAsakusa, toeiMita, toeiShinjuku, toeiOedo
+    // Private lines between Yokohama and Tokyo
+    case tokyuToyoko, tokyuMeguro, tokyuDenEnToshi, keikyuMain, minatomirai, sotetsuMain, yokohamaBlue
 }
+
+/// Any line the app follows (the enum kept its first name).
+typealias RailLine = ShinkansenLine
 
 extension ShinkansenLine: Identifiable {
     var id: String { rawValue }
 }
 
+/// How lines are grouped in pickers.
+enum LineCategory: String, CaseIterable, Sendable, Identifiable {
+    case shinkansen, jrEast, subway, privateRail
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .shinkansen: "Shinkansen"
+        case .jrEast: "JR Tokyo area"
+        case .subway: "Tokyo Metro & Toei"
+        case .privateRail: "Yokohama ⇄ Tokyo private lines"
+        }
+    }
+
+    /// Segmented-control label.
+    var shortTitle: String {
+        switch self {
+        case .shinkansen: "Shinkansen"
+        case .jrEast: "JR"
+        case .subway: "Subway"
+        case .privateRail: "Private"
+        }
+    }
+
+    /// Lines in this group, in picker order.
+    var lines: [ShinkansenLine] { ShinkansenLine.allCases.filter { $0.category == self } }
+}
+
 extension ShinkansenLine {
-    /// Romanized English name, e.g. "Tōhoku".
+    var category: LineCategory {
+        switch self {
+        case .tokaido, .sanyo, .kyushu, .tohoku, .yamagata, .akita, .joetsu, .hokuriku, .hokkaido, .nishiKyushu:
+            .shinkansen
+        case .yamanote, .keihinTohoku, .saikyo, .shonanShinjuku, .uenoTokyo, .tokaidoLine, .yokosuka,
+             .chuoRapid, .chuoSobuLocal, .sobuRapid, .keiyo, .musashino, .nambu, .yokohamaLine,
+             .jobanRapid, .jobanLocal, .utsunomiya, .takasaki, .tokyoMonorail:
+            .jrEast
+        case .metroGinza, .metroMarunouchi, .metroHibiya, .metroTozai, .metroChiyoda, .metroYurakucho,
+             .metroHanzomon, .metroNamboku, .metroFukutoshin, .toeiAsakusa, .toeiMita, .toeiShinjuku, .toeiOedo:
+            .subway
+        case .tokyuToyoko, .tokyuMeguro, .tokyuDenEnToshi, .keikyuMain, .minatomirai, .sotetsuMain, .yokohamaBlue:
+            .privateRail
+        }
+    }
+
+    var isShinkansen: Bool { category == .shinkansen }
+
+    /// The line's letter code as shown on station signs (JY, G, TY…); nil when it has none.
+    var lineCode: String? {
+        switch self {
+        case .tokaido, .sanyo, .kyushu, .tohoku, .yamagata, .akita, .joetsu, .hokuriku, .hokkaido, .nishiKyushu,
+             .uenoTokyo:
+            nil
+        case .yamanote: "JY"
+        case .keihinTohoku: "JK"
+        case .saikyo: "JA"
+        case .shonanShinjuku: "JS"
+        case .tokaidoLine: "JT"
+        case .yokosuka, .sobuRapid: "JO"
+        case .chuoRapid: "JC"
+        case .chuoSobuLocal: "JB"
+        case .keiyo: "JE"
+        case .musashino: "JM"
+        case .nambu: "JN"
+        case .yokohamaLine: "JH"
+        case .jobanRapid: "JJ"
+        case .jobanLocal: "JL"
+        case .utsunomiya, .takasaki: "JU"
+        case .tokyoMonorail: "MO"
+        case .metroGinza: "G"
+        case .metroMarunouchi: "M"
+        case .metroHibiya: "H"
+        case .metroTozai: "T"
+        case .metroChiyoda: "C"
+        case .metroYurakucho: "Y"
+        case .metroHanzomon: "Z"
+        case .metroNamboku: "N"
+        case .metroFukutoshin: "F"
+        case .toeiAsakusa: "A"
+        case .toeiMita: "I"
+        case .toeiShinjuku: "S"
+        case .toeiOedo: "E"
+        case .tokyuToyoko: "TY"
+        case .tokyuMeguro: "MG"
+        case .tokyuDenEnToshi: "DT"
+        case .keikyuMain: "KK"
+        case .minatomirai: "MM"
+        case .sotetsuMain: "SO"
+        case .yokohamaBlue: "B"
+        }
+    }
+
+    /// Short romanized name, e.g. "Tōhoku" or "Yamanote". Shinkansen names leave out
+    /// "Shinkansen"; commuter names leave out "Line" (except the JR Tōkaidō Line, so it
+    /// can't be mistaken for the Shinkansen). Use `fullName` in sentences.
     var englishName: String {
         switch self {
         case .tokaido: "Tōkaidō"
@@ -34,10 +148,68 @@ extension ShinkansenLine {
         case .hokuriku: "Hokuriku"
         case .hokkaido: "Hokkaidō"
         case .nishiKyushu: "Nishi-Kyūshū"
+        case .yamanote: "Yamanote"
+        case .keihinTohoku: "Keihin-Tōhoku"
+        case .saikyo: "Saikyō"
+        case .shonanShinjuku: "Shōnan-Shinjuku"
+        case .uenoTokyo: "Ueno-Tōkyō"
+        case .tokaidoLine: "Tōkaidō Line"
+        case .yokosuka: "Yokosuka"
+        case .chuoRapid: "Chūō Rapid"
+        case .chuoSobuLocal: "Chūō-Sōbu Local"
+        case .sobuRapid: "Sōbu Rapid"
+        case .keiyo: "Keiyō"
+        case .musashino: "Musashino"
+        case .nambu: "Nambu"
+        case .yokohamaLine: "Yokohama Line"
+        case .jobanRapid: "Jōban Rapid"
+        case .jobanLocal: "Jōban Local"
+        case .utsunomiya: "Utsunomiya"
+        case .takasaki: "Takasaki"
+        case .tokyoMonorail: "Tokyo Monorail"
+        case .metroGinza: "Ginza"
+        case .metroMarunouchi: "Marunouchi"
+        case .metroHibiya: "Hibiya"
+        case .metroTozai: "Tōzai"
+        case .metroChiyoda: "Chiyoda"
+        case .metroYurakucho: "Yūrakuchō"
+        case .metroHanzomon: "Hanzōmon"
+        case .metroNamboku: "Namboku"
+        case .metroFukutoshin: "Fukutoshin"
+        case .toeiAsakusa: "Asakusa"
+        case .toeiMita: "Mita"
+        case .toeiShinjuku: "Shinjuku"
+        case .toeiOedo: "Ōedo"
+        case .tokyuToyoko: "Tōkyū Tōyoko"
+        case .tokyuMeguro: "Tōkyū Meguro"
+        case .tokyuDenEnToshi: "Den-en-toshi"
+        case .keikyuMain: "Keikyū"
+        case .minatomirai: "Minatomirai"
+        case .sotetsuMain: "Sōtetsu"
+        case .yokohamaBlue: "Blue Line"
         }
     }
 
-    /// Japanese name, e.g. "東北".
+    /// Name for sentences: "Tōhoku Shinkansen", "Yamanote Line", "Tokyo Monorail".
+    var fullName: String {
+        if isShinkansen { return "\(englishName) Shinkansen" }
+        switch self {
+        case .tokaidoLine, .yokohamaLine, .tokyoMonorail: return englishName
+        case .yokohamaBlue: return "Yokohama Blue Line"
+        case .chuoRapid: return "Chūō Line (Rapid)"
+        case .chuoSobuLocal: return "Chūō-Sōbu Line (Local)"
+        case .sobuRapid: return "Sōbu Line (Rapid)"
+        case .jobanRapid: return "Jōban Line (Rapid)"
+        case .jobanLocal: return "Jōban Line (Local)"
+        case .keikyuMain: return "Keikyū Main Line"
+        case .sotetsuMain: return "Sōtetsu Main Line"
+        case .tokyuDenEnToshi: return "Tōkyū Den-en-toshi Line"
+        case .toeiAsakusa, .toeiMita, .toeiShinjuku, .toeiOedo: return "Toei \(englishName) Line"
+        default: return "\(englishName) Line"
+        }
+    }
+
+    /// Japanese name, e.g. "東北" (Shinkansen) or "山手線".
     var japaneseName: String {
         switch self {
         case .tokaido: "東海道"
@@ -50,14 +222,56 @@ extension ShinkansenLine {
         case .hokuriku: "北陸"
         case .hokkaido: "北海道"
         case .nishiKyushu: "西九州"
+        case .yamanote: "山手線"
+        case .keihinTohoku: "京浜東北線"
+        case .saikyo: "埼京線"
+        case .shonanShinjuku: "湘南新宿ライン"
+        case .uenoTokyo: "上野東京ライン"
+        case .tokaidoLine: "東海道線"
+        case .yokosuka: "横須賀線"
+        case .chuoRapid: "中央線快速"
+        case .chuoSobuLocal: "中央・総武線各駅停車"
+        case .sobuRapid: "総武快速線"
+        case .keiyo: "京葉線"
+        case .musashino: "武蔵野線"
+        case .nambu: "南武線"
+        case .yokohamaLine: "横浜線"
+        case .jobanRapid: "常磐線快速"
+        case .jobanLocal: "常磐線各駅停車"
+        case .utsunomiya: "宇都宮線"
+        case .takasaki: "高崎線"
+        case .tokyoMonorail: "東京モノレール"
+        case .metroGinza: "銀座線"
+        case .metroMarunouchi: "丸ノ内線"
+        case .metroHibiya: "日比谷線"
+        case .metroTozai: "東西線"
+        case .metroChiyoda: "千代田線"
+        case .metroYurakucho: "有楽町線"
+        case .metroHanzomon: "半蔵門線"
+        case .metroNamboku: "南北線"
+        case .metroFukutoshin: "副都心線"
+        case .toeiAsakusa: "都営浅草線"
+        case .toeiMita: "都営三田線"
+        case .toeiShinjuku: "都営新宿線"
+        case .toeiOedo: "都営大江戸線"
+        case .tokyuToyoko: "東急東横線"
+        case .tokyuMeguro: "東急目黒線"
+        case .tokyuDenEnToshi: "東急田園都市線"
+        case .keikyuMain: "京急本線"
+        case .minatomirai: "みなとみらい線"
+        case .sotetsuMain: "相鉄本線"
+        case .yokohamaBlue: "ブルーライン"
         }
     }
 
-    /// English + Japanese, e.g. "Tōhoku · 東北".
+    /// Japanese name for sentences: "東北新幹線", "山手線".
+    var japaneseFullName: String { isShinkansen ? "\(japaneseName)新幹線" : japaneseName }
+
+    /// English + Japanese, e.g. "Tōhoku · 東北" or "Yamanote · 山手線".
     var displayName: String { "\(englishName) · \(japaneseName)" }
 
-    /// A representative service name for the line, e.g. "Hayabusa", "Nozomi".
-    /// Used in copy like "Your Hayabusa is 25 min late".
+    /// What to call the user's train in copy: a Shinkansen service name ("Hayabusa"), or
+    /// "<line> train" for commuter lines ("Yamanote train"), as in "Your Yamanote train is 25 min late".
     var trainName: String {
         switch self {
         case .tokaido: "Nozomi"
@@ -70,10 +284,12 @@ extension ShinkansenLine {
         case .hokuriku: "Kagayaki"
         case .hokkaido: "Hayabusa"
         case .nishiKyushu: "Kamome"
+        case .tokyoMonorail: "monorail"
+        default: "\(englishName) train"
         }
     }
 
-    /// Brand-ish accent color as "#RRGGBB". UI converts it to a Color.
+    /// Official line color as "#RRGGBB". UI converts it to a Color.
     var accentHex: String {
         switch self {
         case .tokaido: "#0072BC"
@@ -86,6 +302,45 @@ extension ShinkansenLine {
         case .hokuriku: "#B08D57"
         case .hokkaido: "#9B6BB0"
         case .nishiKyushu: "#A6192E"
+        case .yamanote: "#80C241"
+        case .keihinTohoku: "#00B2E5"
+        case .saikyo: "#00AC9A"
+        case .shonanShinjuku: "#E21F26"
+        case .uenoTokyo: "#91278F"
+        case .tokaidoLine: "#F68B1E"
+        case .yokosuka: "#1069B4"
+        case .chuoRapid: "#F15A22"
+        case .chuoSobuLocal: "#FFD400"
+        case .sobuRapid: "#1069B4"
+        case .keiyo: "#C9242F"
+        case .musashino: "#F15A22"
+        case .nambu: "#FFD400"
+        case .yokohamaLine: "#A0C846"
+        case .jobanRapid: "#00B261"
+        case .jobanLocal: "#868686"
+        case .utsunomiya: "#F68B1E"
+        case .takasaki: "#F68B1E"
+        case .tokyoMonorail: "#0081C8"
+        case .metroGinza: "#FF9500"
+        case .metroMarunouchi: "#F62E36"
+        case .metroHibiya: "#B5B5AC"
+        case .metroTozai: "#009BBF"
+        case .metroChiyoda: "#00BB85"
+        case .metroYurakucho: "#C1A470"
+        case .metroHanzomon: "#8F76D6"
+        case .metroNamboku: "#00AC9B"
+        case .metroFukutoshin: "#9C5E31"
+        case .toeiAsakusa: "#EC6E65"
+        case .toeiMita: "#006AB8"
+        case .toeiShinjuku: "#B0C124"
+        case .toeiOedo: "#CE045B"
+        case .tokyuToyoko: "#DA0442"
+        case .tokyuMeguro: "#009CD2"
+        case .tokyuDenEnToshi: "#20A288"
+        case .keikyuMain: "#E5171F"
+        case .minatomirai: "#09357F"
+        case .sotetsuMain: "#2A4B9C"
+        case .yokohamaBlue: "#0070C0"
         }
     }
 
@@ -97,6 +352,17 @@ extension ShinkansenLine {
         case .kyushu, .nishiKyushu: "JR Kyushu"
         case .tohoku, .yamagata, .akita, .joetsu, .hokuriku: "JR East"
         case .hokkaido: "JR Hokkaido"
+        case .tokyoMonorail: "Tokyo Monorail"
+        case .metroGinza, .metroMarunouchi, .metroHibiya, .metroTozai, .metroChiyoda, .metroYurakucho,
+             .metroHanzomon, .metroNamboku, .metroFukutoshin:
+            "Tokyo Metro"
+        case .toeiAsakusa, .toeiMita, .toeiShinjuku, .toeiOedo: "Toei Subway"
+        case .tokyuToyoko, .tokyuMeguro, .tokyuDenEnToshi: "Tokyu"
+        case .keikyuMain: "Keikyu"
+        case .minatomirai: "Yokohama Minatomirai Railway"
+        case .sotetsuMain: "Sotetsu"
+        case .yokohamaBlue: "Yokohama Municipal Subway"
+        default: "JR East"
         }
     }
 }
