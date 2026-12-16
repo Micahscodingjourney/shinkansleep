@@ -58,6 +58,12 @@ final class AppSettings {
         didSet { defaults.set(backendURLString, forKey: Key.backendURL) }
     }
 
+    /// Testing from outside Japan: enter and see every time in Japan time (JST). Applied to
+    /// the whole process by `JapanTimeMode`; stored in the App Group for the widgets.
+    var japanTimeMode: Bool {
+        didSet { JapanTimeMode.setEnabled(japanTimeMode) }
+    }
+
     /// Feeds a fake 25 min delay for every planned line, to demo the feature.
     var demoDelayEnabled: Bool {
         didSet { defaults.set(demoDelayEnabled, forKey: Key.demoDelay) }
@@ -144,6 +150,7 @@ final class AppSettings {
         self.defaults = defaults
         backendURLString = defaults.string(forKey: Key.backendURL) ?? Self.defaultBackendURL.absoluteString
         demoDelayEnabled = defaults.bool(forKey: Key.demoDelay)
+        japanTimeMode = JapanTimeMode.isEnabled
         hasCompletedOnboarding = defaults.bool(forKey: Key.onboarded)
         sceneMode = defaults.string(forKey: Key.sceneMode).flatMap(SceneMode.init(rawValue:)) ?? .auto
         weatherMode = defaults.string(forKey: Key.weatherMode).flatMap(WeatherMode.init(rawValue:)) ?? .live

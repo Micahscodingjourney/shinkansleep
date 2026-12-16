@@ -19,6 +19,8 @@ struct ShinkansleepApp: App {
                 .environment(services)
                 .environment(IntelligenceCoordinator.shared)
                 .environment(ExperienceStore.shared)
+                // Re-renders every date when "Japan time" is switched.
+                .environment(\.timeZone, services.settings.japanTimeMode ? JapanTimeMode.tokyo : JapanTimeMode.deviceTimeZone)
         }
         .backgroundTask(.appRefresh(BackgroundRefresh.taskIdentifier)) {
             await BackgroundRefresh.handleAppRefresh()

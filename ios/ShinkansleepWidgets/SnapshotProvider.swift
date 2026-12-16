@@ -80,6 +80,7 @@ struct SnapshotProvider: TimelineProvider {
     }
 
     static func timeline(now: Date) -> Timeline<SnapshotEntry> {
+        JapanTimeMode.apply()
         let stored = SharedSnapshotStore.read()
         let snapshot = stored ?? .empty
         var dates: [Date] = (0..<12).map { now.addingTimeInterval(Double($0) * 15 * 60) }
