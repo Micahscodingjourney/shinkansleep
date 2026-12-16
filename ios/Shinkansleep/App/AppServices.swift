@@ -27,6 +27,8 @@ final class AppServices {
     @ObservationIgnored private var started = false
 
     private init() {
+        // Before anything captures a calendar: "Japan time" testing mode sets the process time zone.
+        JapanTimeMode.apply()
         // Screenshot UI tests get their own seeded storage and simulated alarms.
         let screenshots = ScreenshotMode.isActive
         let defaults = screenshots ? ScreenshotMode.makeDefaults() : .standard
@@ -64,6 +66,19 @@ final class AppServices {
             guard let refresh else { return }
             Task { await refresh.refresh(trigger: .alarmFinished, fetch: false) }
         }
+    }
+
+    /// "Japan time" was switched in Settings: re-apply the time zone, give every service a
+    /// fresh calendar and recompute (existing alarms are rescheduled to the JST wake times).
+    func clockModeChanged() async {
+        JapanTimeMode.apply()
+        let calendar = Calendar.current
+        refresh.calendar = calendar
+        push.calendar = calendar
+        platform.skipLedger.calendar = calendar
+        platform.journeys.calendar = calendar
+        ExperienceStore.shared.calendar = calendar
+        await refresh.settingsChanged()
     }
 
     /// Call once when the UI appears.

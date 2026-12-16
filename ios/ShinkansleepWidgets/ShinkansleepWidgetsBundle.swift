@@ -13,6 +13,11 @@ import WidgetKit
 
 @main
 struct ShinkansleepWidgetsBundle: WidgetBundle {
+    init() {
+        // Follow the app's "Japan time" testing mode.
+        JapanTimeMode.apply()
+    }
+
     var body: some Widget {
         LineBoardWidget()
         NextAlarmAccessoryWidget()

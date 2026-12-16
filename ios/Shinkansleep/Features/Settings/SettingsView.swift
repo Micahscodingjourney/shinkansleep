@@ -78,6 +78,7 @@ struct SettingsView: View {
 
             PlatformSettingsSections()
             WatchSettingsSection()
+            JapanTimeSettingsSection()
 
             Section {
                 #if DEBUG
