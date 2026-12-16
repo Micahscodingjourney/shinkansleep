@@ -1,5 +1,5 @@
 import type { HistoryStore } from "../history/store.js";
-import type { LineId } from "../types.js";
+import type { ShinkansenLineId as LineId } from "../types.js";
 
 /** Ordinal delay class for "trains on line L around time t". 0: < 10 min, 1: 10-14, 2: 15-29, 3: >= 30 or suspended. */
 export type OrdinalClass = 0 | 1 | 2 | 3;

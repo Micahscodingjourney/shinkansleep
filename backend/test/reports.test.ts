@@ -1,3 +1,4 @@
+import { LINES } from "../src/types.js";
 import { describe, expect, it } from "vitest";
 import { StatusAggregator } from "../src/aggregator.js";
 import { createApp } from "../src/app.js";
@@ -196,7 +197,7 @@ describe("POST /v1/reports and GET /v1/reports/summary", () => {
     const one = (await (await a.request("/v1/reports/summary?line=tohoku")).json()) as Record<string, unknown>;
     expect(one).toMatchObject({ line: "tohoku", total: 2, counts: { not_moving: 2, slow: 0, crowded: 0, resumed: 0 }, weighted: { not_moving: 1.5 } });
     const all = (await (await a.request("/v1/reports/summary")).json()) as { lines: Array<{ line: string; total: number }> };
-    expect(all.lines).toHaveLength(10);
+    expect(all.lines).toHaveLength(LINES.length);
     expect(all.lines.find((l) => l.line === "akita")!.total).toBe(0);
     expect((await a.request("/v1/reports/summary?line=maglev")).status).toBe(400);
   });

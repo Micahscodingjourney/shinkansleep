@@ -1,4 +1,4 @@
-import { LINES, type LineId, type LineStatusKind } from "../types.js";
+import { SHINKANSEN_LINES as LINES, type ShinkansenLineId as LineId, type LineStatusKind } from "../types.js";
 import { isHoliday, isHolidayEve, isPeakTravel } from "./calendar.js";
 import { SNOW_BELT } from "./routePoints.js";
 import { HOUR_MS, jst } from "./time.js";

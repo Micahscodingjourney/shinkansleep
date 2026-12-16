@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
-import type { LineId, LineStatus, LineStatusKind } from "../types.js";
+import type { ShinkansenLineId as LineId, LineStatus, LineStatusKind } from "../types.js";
 import { type CauseCategory, classifyCause, evidenceSentences } from "./cause.js";
 import { checkGrounding, type Fact, rawNumbers } from "./grounding.js";
 import { incidentDurationMin } from "./incidents.js";

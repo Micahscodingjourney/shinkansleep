@@ -1,4 +1,4 @@
-import type { LineId, LineStatusKind } from "../types.js";
+import type { ShinkansenLineId as LineId, LineStatusKind } from "../types.js";
 
 export const PROMPT_VERSION = "analyst-v1";
 

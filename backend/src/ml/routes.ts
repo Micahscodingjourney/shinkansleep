@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { bearerMatches } from "../http/auth.js";
-import { LINES } from "../types.js";
+import { isLineId, isShinkansenLine, SHINKANSEN_LINES as LINES } from "../types.js";
 import { MAX_HORIZON_H, type DelayPredictor } from "./predictor.js";
 import type { RetrainResult } from "./train.js";
 
@@ -25,7 +25,12 @@ export function registerForecastRoutes(app: Hono, deps: ForecastRouteDeps): void
   const logger = deps.logger ?? console;
 
   app.get("/v1/forecast", async (c) => {
-    const parsed = forecastQuery.safeParse(c.req.query());
+    const q = c.req.query();
+    // Forecasts are trained on Shinkansen history only; commuter lines get a clear 404.
+    if (q.line && isLineId(q.line) && !isShinkansenLine(q.line)) {
+      return c.json({ error: "unsupported_line", supportedLines: LINES }, 404);
+    }
+    const parsed = forecastQuery.safeParse(q);
     if (!parsed.success) return c.json({ error: "invalid_query", issues: issues(parsed.error) }, 400);
     const dep = new Date(parsed.data.departure);
     const now = deps.now().getTime();

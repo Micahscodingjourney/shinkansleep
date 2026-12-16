@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { LineId } from "../types.js";
+import type { ShinkansenLineId as LineId } from "../types.js";
 import { type ModelArtifact, type ModelArtifactStore, predictWithArtifact } from "./artifact.js";
 import {
   type BacktestReport, challengerEligible, fitGbdtWithCalibration, fitOrdinalWithCalibration, meanBrier, runBacktest,

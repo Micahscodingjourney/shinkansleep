@@ -27,7 +27,7 @@ import { buildDataset } from "../src/ml/dataset.js";
 import { sliceFromRows } from "../src/ml/labels.js";
 import { generateSyntheticHistory, type SyntheticHistory } from "../src/ml/synthetic.js";
 import { chooseSigma } from "../src/ml/train.js";
-import type { LineId, LineStatus, LineStatusKind } from "../src/types.js";
+import type { ShinkansenLineId as LineId, LineStatus, LineStatusKind } from "../src/types.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "..");

@@ -1,4 +1,4 @@
-import { LINES } from "../types.js";
+import { SHINKANSEN_LINES as LINES } from "../types.js";
 import type { GateResult } from "./artifact.js";
 import { enforceOrder } from "./artifact.js";
 import { applyCalibrator, fitCalibrator, type ThresholdCalibrator } from "./calibration.js";

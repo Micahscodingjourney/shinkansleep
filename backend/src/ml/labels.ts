@@ -1,5 +1,6 @@
 import type { LineObservation, NoticeObservation, TrainObservation, WeatherObservation } from "../history/types.js";
-import type { LineId } from "../types.js";
+import type { ShinkansenLineId as LineId } from "../types.js";
+import { isShinkansenLine } from "../types.js";
 import { CENSORED_SOURCES, TRAIN_DATA_LINES } from "./routePoints.js";
 import { MIN_MS } from "./time.js";
 import type { HistoryReader, OrdinalClass, OrdinalLabel } from "./types.js";
@@ -45,9 +46,10 @@ export function sliceFromRows(rows: {
   notices?: readonly NoticeObservation[];
 }): HistorySlice {
   const s = emptySlice();
-  for (const r of rows.lines ?? []) push(s.lines, r.line, Date.parse(r.observedAt), r);
-  for (const r of rows.trains ?? []) push(s.trains, r.line, Date.parse(r.observedAt), r);
-  for (const r of rows.notices ?? []) push(s.notices, r.line, Date.parse(r.observedAt), r);
+  // The model covers Shinkansen lines only; commuter-line history is skipped.
+  for (const r of rows.lines ?? []) if (isShinkansenLine(r.line)) push(s.lines, r.line, Date.parse(r.observedAt), r);
+  for (const r of rows.trains ?? []) if (isShinkansenLine(r.line)) push(s.trains, r.line, Date.parse(r.observedAt), r);
+  for (const r of rows.notices ?? []) if (isShinkansenLine(r.line)) push(s.notices, r.line, Date.parse(r.observedAt), r);
   s.weather = [...(rows.weather ?? [])];
   sortSlice(s);
   return s;
@@ -62,11 +64,16 @@ export async function loadSlice(store: HistoryReader, from: Date, to: Date, maxR
   const s = emptySlice();
   const counts = { line: 0, train: 0, weather: 0, notice: 0 };
   for await (const rec of store.iterate({ from, to })) {
+    if (rec.type === "weather") {
+      if (counts.weather++ < maxRows) s.weather.push(rec.row);
+      continue;
+    }
+    const line = rec.row.line;
+    if (!isShinkansenLine(line)) continue; // the model covers Shinkansen lines only
     if (counts[rec.type]++ >= maxRows) continue;
-    if (rec.type === "line") push(s.lines, rec.row.line, Date.parse(rec.row.observedAt), rec.row);
-    else if (rec.type === "train") push(s.trains, rec.row.line, Date.parse(rec.row.observedAt), rec.row);
-    else if (rec.type === "weather") s.weather.push(rec.row);
-    else push(s.notices, rec.row.line, Date.parse(rec.row.observedAt), rec.row);
+    if (rec.type === "line") push(s.lines, line, Date.parse(rec.row.observedAt), rec.row);
+    else if (rec.type === "train") push(s.trains, line, Date.parse(rec.row.observedAt), rec.row);
+    else push(s.notices, line, Date.parse(rec.row.observedAt), rec.row);
   }
   sortSlice(s);
   return s;

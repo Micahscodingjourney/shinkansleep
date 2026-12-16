@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { DelayForecast } from "../ml/types.js";
-import type { LineId, LineStatus, LineStatusKind } from "../types.js";
+import type { ShinkansenLineId as LineId, LineStatus, LineStatusKind } from "../types.js";
 import type { CauseCategory } from "./cause.js";
 import { type Incident, incidentDurationMin } from "./incidents.js";
 import { listOptions } from "./options.js";
