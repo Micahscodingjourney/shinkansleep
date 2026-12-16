@@ -2,7 +2,8 @@
 //  LineSuggester.swift
 //  Shinkansleep — Core
 //
-//  Suggests which Shinkansen line a plan is on from the departure station, an optional
+//  Suggests which line (Shinkansen or Tokyo-area commuter line) a plan is on from the
+//  departure station, an optional
 //  destination and the departure time. The line matters because it's the line whose
 //  delays move the alarm, so for a trip that crosses lines we suggest the line of the
 //  first leg (the train you board) and say so.
@@ -60,6 +61,7 @@ enum LineSuggester {
         case .akita: ["Komachi"]
         case .joetsu: ["Toki", "Tanigawa"]
         case .hokuriku: ["Kagayaki", "Hakutaka", "Asama", "Tsurugi"]
+        default: [] // commuter lines have no named services
         }
     }
 
@@ -77,7 +79,7 @@ enum LineSuggester {
         guard let first = lines.first else { return [] }
         if lines.count == 1 {
             return [LineSuggestion(line: first, confidence: 0.95,
-                                   reason: "\(station.nameEn) is only on the \(first.englishName) Shinkansen.",
+                                   reason: "\(station.nameEn) is only on the \(first.fullName).",
                                    typicalTrains: typicalTrains(for: first))]
         }
         let own = lines.filter { station.isOnOwnTrack(of: $0) }
@@ -90,9 +92,9 @@ enum LineSuggester {
             if index == 0 {
                 reason = "Trains on the \(listed(names)) lines\(more) leave from \(station.nameEn). Add where you're going and I'll be sure."
             } else if isOwn {
-                reason = "The \(line.englishName) Shinkansen also stops at \(station.nameEn)."
+                reason = "The \(line.fullName) also stops at \(station.nameEn)."
             } else {
-                reason = "\(typicalTrains(for: line).first ?? line.trainName) trains for the \(line.englishName) line also stop here."
+                reason = "\(typicalTrains(for: line).first ?? line.trainName) trains for the \(lineWord(line)) also stop here."
             }
             return LineSuggestion(line: line, confidence: confidence, reason: reason,
                                   typicalTrains: typicalTrains(for: line))
@@ -112,13 +114,30 @@ enum LineSuggester {
         return unconnectedSuggestions(from: from, to: to)
     }
 
+    /// "Tōhoku line" for a Shinkansen, "Yamanote Line" for a commuter line.
+    static func lineWord(_ line: ShinkansenLine) -> String {
+        line.isShinkansen ? "\(line.englishName) line" : line.fullName
+    }
+
+    /// Stops between two stations along `line`, or nil if either isn't on it.
+    static func hops(_ line: ShinkansenLine, _ a: ShinkansenStation, _ b: ShinkansenStation) -> Int? {
+        guard let x = a.order[line], let y = b.order[line] else { return nil }
+        return abs(x - y)
+    }
+
     /// Both stations are on one or more common lines.
     private static func directSuggestions(from: ShinkansenStation, to: ShinkansenStation,
                                           shared: [ShinkansenLine]) -> [LineSuggestion] {
+        // A short hop inside Tokyo (e.g. Shinagawa → Tokyo, one Shinkansen stop) is a commuter
+        // trip: when a commuter line connects the two stations and every shared Shinkansen is
+        // at most two stops, the commuter lines go first.
+        let commuterTrip = shared.contains { !$0.isShinkansen }
+            && shared.filter(\.isShinkansen).allSatisfy { (hops($0, from, to) ?? 0) <= 2 }
         // Prefer the line whose own track reaches the destination, then the departure,
         // then the busier line.
         func score(_ line: ShinkansenLine) -> Int {
             var value = 0
+            if commuterTrip && !line.isShinkansen { value += 100 }
             if to.isOnOwnTrack(of: line) { value += 20 }
             if from.isOnOwnTrack(of: line) { value += 10 }
             value -= StationCatalog.linePriority.firstIndex(of: line) ?? 9
@@ -130,12 +149,14 @@ enum LineSuggester {
             if index == 0 {
                 return LineSuggestion(
                     line: line, confidence: ranked.count == 1 ? 0.95 : 0.85,
-                    reason: "The \(line.englishName) Shinkansen runs straight from \(from.nameEn) to \(to.nameEn).",
+                    reason: "The \(line.fullName) runs straight from \(from.nameEn) to \(to.nameEn).",
                     typicalTrains: trains)
             }
             return LineSuggestion(
                 line: line, confidence: 0.35,
-                reason: "Some \(trains.first ?? line.trainName) trains on the \(line.englishName) line make this trip too.",
+                reason: line.isShinkansen
+                    ? "Some \(trains.first ?? line.trainName) trains on the \(lineWord(line)) make this trip too."
+                    : "The \(line.fullName) makes this trip too.",
                 typicalTrains: trains)
         }
     }
@@ -149,11 +170,11 @@ enum LineSuggester {
         let through = throughService(first, next)
         let reason: String
         if let through {
-            reason = "\(through) trains run through onto the \(next.englishName) line, but your alarm follows the \(first.englishName) Shinkansen you board at \(from.nameEn)."
+            reason = "\(through) trains run through onto the \(lineWord(next)), but your alarm follows the \(first.fullName) you board at \(from.nameEn)."
         } else if let transfer {
-            reason = "You'll change to the \(next.englishName) Shinkansen at \(transfer.nameEn); the \(first.englishName) leg is the one your alarm follows."
+            reason = "You'll change to the \(next.fullName) at \(transfer.nameEn); the \(first.englishName) leg is the one your alarm follows."
         } else {
-            reason = "You'll change to the \(next.englishName) Shinkansen on the way; the \(first.englishName) leg is the one your alarm follows."
+            reason = "You'll change to the \(next.fullName) on the way; the \(first.englishName) leg is the one your alarm follows."
         }
         var suggestions = [LineSuggestion(line: first, confidence: 0.85, reason: reason,
                                           typicalTrains: typicalTrains(for: first), transferStation: transfer)]
@@ -162,7 +183,7 @@ enum LineSuggester {
         if let last = route.last, last != first {
             suggestions.append(LineSuggestion(
                 line: last, confidence: 0.3,
-                reason: "\(to.nameEn) is on the \(last.englishName) Shinkansen, if you'd rather follow that leg.",
+                reason: "\(to.nameEn) is on the \(last.fullName), if you'd rather follow that leg.",
                 typicalTrains: typicalTrains(for: last)))
         }
         return suggestions
@@ -178,7 +199,7 @@ enum LineSuggester {
                                typicalTrains: typicalTrains(for: .nishiKyushu),
                                transferStation: StationCatalog.station(id: "takeo-onsen")),
                 LineSuggestion(line: first, confidence: 0.4,
-                               reason: "Your trip starts on the \(first.englishName) Shinkansen from \(from.nameEn).",
+                               reason: "Your trip starts on the \(first.fullName) from \(from.nameEn).",
                                typicalTrains: typicalTrains(for: first)),
             ]
         }
@@ -189,7 +210,7 @@ enum LineSuggester {
                                    transferStation: StationCatalog.station(id: "takeo-onsen"))]
         }
         return [LineSuggestion(line: first, confidence: 0.5,
-                               reason: "Your trip starts on the \(first.englishName) Shinkansen from \(from.nameEn).",
+                               reason: "Your trip starts on the \(first.fullName) from \(from.nameEn).",
                                typicalTrains: typicalTrains(for: first))]
     }
 
