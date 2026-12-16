@@ -5,3 +5,4 @@
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "出発リマインダーは自宅と出発駅の周りのジオフェンスを使うので、アプリを閉じていても「そろそろ出発」や「駅に着きました」が届きます。位置情報はこのiPhoneの外に出ません。";
 "NSCameraUsageDescription" = "新幹線のきっぷを撮影して列車の情報を入力します。写真はこのiPhoneで読み取るだけで、保存しません。";
 "NSHealthShareUsageDescription" = "スマートウェイクは睡眠ステージを読み取り、眠りが浅いことが多いタイミングで少し早めに鳴らします。データはこのiPhoneの中だけで扱います。";
+"NSHealthUpdateUsageDescription" = "ShinkansleepはAppleヘルスケアに書き込みません。スマートウェイクは睡眠ステージを読み取るだけで、眠りが浅いことが多いタイミングで少し早めに鳴らします。";
