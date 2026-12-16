@@ -803,7 +803,8 @@ struct SearchKey: Sendable {
         }
         let latin = collapse(wordList.joined())
         let japanese = String(String.UnicodeScalarView(
-            text.unicodeScalars.filter { $0.value >= 0x3040 }
+            // Kana and kanji, plus the iteration mark 々 (U+3005) as in 代々木.
+            text.unicodeScalars.filter { $0.value >= 0x3040 || $0.value == 0x3005 }
         ))
         return Query(latin: latin, japanese: japanese)
     }

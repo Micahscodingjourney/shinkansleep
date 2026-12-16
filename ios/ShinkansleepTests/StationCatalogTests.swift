@@ -241,6 +241,8 @@ struct StationMatchTests {
         #expect(StationCatalog.match(name: "Kagoshima-Chuo")?.id == "kagoshima-chuo")
         #expect(StationCatalog.match(name: "Sendai (Kagoshima)")?.id == "sendai-kagoshima")
         #expect(StationCatalog.match(name: "Kanazwa")?.id == "kanazawa")
+        #expect(StationCatalog.match(name: "代々木")?.id == "yoyogi")
+        #expect(StationCatalog.match(name: "代々木上原駅")?.id == "yoyogi-uehara")
     }
 
     @Test func rejectsPartialOrUnknownText() {
