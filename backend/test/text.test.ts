@@ -41,3 +41,17 @@ describe("classifyText", () => {
     expect(classifyText(text)).toBe(want);
   });
 });
+
+describe("classifyText — Tokyo subway / private line wording", () => {
+  it.each([
+    ["現在、平常どおり運転しています。", "normal"],
+    ["Trains are operating normally.", "normal"],
+    ["現在、１５分以上の遅延はありません。", "normal"],
+    ["Currently, there are no delays of 15 minutes or more.", "normal"],
+    ["運転を再開しましたが、ダイヤが乱れています。", "delayed"],
+    ["Train schedules are disrupted due to an earlier accident.", "delayed"],
+    ["全線で運転を見合わせています。", "suspended"],
+  ] as const)("%s → %s", (text, want) => {
+    expect(classifyText(text)).toBe(want);
+  });
+});
