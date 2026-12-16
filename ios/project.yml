@@ -20,7 +20,7 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "2"
+    CURRENT_PROJECT_VERSION: "4"
     CODE_SIGN_STYLE: Automatic
     # Set your team here or in Xcode > Signing & Capabilities.
     DEVELOPMENT_TEAM: "PQ9B59WU25"
@@ -108,6 +108,7 @@ targets:
               - shinkansleep
         NSCameraUsageDescription: "Scan a Shinkansen ticket to fill in your train. The photo is read on this iPhone and not saved."
         NSHealthShareUsageDescription: "Smart wake reads your sleep stages to ring a little earlier when you are usually in light sleep. Your data stays on this iPhone."
+        NSHealthUpdateUsageDescription: "Shinkansleep never writes to Apple Health. Smart wake only reads your sleep stages to ring a little earlier when you are usually in light sleep."
         UIBackgroundModes:
           - fetch
           - remote-notification
@@ -223,6 +224,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: ShinkansleepWatch/ShinkansleepWatch.entitlements
         SKIP_INSTALL: YES
         ENABLE_PREVIEWS: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: ShinkansleepWatch/Info.plist
       properties:
@@ -235,7 +237,9 @@ targets:
         # Extended runtime session type "Smart Alarm" (Background Modes > Session Type).
         WKBackgroundModes:
           - alarm
+        CFBundleIconName: AppIcon
         NSHealthShareUsageDescription: "Wake on my wrist reads your heart rate and sleep during your wake window to buzz when you are in light sleep. Your data stays on your devices."
+        NSHealthUpdateUsageDescription: "Shinkansleep never writes to Apple Health. Wake on my wrist only reads your heart rate and sleep during your wake window."
         NSMotionUsageDescription: "Wake on my wrist uses your watch's motion sensor during your wake window to notice when you are sleeping lightly."
     entitlements:
       path: ShinkansleepWatch/ShinkansleepWatch.entitlements
