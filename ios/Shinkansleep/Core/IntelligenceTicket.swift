@@ -18,9 +18,13 @@ import Foundation
 /// 10 lines, with kanji). English names are folded to plain ASCII ("Shin-Ōsaka" → "Shin-Osaka")
 /// because OCR and the parser work on folded text; the editor matches either form.
 enum TicketStations {
-    static let all: [StationInfo] = StationCatalog.all.map { station in
-        StationInfo(english: TicketTextParser.normalize(station.nameEn), japanese: station.nameJa,
-                    lines: station.lines)
+    /// Shinkansen stations only: tickets are for Shinkansen trips, and the Tokyo commuter
+    /// stations in the catalog would only add false matches.
+    static let all: [StationInfo] = StationCatalog.all.compactMap { station in
+        let lines = station.lines.filter(\.isShinkansen)
+        guard !lines.isEmpty else { return nil }
+        return StationInfo(english: TicketTextParser.normalize(station.nameEn), japanese: station.nameJa,
+                           lines: lines)
     }
 
     /// Every English and Japanese station name (for Vision `customWords`).

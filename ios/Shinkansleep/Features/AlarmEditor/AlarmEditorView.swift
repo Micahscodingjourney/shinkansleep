@@ -267,20 +267,38 @@ struct AlarmEditorView: View {
 
 struct LinePicker: View {
     @Binding var selection: ShinkansenLine
+    /// Which group of lines is showing; starts on the selected line's group.
+    @State private var category: LineCategory?
+
+    private var shownCategory: LineCategory { category ?? selection.category }
 
     var body: some View {
-        // A plain flow layout, not a LazyVGrid: a lazy grid inside a Form row makes the
-        // Form's collection view re-size the cell in a loop and crash when the editor opens.
-        ChipFlowLayout(spacing: 10) {
-            ForEach(ShinkansenLine.allCases) { line in
-                Button {
-                    selection = line
-                } label: {
-                    LineChip(line: line, isSelected: line == selection)
+        VStack(alignment: .leading, spacing: 12) {
+            Picker("Kind of line", selection: Binding(get: { shownCategory }, set: { category = $0 })) {
+                ForEach(LineCategory.allCases) { group in
+                    Text(group.shortTitle).tag(group)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(line.operatorName)
             }
+            .pickerStyle(.segmented)
+
+            Text(shownCategory.title)
+                .font(.system(.footnote, design: .rounded, weight: .semibold))
+                .foregroundStyle(Theme.secondaryInk)
+
+            // A plain flow layout, not a LazyVGrid: a lazy grid inside a Form row makes the
+            // Form's collection view re-size the cell in a loop and crash when the editor opens.
+            ChipFlowLayout(spacing: 10) {
+                ForEach(shownCategory.lines) { line in
+                    Button {
+                        selection = line
+                    } label: {
+                        LineChip(line: line, isSelected: line == selection)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(line.operatorName)
+                }
+            }
+            .id(shownCategory)
         }
     }
 }

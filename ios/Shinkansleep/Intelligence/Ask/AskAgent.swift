@@ -59,7 +59,7 @@ private func lineArgument(_ value: String?) -> ShinkansenLine? {
     guard let value, !value.isEmpty else { return nil }
     let key = value.lowercased().replacingOccurrences(of: " shinkansen", with: "")
     return ShinkansenLine.allCases.first {
-        $0.rawValue.lowercased() == key || $0.englishName.lowercased() == key
+        $0.rawValue.lowercased() == key || $0.englishName.lowercased() == key || $0.fullName.lowercased() == key
             || TicketTextParser.normalize($0.englishName).lowercased() == key || $0.japaneseName == value
     }
 }
@@ -95,7 +95,7 @@ struct GetPlanTool: Tool {
         await recorder.record(facts)
         let departure = WakePlanner.departureDate(for: target.plan, wakeDate: target.occurrence, calendar: snapshot.calendar)
         return """
-        label: \(target.plan.label); line: \(target.plan.line.englishName) Shinkansen; train: \(target.plan.line.trainName); \
+        label: \(target.plan.label); line: \(target.plan.line.fullName); train: \(target.plan.line.trainName); \
         from: \(target.plan.departureStation); normal wake: \(hhmm(clock(target.occurrence, snapshot.calendar))); \
         alarm: \(hhmm(clock(decision.wakeAt, snapshot.calendar))); extra sleep: \(decision.extraSleepMinutes) min; \
         departure: \(hhmm(clock(departure, snapshot.calendar))); prep: \(target.plan.prepMinutes) min; \
@@ -106,7 +106,7 @@ struct GetPlanTool: Tool {
 
 struct GetStatusTool: Tool {
     let name = "get_status"
-    let description = "Current operating status of a Shinkansen line (the user's line if empty)."
+    let description = "Current operating status of a train line (the user's line if empty)."
     let snapshot: AskSnapshot
     let recorder: AskToolRecorder
 
@@ -123,14 +123,14 @@ struct GetStatusTool: Tool {
         facts[.line] = .line(line)
         guard let status = snapshot.statuses[line] else {
             await recorder.record(facts)
-            return "\(line.englishName) Shinkansen: no recent status."
+            return "\(line.fullName): no recent status."
         }
         facts[.statusKind] = .text(status.kind.rawValue)
         if let delay = status.delayMinutes { facts[.delay] = .minutes(delay) }
         if let message = status.message { facts[.operatorMessage] = .text(message) }
         await recorder.record(facts)
         let age = max(0, Int(snapshot.now.timeIntervalSince(status.fetchedAt) / 60))
-        return "\(line.englishName) Shinkansen: \(status.kind.rawValue)"
+        return "\(line.fullName): \(status.kind.rawValue)"
             + (status.delayMinutes.map { ", about \($0) min late" } ?? "")
             + (status.message.map { "; operator: \($0)" } ?? "")
             + "; checked \(age) min ago"
@@ -160,7 +160,7 @@ struct GetForecastTool: Tool {
         facts[.delayProbability] = .percent(percent)
         facts[.delayThreshold] = .minutes(prediction.thresholdMinutes)
         await recorder.record(facts)
-        return "\(line.englishName) Shinkansen: \(percent)% chance of a delay of \(prediction.thresholdMinutes)+ min"
+        return "\(line.fullName): \(percent)% chance of a delay of \(prediction.thresholdMinutes)+ min"
             + (prediction.rationale.map { " (\($0))" } ?? "") + ". The alarm only moves on a confirmed delay."
     }
 }

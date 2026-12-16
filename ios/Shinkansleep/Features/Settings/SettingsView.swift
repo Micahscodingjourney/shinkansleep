@@ -117,7 +117,7 @@ struct SettingsView: View {
                 #if DEBUG
                 Text("On a real iPhone, use your Mac's local IP (e.g. http://192.168.1.20:8787) instead of localhost.")
                 #else
-                Text("Live delays come from JR East's public status page, which reports delays of 30 min or more on JR East Shinkansen lines.")
+                Text("Live delays come from each operator's public status information (JR companies, Tokyo Metro, Toei and the private lines). When a line has no fresh status, your alarm rings at the normal time.")
                 #endif
             }
 

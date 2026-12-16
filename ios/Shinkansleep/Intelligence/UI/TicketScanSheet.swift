@@ -133,8 +133,8 @@ struct TicketReviewView: View {
                     field: .trainName)
                 Picker("Line", selection: lineBinding) {
                     Text("Choose…").tag(ShinkansenLine?.none)
-                    ForEach(ShinkansenLine.allCases, id: \.self) { line in
-                        Text("\(line.englishName) Shinkansen").tag(ShinkansenLine?.some(line))
+                    ForEach(ShinkansenLine.allCases.filter(\.isShinkansen), id: \.self) { line in
+                        Text("\(line.fullName)").tag(ShinkansenLine?.some(line))
                     }
                 }
                 badge(for: .line)

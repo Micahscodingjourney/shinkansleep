@@ -223,8 +223,17 @@ enum AskText {
     /// A line named directly ("Tohoku", "東北新幹線") or through a train name ("Nozomi" → Tōkaidō).
     static func line(in text: String) -> ShinkansenLine? {
         let compact = text.replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "-", with: "")
+        // Commuter lines first, by full name only ("yamanote line", "山手線"), so "京浜東北線"
+        // isn't read as the Tōhoku Shinkansen and a station name like "Ginza" alone isn't a line.
+        // The JR Tōkaidō Line is skipped: "Tokaido line" means the Shinkansen here.
+        for line in ShinkansenLine.allCases where !line.isShinkansen && line != .tokaidoLine {
+            let english = TicketTextParser.normalize(line.fullName).lowercased()
+                .replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "-", with: "")
+            if compact.contains(english) || text.contains(line.japaneseName) { return line }
+        }
         // Longest names first so 西九州 wins over 九州.
-        let lines = ShinkansenLine.allCases.sorted { $0.japaneseName.count > $1.japaneseName.count }
+        let lines = ShinkansenLine.allCases.filter(\.isShinkansen)
+            .sorted { $0.japaneseName.count > $1.japaneseName.count }
         for line in lines {
             let english = TicketTextParser.normalize(line.englishName).lowercased()
                 .replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "-", with: "")
@@ -499,8 +508,8 @@ enum AskAnswerTemplate {
                                : "It's tight: about {marginMinutes} to spare with your {trainName}. Consider an earlier train.", facts)
             case .unlikely:
                 if verdict.marginMinutes == nil {
-                    return fill(ja ? "{line}新幹線は運転を見合わせています。別の経路を確認してください。"
-                                   : "The {line} Shinkansen is suspended, so I can't count on your train. Check other routes.", facts)
+                    return fill(ja ? "{line}は運転を見合わせています。別の経路を確認してください。"
+                                   : "The {line} is suspended, so I can't count on your train. Check other routes.", facts)
                 }
                 return fill(ja ? "難しそうです。{trainName}だと約{marginMinutes}遅れて着きます。早めの列車を検討してください。"
                                : "Probably not: your {trainName} gets you there about {marginMinutes} late. Consider an earlier train.", facts)
@@ -533,24 +542,24 @@ enum AskAnswerTemplate {
             var facts = FactSheet(locale: ja ? "ja" : "en")
             facts[.line] = .line(line)
             guard let status, status.line == line else {
-                return fill(ja ? "{line}新幹線の最新の運行情報がありません。" : "I don't have a recent status for the {line} Shinkansen.", facts)
+                return fill(ja ? "{line}の最新の運行情報がありません。" : "I don't have a recent status for the {line}.", facts)
             }
             facts[.statusKind] = .text(status.kind.rawValue)
             switch status.kind {
             case .normal:
-                return fill(ja ? "{line}新幹線は平常どおり運行しています。" : "The {line} Shinkansen is running normally.", facts)
+                return fill(ja ? "{line}は平常どおり運行しています。" : "The {line} is running normally.", facts)
             case .delayed:
                 if let minutes = status.delayMinutes {
                     facts[.delay] = .minutes(minutes)
-                    return fill(ja ? "{line}新幹線は約{delay}遅れています。" : "The {line} Shinkansen is running about {delay} late.", facts)
+                    return fill(ja ? "{line}は約{delay}遅れています。" : "The {line} is running about {delay} late.", facts)
                 }
-                return fill(ja ? "{line}新幹線に遅れが出ています。" : "The {line} Shinkansen is running late.", facts)
+                return fill(ja ? "{line}に遅れが出ています。" : "The {line} is running late.", facts)
             case .suspended:
-                return fill(ja ? "{line}新幹線は運転を見合わせています。" : "The {line} Shinkansen is suspended.", facts)
+                return fill(ja ? "{line}は運転を見合わせています。" : "The {line} is suspended.", facts)
             case .notice:
-                return fill(ja ? "{line}新幹線にお知らせが出ています。" : "There's a service notice for the {line} Shinkansen.", facts)
+                return fill(ja ? "{line}にお知らせが出ています。" : "There's a service notice for the {line}.", facts)
             case .unknown:
-                return fill(ja ? "{line}新幹線の状況は不明です。" : "The {line} Shinkansen's status is unknown right now.", facts)
+                return fill(ja ? "{line}の状況は不明です。" : "The {line}'s status is unknown right now.", facts)
             }
 
         case .delayChance(let asked):
@@ -561,10 +570,10 @@ enum AskAnswerTemplate {
             if let prediction, line == plan?.line || asked == nil {
                 facts[.delayProbability] = .percent(Int((min(1, max(0, prediction.probability)) * 100).rounded()))
                 facts[.delayThreshold] = .minutes(prediction.thresholdMinutes)
-                return fill(ja ? "{line}新幹線で{delayThreshold}以上遅れる可能性は約{delayProbability}です。予測なので、アラームは確定した遅れでしか動きません。"
-                               : "There's about a {delayProbability} chance of a {delayThreshold}+ delay on the {line} Shinkansen. It's a forecast: your alarm only moves on a confirmed delay.", facts)
+                return fill(ja ? "{line}で{delayThreshold}以上遅れる可能性は約{delayProbability}です。予測なので、アラームは確定した遅れでしか動きません。"
+                               : "There's about a {delayProbability} chance of a {delayThreshold}+ delay on the {line}. It's a forecast: your alarm only moves on a confirmed delay.", facts)
             }
-            return fill(ja ? "{line}新幹線の遅延予測は今ありません。" : "I don't have a delay forecast for the {line} Shinkansen right now.", facts)
+            return fill(ja ? "{line}の遅延予測は今ありません。" : "I don't have a delay forecast for the {line} right now.", facts)
 
         case .openQuestion, .unsupported:
             return help(ja: ja)
@@ -591,7 +600,7 @@ enum AskAnswerTemplate {
             return decision.extraSleepMinutes > 0
                 ? fill("{trainName}が遅れていますが、間に合うように延長は{extraSleep}まで、アラームは{wakeTime}です。", facts)
                 : fill("{trainName}が遅れていますが、余裕がないためアラームは{wakeTime}のままです。", facts)
-        case .suspended: return fill("{line}新幹線が運転見合わせのため、判断できるようにいつもの{wakeTime}に鳴ります。", facts)
+        case .suspended: return fill("{line}が運転見合わせのため、判断できるようにいつもの{wakeTime}に鳴ります。", facts)
         case .noData: return fill("信頼できる遅延情報がないため、いつもの{wakeTime}に鳴ります。", facts)
         case .stale: return fill("遅延情報が古いため、いつもの{wakeTime}に鳴ります。", facts)
         case .belowThreshold: return fill("{trainName}の遅れは少しだけなので、いつもの{wakeTime}に鳴ります。", facts)
@@ -608,7 +617,7 @@ enum AskAnswerTemplate {
             decision.extraSleepMinutes > 0
                 ? "Your {trainName} is running late; extra sleep is limited to {extraSleep} so you still make it, alarm at {wakeTime}."
                 : "Your {trainName} is running late, but there is no room for extra sleep, so the alarm rings at {wakeTime}."
-        case .suspended: "The {line} Shinkansen is suspended, so the alarm rings at the normal time ({wakeTime}) for you to decide."
+        case .suspended: "The {line} is suspended, so the alarm rings at the normal time ({wakeTime}) for you to decide."
         case .noData: "No reliable delay information, so the alarm rings at the normal time ({wakeTime})."
         case .stale: "Delay information is out of date, so the alarm rings at the normal time ({wakeTime})."
         case .belowThreshold: "Your {trainName} is only slightly late, so the alarm rings at the normal time ({wakeTime})."

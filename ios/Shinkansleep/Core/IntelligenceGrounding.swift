@@ -204,7 +204,7 @@ enum SlotRenderer {
         case .text(let text):
             return text
         case .line(let line):
-            return japanese ? line.japaneseName : line.englishName
+            return japanese ? line.japaneseFullName : line.fullName
         }
     }
 
@@ -372,13 +372,20 @@ enum EntityExtractor {
             }
         }
 
-        for line in ShinkansenLine.allCases {
+        for line in ShinkansenLine.allCases where line.isShinkansen {
             let en = NSRegularExpression.escapedPattern(for: TicketTextParser.normalize(line.englishName).lowercased())
             let enPlain = en.replacingOccurrences(of: "'", with: "")
             for pattern in Set([en, enPlain]) {
                 add("(?<![a-z])" + pattern + #"\s+(?:shinkansen|line)(?![a-z])"#, .line(line))
             }
             add(line.japaneseName + "(?:新幹線|線)", .line(line))
+        }
+        // Commuter lines by their full names ("yamanote line", "山手線"). The JR Tōkaidō Line
+        // is left out: "Tokaido line" / "東海道線" already mean the Tōkaidō Shinkansen here.
+        for line in ShinkansenLine.allCases where !line.isShinkansen && line != .tokaidoLine {
+            let en = NSRegularExpression.escapedPattern(for: TicketTextParser.normalize(line.fullName).lowercased())
+            add("(?<![a-z])" + en + "(?![a-z])", .line(line))
+            add(NSRegularExpression.escapedPattern(for: line.japaneseName), .line(line))
         }
         for service in TicketTextParser.services {
             add("(?<![a-z])" + service.english.lowercased() + "(?![a-z])", .train(service.english))

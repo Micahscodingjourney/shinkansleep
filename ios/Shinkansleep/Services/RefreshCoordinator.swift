@@ -303,7 +303,7 @@ final class RefreshCoordinator {
             guard let delay = delayMinutes(decision, status) else { return nil }
             return "\(plan.line.trainName) \(delay) min late"
         case .suspended:
-            return "\(plan.line.englishName) Shinkansen suspended"
+            return "\(plan.line.fullName) suspended"
         case .onTime, .noData, .stale, .belowThreshold:
             return nil
         }
@@ -340,7 +340,7 @@ final class RefreshCoordinator {
         let time = occurrence.formatted(date: .omitted, time: .shortened)
         let detail = status?.message.map { " (\($0))" } ?? ""
         await NotificationService.post(
-            title: "\(plan.line.englishName) Shinkansen suspended",
+            title: "\(plan.line.fullName) suspended",
             body: "Your alarm stays at \(time). Check your route before you leave\(detail).",
             identifier: "suspended-\(plan.id.uuidString)"
         )

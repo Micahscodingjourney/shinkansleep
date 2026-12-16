@@ -114,7 +114,7 @@ private struct IdeaPage: View {
     var body: some View {
         OnboardingPage(
             title: "Your train is late?\nSleep in. 😴",
-            message: "Shinkansleep sets your alarm for your Shinkansen. When the train is confirmed late, your alarm moves later — never past the time you need to still catch it."
+            message: "Shinkansleep sets your alarm for your Shinkansen, JR line or Tokyo subway. When the train is confirmed late, your alarm moves later — never past the time you need to still catch it."
         ) {
             HStack(spacing: 0) {
                 GustView(direction: .right, intensity: 0.7)

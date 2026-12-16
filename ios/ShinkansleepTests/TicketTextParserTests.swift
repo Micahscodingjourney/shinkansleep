@@ -238,6 +238,6 @@ struct TicketDraftTests {
         #expect(Set(TicketTextParser.services.map(\.english)).count == 19)
         #expect(Set(TicketTextParser.stations.map(\.japanese)).count == TicketTextParser.stations.count)
         let linesWithStations = Set(TicketTextParser.stations.flatMap(\.lines))
-        #expect(linesWithStations == Set(ShinkansenLine.allCases))
+        #expect(linesWithStations == Set(ShinkansenLine.allCases.filter(\.isShinkansen)))
     }
 }

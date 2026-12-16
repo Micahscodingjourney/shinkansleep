@@ -38,7 +38,7 @@ struct NextAlarmCard: View {
             if let next {
                 content(for: next)
             } else {
-                Text("Add your Shinkansen and sleep in when it runs late.")
+                Text("Add your train and sleep in when it runs late.")
                     .font(.system(.title3, design: .rounded, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 Button("Add my train", systemImage: "plus", action: onAddTrain)
@@ -94,7 +94,7 @@ struct NextAlarmCard: View {
     private func reasonText(_ next: NextAlarm) -> String {
         switch next.decision?.reason {
         case .suspended:
-            String(localized: "\(next.plan.line.englishName) Shinkansen is suspended — alarm stays at your normal time. Check your route.")
+            String(localized: "\(next.plan.line.fullName) is suspended — alarm stays at your normal time. Check your route.")
         case .belowThreshold:
             String(localized: "Small delay reported — not enough to change your alarm.")
         case .stale, .noData, nil:

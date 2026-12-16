@@ -20,7 +20,7 @@ struct LineBoardWidget: Widget {
                 .widgetURL(PlatformLink.status)
         }
         .configurationDisplayName("Line board")
-        .description("Live status of your Shinkansen lines and your next alarm.")
+        .description("Live status of your train lines and your next alarm.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

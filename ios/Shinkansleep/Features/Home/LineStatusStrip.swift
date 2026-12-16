@@ -78,9 +78,13 @@ struct LineStatusChip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Circle()
-                    .fill(line.color)
-                    .frame(width: 10, height: 10)
+                if let code = line.lineCode {
+                    LineCodeBadge(line: line, code: code)
+                } else {
+                    Circle()
+                        .fill(line.color)
+                        .frame(width: 10, height: 10)
+                }
                 Text(line.englishName)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     .foregroundStyle(Theme.ink)
@@ -105,7 +109,7 @@ struct LineStatusChip: View {
     }
 
     private var accessibilityText: String {
-        var text = "\(line.englishName) Shinkansen: \(kind.label)"
+        var text = "\(line.fullName): \(kind.label)"
         if kind == .delayed, let minutes = status?.delayMinutes { text += ", about \(minutes) minutes" }
         if let message = status?.message, kind != .unknown { text += ". \(message)" }
         return text
