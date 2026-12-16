@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shinkansleep preview</title>
-<meta name="claude:search" content="An interactive phone mock-up of Shinkansleep, an alarm app that lets you sleep longer when your Shinkansen bullet train is delayed. Swipe train cards left or right to send a bullet train whooshing across the screen with smoke, simulate a delay and watch the split-flap alarm clock flip later. Cream app screens inside a phone frame on a night-blue backdrop with Mount Fuji.">
+<meta name="claude:search" content="An interactive phone mock-up of Shinkansleep, an alarm app that lets you sleep longer when your Shinkansen bullet train is delayed. Swipe train cards left or right to send a bullet train whooshing across the screen in a gust of wind, simulate a delay and watch the split-flap alarm clock flip later. Cream app screens inside a phone frame on a night-blue backdrop with Mount Fuji.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -348,7 +348,7 @@ input[type=range]{width:100%;accent-color:var(--green);height:32px}
    </div>
 
    <div class="burst" id="burst" aria-hidden="true"></div>
-   <div class="fx" id="fx"><canvas id="smoke"></canvas></div>
+   <div class="fx" id="fx"><canvas id="wind"></canvas></div>
   </div>
  </div>
 </main>
@@ -413,12 +413,21 @@ function go(v){document.querySelectorAll('.view').forEach(s=>{if(s.id==='setting
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 
 // pass-by
-const fx=$('fx'),cv=$('smoke'),cx=cv.getContext('2d');let parts=[],running=false;
+const fx=$('fx'),cv=$('wind'),cx=cv.getContext('2d');let parts=[],running=false;
 function sizeCv(){const r=fx.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+// a gust of wind: a wavy air streak trailing toward s (-1 left, 1 right), optionally curling up at the end
+function gust(x,y,len,s,curl,a,th){
+ if(a<.01)return;const amp=len*.08;cx.beginPath();cx.moveTo(x,y);let ex=x,ey=y;
+ for(let i=1;i<=14;i++){const u=i/14;ex=x+s*len*u;ey=y-amp*Math.sin(u*Math.PI*1.6);cx.lineTo(ex,ey)}
+ if(curl){const r=Math.max(len*.13,th*2),cy=ey-r;for(let i=1;i<=24;i++){const q=i/24*Math.PI*1.7,rad=r*(1-q/(Math.PI*2.6));cx.lineTo(ex+s*rad*Math.sin(q),cy+rad*Math.cos(q))}}
+ cx.lineCap=cx.lineJoin='round';
+ cx.strokeStyle=`rgba(255,255,255,${a*.45})`;cx.lineWidth=th*2.6;cx.stroke();
+ cx.strokeStyle=`rgba(148,179,217,${a})`;cx.lineWidth=th;cx.stroke();
+}
 function loop(){
  const r=fx.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);
  parts=parts.filter(p=>p.life<1);
- for(const p of parts){p.life+=p.v;p.x+=p.dx;p.y+=p.dy;p.dx*=.96;const a=(1-p.life)*.55;cx.fillStyle=`rgba(${p.g},${p.g},${p.g+8},${a})`;cx.beginPath();cx.arc(p.x,p.y,p.r*(1+p.life*2.2),0,7);cx.fill()}
+ for(const p of parts){p.life+=p.v;p.x+=p.dx;p.dx*=.97;const e=1-(1-p.life)**2;gust(p.x,p.y-e*4,p.len*(.35+.9*e),p.s,p.curl,Math.min(p.life/.08,1)*(1-p.life)**1.3*.9,p.th)}
  if(parts.length||running) requestAnimationFrame(loop);
 }
 function passBy(dir){
@@ -438,7 +447,7 @@ function passBy(dir){
  const t0=performance.now();
  (function emit(){const k=(performance.now()-t0)/900;if(k>1){running=false;return}
   const m=new DOMMatrix(getComputedStyle(el).transform).m41;const tail=dir>0?m+10:m+w-10;
-  for(let i=0;i<3;i++)parts.push({x:tail,y:y+w*0.09+Math.random()*w*.12,dx:-dir*(1+Math.random()*2),dy:-(Math.random()*.6),r:6+Math.random()*10,life:0,v:.012+Math.random()*.012,g:225+Math.floor(Math.random()*25)});
+  if(Math.random()<.6)parts.push({x:tail,y:y+w*0.03+Math.random()*w*.15,dx:-dir*(2+Math.random()*3),s:-dir,len:50+Math.random()*90,curl:Math.random()<.4,th:1.4+Math.random()*1.4,life:0,v:.014+Math.random()*.01});
   requestAnimationFrame(emit)})();
  if(navigator.vibrate)try{navigator.vibrate([10,300,20])}catch(e){}
  $('screen').querySelector('.view:not([hidden])')?.classList.add('shake');setTimeout(()=>document.querySelectorAll('.shake').forEach(e=>e.classList.remove('shake')),500);

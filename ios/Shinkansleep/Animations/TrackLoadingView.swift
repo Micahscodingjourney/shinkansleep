@@ -86,19 +86,23 @@ struct TrackLoadingView: View {
                             Path(roundedRect: CGRect(x: 0, y: railY - 0.5, width: canvasSize.width, height: 2), cornerRadius: 1),
                             with: .color(TrainPalette.rail)
                         )
-                        // A few puffs behind the moving train.
+                        // A few wind streaks behind the moving train.
                         if !frozen {
-                            for i in 0..<4 {
-                                let age = (p * period + Double(i) * 0.12)
+                            for i in 0..<3 {
+                                let age = (p * period + Double(i) * 0.16)
                                     .truncatingRemainder(dividingBy: 0.5) / 0.5
-                                let cx = x - CGFloat(age) * 26 - CGFloat(i) * 4
-                                let cy = trainTop + trainH * 0.55 - CGFloat(age) * trainH * 0.35
-                                SmokePainter.puff(
+                                let len = trainH * CGFloat(0.8 + 1.2 * age)
+                                WindPainter.gust(
                                     in: &context,
-                                    center: CGPoint(x: cx, y: cy),
-                                    radius: trainH * CGFloat(0.12 + 0.22 * age),
-                                    opacity: (1 - age) * 0.7,
-                                    tone: 0.86
+                                    center: CGPoint(
+                                        x: x - CGFloat(age) * 18 - len / 2 - 2,
+                                        y: trainTop + trainH * (0.25 + 0.25 * CGFloat(i))
+                                    ),
+                                    length: len,
+                                    thickness: 1.2,
+                                    opacity: (1 - age) * 0.8,
+                                    trail: .left,
+                                    curl: i == 1
                                 )
                             }
                         }
