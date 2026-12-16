@@ -1,10 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { JrEastKantoProvider, normalizeName, parseJrEastKantoHtml } from "../src/providers/jreastKanto.js";
+import {
+  certificateBand,
+  JrEastKantoProvider,
+  normalizeName,
+  parseDelayCertificate,
+  parseJrEastKantoHtml,
+} from "../src/providers/jreastKanto.js";
 import { JR_EAST_KANTO_LINES } from "../src/types.js";
 
 const at = new Date("2026-12-16T05:20:00Z");
 const fixture = readFileSync(new URL("./fixtures/jreast-kanto.html", import.meta.url), "utf8");
+const tokaidoPage = readFileSync(new URL("./fixtures/jreast-line-tokaido.html", import.meta.url), "utf8");
 const byLine = (html: string) => Object.fromEntries(parseJrEastKantoHtml(html, at).map((s) => [s.line, s]));
 
 const row = (name: string, cls: string, text: string) =>
@@ -80,7 +87,7 @@ describe("JrEastKantoProvider", () => {
     let seen: { url: string; ua?: string } | null = null;
     const p = new JrEastKantoProvider(
       async (url, init) => {
-        seen = { url, ua: (init?.headers as Record<string, string>)["User-Agent"] };
+        seen ??= { url, ua: (init?.headers as Record<string, string>)["User-Agent"] };
         return new Response(fixture, { status: 200 });
       },
       undefined,
@@ -95,5 +102,67 @@ describe("JrEastKantoProvider", () => {
   it("throws on HTTP errors so the aggregator can fail safe", async () => {
     const p = new JrEastKantoProvider(async () => new Response("denied", { status: 403 }));
     await expect(p.fetchStatuses()).rejects.toThrow(/403/);
+  });
+});
+
+// Trimmed real line page captured with the overview above: today's certificate row is
+// "-" (first train–7), 20分 (7–10), 30分 (10–16), 準備中, 準備中.
+describe("delay certificate", () => {
+  const jst = (hhmm: string) => new Date(`2026-12-16T${hhmm}:00+09:00`);
+
+  it("maps Japan time to the certificate's time band", () => {
+    expect(certificateBand(jst("05:30"))).toBe(0);
+    expect(certificateBand(jst("07:00"))).toBe(1);
+    expect(certificateBand(jst("14:20"))).toBe(2);
+    expect(certificateBand(jst("18:00"))).toBe(3);
+    expect(certificateBand(jst("23:10"))).toBe(4);
+    expect(certificateBand(jst("01:00"))).toBe(4);
+  });
+
+  it("reads the current band's minutes", () => {
+    expect(parseDelayCertificate(tokaidoPage, jst("14:20"))).toBe(30);
+    expect(parseDelayCertificate(tokaidoPage, jst("08:00"))).toBe(20);
+  });
+
+  it("returns null for no certificate, not issued yet, or no table", () => {
+    expect(parseDelayCertificate(tokaidoPage, jst("06:00"))).toBeNull(); // "-"
+    expect(parseDelayCertificate(tokaidoPage, jst("17:00"))).toBeNull(); // 準備中
+    expect(parseDelayCertificate("<html><body>maintenance</body></html>", jst("08:00"))).toBeNull();
+  });
+
+  it("reads 61分以上 as 61", () => {
+    const html = tokaidoPage.replace(/30分/, "61分以上");
+    expect(parseDelayCertificate(html, jst("14:20"))).toBe(61);
+  });
+
+  it("provider fills minutes for delayed lines from their line pages only", async () => {
+    const urls: string[] = [];
+    const p = new JrEastKantoProvider(
+      async (url) => {
+        urls.push(url);
+        return new Response(url.includes("line.aspx") ? tokaidoPage : fixture, { status: 200 });
+      },
+      undefined,
+      () => at,
+    );
+    const s = Object.fromEntries((await p.fetchStatuses()).map((x) => [x.line, x]));
+    expect(s.tokaidoLine).toMatchObject({ kind: "delayed", delayMinutes: 30 });
+    expect(s.tokaidoLine!.message).toMatch(/delay certificate/);
+    expect(s.yamanote).toMatchObject({ kind: "normal", delayMinutes: null });
+    const pages = urls.filter((u) => u.includes("line.aspx")).sort();
+    expect(pages).toEqual([
+      "https://traininfo.jreast.co.jp/train_info/line.aspx?gid=1&lineid=keihin-tohokuline",
+      "https://traininfo.jreast.co.jp/train_info/line.aspx?gid=1&lineid=tokaidoline",
+    ]);
+  });
+
+  it("a failing line page leaves minutes unknown but keeps the status", async () => {
+    const p = new JrEastKantoProvider(
+      async (url) => (url.includes("line.aspx") ? new Response("no", { status: 500 }) : new Response(fixture, { status: 200 })),
+      undefined,
+      () => at,
+    );
+    const s = Object.fromEntries((await p.fetchStatuses()).map((x) => [x.line, x]));
+    expect(s.tokaidoLine).toMatchObject({ kind: "delayed", delayMinutes: null });
   });
 });
