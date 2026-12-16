@@ -1,0 +1,47 @@
+{
+ "key": "29b1f690d2b1b9e73c55356f",
+ "model": "claude-opus-5-5",
+ "producer": "simulated",
+ "recordedAt": "2026-12-15T21:32:45.130Z",
+ "response": {
+  "id": "msg_sim_0",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_0_0",
+    "name": "get_line_status",
+    "input": {
+     "line": "yamagata"
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_0_1",
+    "name": "get_recent_notices",
+    "input": {
+     "line": "yamagata",
+     "hours": 6
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_0_2",
+    "name": "list_options",
+    "input": {
+     "line": "yamagata"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 2500,
+   "output_tokens": 180,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 2100
+  }
+ }
+}

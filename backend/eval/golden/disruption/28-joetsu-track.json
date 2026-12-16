@@ -1,0 +1,21 @@
+{
+  "id": "joetsu-track",
+  "line": "joetsu",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "suspended",
+    "delayMinutes": null,
+    "message": "長岡駅付近でのレールの不具合の影響で、高崎〜新潟駅間で運転を見合わせています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "track",
+    "forbiddenClaims": [
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

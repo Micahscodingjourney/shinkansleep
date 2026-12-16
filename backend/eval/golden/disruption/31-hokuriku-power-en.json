@@ -1,0 +1,21 @@
+{
+  "id": "hokuriku-power-en",
+  "line": "hokuriku",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "suspended",
+    "delayMinutes": null,
+    "message": "Service between Nagano and Kanazawa is suspended due to an overhead wire problem and power outage."
+  },
+  "notices": [],
+  "expected": {
+    "cause": "power",
+    "forbiddenClaims": [
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

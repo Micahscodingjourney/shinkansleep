@@ -21,6 +21,8 @@ final class AppServices {
     let refresh: RefreshCoordinator
     let push: PushService
     let weather: WeatherService
+    /// Widgets, Live Activity, Control Center, Focus, calendar and location (all opt-in).
+    let platform: PlatformServices
 
     @ObservationIgnored private var started = false
 
@@ -42,13 +44,19 @@ final class AppServices {
         self.refresh = refresh
         self.push = push
         self.weather = WeatherService(defaults: defaults)
+        let platform = PlatformServices(settings: settings, planStore: planStore, statusCache: statusCache,
+                                        alarms: alarms, refresh: refresh, defaults: defaults,
+                                        isScreenshotRun: screenshots)
+        self.platform = platform
 
         // After every refresh: queue the next BG refresh and tell the backend our wake times.
-        refresh.onRefreshFinished = { [weak alarms, weak push] in
+        refresh.onRefreshFinished = { [weak alarms, weak push, weak platform] in
             guard let alarms, let push else { return }
             // Screenshot runs schedule no background work (PushService skips them too).
             guard !screenshots else { return }
             BackgroundRefresh.scheduleNext(before: BackgroundRefresh.referenceWake(from: Array(alarms.scheduled.values)))
+            // Widgets, Live Activity and location hints follow every decision.
+            await platform?.refreshFinished()
             await push.syncRegistration()
         }
         // An alarm rang and was stopped → schedule the plan's next occurrence.
@@ -62,9 +70,14 @@ final class AppServices {
     func start() {
         guard !started else { return }
         started = true
+        IntelligenceCoordinator.shared.attach(to: self)
+        ExperienceStore.shared.attach(to: self)
         alarms.refreshAuthorization()
         alarms.startObserving()
-        Task { await refresh.refresh(trigger: .launch) }
+        Task {
+            await platform.consumePendingRequests()
+            await refresh.refresh(trigger: .launch)
+        }
         Task { await weather.refresh() }
     }
 

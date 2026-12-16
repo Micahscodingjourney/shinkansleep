@@ -25,16 +25,27 @@ struct HomeView: View {
     @Binding var settingsReveal: SettingsReveal
 
     @Environment(AppServices.self) private var services
+    @Environment(ExperienceStore.self) private var experience
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var editorTarget: EditorTarget?
     @State private var passBy = PassByState()
+    @State private var showAsk = false
+    /// "My journey" (sleep bank, badges, trains), full screen.
+    @State private var collectionTab: CollectionTab?
+    /// Speed lines behind a passing train (0 = none).
+    @State private var speedLines: Double = 0
     /// Re-read every minute so Auto flips between day and night on time.
     @State private var sceneNow = Date.now
 
     private var sceneAppearance: SceneAppearance {
         services.settings.sceneMode.appearance(at: sceneNow)
+    }
+
+    /// True during the 10-minute sunrise before the next alarm: text sits on a dark sky.
+    private var isSunrise: Bool {
+        HomeBackdrop.showsSunrise(nextAlarm: nextAlarm?.record.fireDate, now: sceneNow)
     }
 
     /// Snow, rain or heat from Tokyo's live weather (or the effect picked in Settings).
@@ -60,6 +71,14 @@ struct HomeView: View {
                                 fetchError: services.refresh.lastFetchError,
                                 demo: services.settings.demoDelayEnabled)
 
+                MorningCards()
+
+                SleepBankCard { collectionTab = .sleep }
+
+                LiveCards(reportLine: reportLine) { line in
+                    experience.reportRequest = line
+                }
+
                 plansSection
             }
             .padding(.horizontal, 20)
@@ -68,12 +87,22 @@ struct HomeView: View {
         }
         .scrollIndicators(.hidden)
         .background {
-            // No painted moon: the Settings button is the moon.
-            SceneBackground(appearance: sceneAppearance, showsMoon: false, weather: weatherEffect)
+            // No painted moon: the Settings button is the moon. Weather shaders, parallax,
+            // speed lines and the pre-alarm sunrise live in HomeBackdrop.
+            HomeBackdrop(appearance: sceneAppearance, weather: weatherEffect,
+                         nextAlarm: nextAlarm?.record.fireDate, now: sceneNow,
+                         speedLines: speedLines, speedDirection: passBy.direction)
                 .ignoresSafeArea()
         }
-        .environment(\.sceneIsNight, sceneAppearance.isNight)
-        .toolbarColorScheme(sceneAppearance.isNight ? .dark : nil, for: .navigationBar)
+        .environment(\.sceneIsNight, sceneAppearance.isNight || isSunrise)
+        .toolbarColorScheme(sceneAppearance.isNight || isSunrise ? .dark : nil, for: .navigationBar)
+        .task(id: passBy.count) {
+            // A short streak of speed lines while the train rushes past.
+            guard passBy.count > 0, !reduceMotion else { return }
+            speedLines = 0.8
+            try? await Task.sleep(for: .seconds(0.7))
+            speedLines = 0
+        }
         .task {
             // App Store screenshots (`-openEditor`): show the editor for the first train.
             guard ScreenshotMode.isActive, ScreenshotMode.flag("openEditor"),
@@ -92,7 +121,11 @@ struct HomeView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { sceneNow = .now }
+            if phase == .active {
+                sceneNow = .now
+                IntelligenceCoordinator.shared.appBecameActive()
+                experience.appBecameActive()
+            }
         }
         .refreshable {
             await services.refresh.refresh(trigger: .manual)
@@ -125,7 +158,25 @@ struct HomeView: View {
                 }
                 .accessibilityLabel("Add a train")
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    collectionTab = .trains
+                } label: {
+                    Image(systemName: "tram.circle")
+                }
+                .accessibilityLabel("My trains and badges")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showAsk = true
+                } label: {
+                    Image(systemName: "bubble.left.and.text.bubble.right")
+                }
+                .accessibilityLabel("Ask Shinkansleep")
+            }
         }
+        .sheet(isPresented: $showAsk) { AskSheet() }
+        .modifier(HomeExperiencePresentation(collectionTab: $collectionTab))
         .sheet(item: $editorTarget) { target in
             NavigationStack {
                 AlarmEditorView(existing: target.plan) { _ in
@@ -169,6 +220,7 @@ struct HomeView: View {
                 .accessibilityIdentifier("planCard")
                 .contextMenu {
                     Button("Edit", systemImage: "pencil") { editorTarget = .edit(plan) }
+                    ShareLineButton(plan: plan)
                     Button("Delete", systemImage: "trash", role: .destructive) {
                         Task { await services.delete(planID: plan.id) }
                     }
@@ -197,11 +249,55 @@ struct HomeView: View {
             .min { $0.record.fireDate < $1.record.fireDate }
     }
 
+    /// The line to offer rider reports for: the next alarm's line from 30 min before the alarm
+    /// until 2 h after it, or any watched line that is disrupted right now.
+    private var reportLine: ShinkansenLine? {
+        if let next = nextAlarm {
+            let start = next.record.fireDate.addingTimeInterval(-30 * 60)
+            if sceneNow >= start { return next.plan.line }
+        }
+        if let morning = experience.journal.latestMorning(now: sceneNow) { return morning.line }
+        return experience.watchedLines().first { line in
+            guard let kind = services.statusCache.status(for: line)?.kind else { return false }
+            return kind == .delayed || kind == .suspended
+        }
+    }
+
     /// Lines the user cares about (from plans); falls back to a few popular lines.
     private var watchedLines: [ShinkansenLine] {
         let fromPlans = services.planStore.plans.map(\.line)
         let unique = ShinkansenLine.allCases.filter { fromPlans.contains($0) }
         return unique.isEmpty ? [.tohoku, .tokaido, .hokuriku] : unique
+    }
+}
+
+// MARK: - Experience sheets
+
+/// "My journey", rider reports, buddy invites and badge celebrations (kept out of
+/// HomeView.body to keep its type-checking fast).
+private struct HomeExperiencePresentation: ViewModifier {
+    @Binding var collectionTab: CollectionTab?
+    @Environment(ExperienceStore.self) private var experience
+
+    func body(content: Content) -> some View {
+        @Bindable var experience = experience
+        content
+            .fullScreenCover(item: $collectionTab) { tab in
+                CollectionView(tab: tab)
+            }
+            .sheet(item: $experience.reportRequest) { line in
+                CrowdReportSheet(line: line)
+            }
+            .sheet(item: $experience.incomingBuddy) { buddy in
+                BuddyInviteSheet(buddy: buddy)
+            }
+            .overlay {
+                if let badge = experience.celebration {
+                    BadgeCelebration(badge: badge) { experience.dismissCelebration() }
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeInOut(duration: 0.3), value: experience.celebration)
     }
 }
 
@@ -256,4 +352,6 @@ private struct EmptyPlansView: View {
     @Previewable @State var reveal = SettingsReveal()
     NavigationStack { HomeView(settingsReveal: $reveal) }
         .environment(AppServices.shared)
+        .environment(IntelligenceCoordinator.shared)
+        .environment(ExperienceStore.shared)
 }

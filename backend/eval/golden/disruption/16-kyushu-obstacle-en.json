@@ -1,0 +1,24 @@
+{
+  "id": "kyushu-obstacle-en",
+  "line": "kyushu",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 30,
+    "message": "A fallen tree was found on the track near Shin-Yatsushiro. Trains are delayed by about 30 minutes."
+  },
+  "notices": [],
+  "expected": {
+    "cause": "obstacle",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

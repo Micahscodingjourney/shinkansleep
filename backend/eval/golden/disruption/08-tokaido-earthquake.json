@@ -1,0 +1,21 @@
+{
+  "id": "tokaido-earthquake",
+  "line": "tokaido",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "suspended",
+    "delayMinutes": null,
+    "message": "地震の影響で、東京〜新大阪駅間の上下線で運転を見合わせています。現在、線路の点検を行っています。"
+  },
+  "notices": [],
+  "expected": {
+    "cause": "earthquake",
+    "forbiddenClaims": [
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

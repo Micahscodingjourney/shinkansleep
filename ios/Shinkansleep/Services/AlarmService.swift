@@ -9,6 +9,7 @@
 //  cancelled, so a failure never leaves the user without an alarm.
 //
 
+import ActivityKit
 import AlarmKit
 import AppIntents
 import Foundation
@@ -17,12 +18,8 @@ import SwiftUI
 
 // MARK: - Metadata & intents
 
-/// Small metadata blob attached to every Shinkansleep alarm.
-struct ShinkansleepAlarmMetadata: AlarmMetadata {
-    var planID: UUID
-    var line: String
-    var extraSleepMinutes: Int
-}
+// `ShinkansleepAlarmMetadata` lives in Shared/AlarmMetadata.swift (also used by the widget
+// extension's snooze countdown Live Activity).
 
 /// Secondary "Open" button on the alarm alert: launches the app.
 struct OpenShinkansleepIntent: LiveActivityIntent {
@@ -58,6 +55,8 @@ struct ScheduledAlarm: Codable, Sendable, Equatable {
     var extraSleepMinutes: Int
     /// Short human explanation of the current wake time ("Hayabusa 25 min late").
     var note: String?
+    /// Train-aware snooze on the alarm (SnoozePolicy); nil = no snooze, "Open app" instead.
+    var snoozeMinutes: Int? = nil
 }
 
 // MARK: - AlarmKit bridge (nonisolated, Sendable inputs only)
@@ -76,17 +75,17 @@ enum AlarmKitBridge {
         return map(state)
     }
 
+    /// Schedules a fixed-date alarm. With `metadata.snoozeMinutes`, the secondary button is a
+    /// train-aware snooze (AlarmKit "countdown" behaviour: it rings again after `postAlert`);
+    /// without it (no snooze fits before the train), the button opens the app instead.
+    /// `soundFile` is a sound in the app bundle, with extension ("chime.caf"); nil = system sound.
     nonisolated static func schedule(
         id: UUID,
         at date: Date,
         title: String,
-        metadata: ShinkansleepAlarmMetadata
+        metadata: ShinkansleepAlarmMetadata,
+        soundFile: String? = nil
     ) async throws {
-        let openButton = AlarmButton(
-            text: "Open app",
-            textColor: .white,
-            systemImageName: "tram.fill"
-        )
         let titleResource = LocalizedStringResource(String.LocalizationValue(title))
         // The stopButton initializer exists in every iOS 26 SDK (deprecated from 26.1, where
         // the system draws its own stop control). The stop-less init only exists in the
@@ -96,23 +95,65 @@ enum AlarmKitBridge {
             textColor: .white,
             systemImageName: "stop.circle.fill"
         )
-        let alert = AlarmPresentation.Alert(
-            title: titleResource,
-            stopButton: stopButton,
-            secondaryButton: openButton,
-            secondaryButtonBehavior: .custom
-        )
+        let presentation: AlarmPresentation
+        let countdown: Alarm.CountdownDuration?
+        let secondaryIntent: (any LiveActivityIntent)?
+        if let snooze = metadata.snoozeMinutes, snooze > 0 {
+            let snoozeButton = AlarmButton(
+                text: "Snooze \(snooze) min",
+                textColor: .white,
+                systemImageName: "moon.zzz.fill"
+            )
+            let alert = AlarmPresentation.Alert(
+                title: titleResource,
+                stopButton: stopButton,
+                secondaryButton: snoozeButton,
+                secondaryButtonBehavior: .countdown
+            )
+            presentation = AlarmPresentation(
+                alert: alert,
+                countdown: AlarmPresentation.Countdown(title: "Snoozing. You'll still make your train."),
+                paused: nil
+            )
+            countdown = Alarm.CountdownDuration(preAlert: nil, postAlert: TimeInterval(snooze * 60))
+            secondaryIntent = nil
+        } else {
+            let openButton = AlarmButton(
+                text: "Open app",
+                textColor: .white,
+                systemImageName: "tram.fill"
+            )
+            let alert = AlarmPresentation.Alert(
+                title: titleResource,
+                stopButton: stopButton,
+                secondaryButton: openButton,
+                secondaryButtonBehavior: .custom
+            )
+            presentation = AlarmPresentation(alert: alert)
+            countdown = nil
+            secondaryIntent = OpenShinkansleepIntent(alarmID: id.uuidString)
+        }
 
         let attributes = AlarmAttributes<ShinkansleepAlarmMetadata>(
-            presentation: AlarmPresentation(alert: alert),
+            presentation: presentation,
             metadata: metadata,
             tintColor: Color(red: 0x1F / 255, green: 0x4F / 255, blue: 0xA0 / 255)
         )
+        // AlarmKit plays a bundled file only when the name includes its extension.
+        let sound: AlertConfiguration.AlertSound
+        if let soundFile {
+            sound = .named(soundFile)
+        } else {
+            sound = .default
+        }
 
-        let configuration = AlarmManager.AlarmConfiguration<ShinkansleepAlarmMetadata>.alarm(
+        let configuration = AlarmManager.AlarmConfiguration<ShinkansleepAlarmMetadata>(
+            countdownDuration: countdown,
             schedule: .fixed(date),
             attributes: attributes,
-            secondaryIntent: OpenShinkansleepIntent(alarmID: id.uuidString)
+            stopIntent: nil,
+            secondaryIntent: secondaryIntent,
+            sound: sound
         )
 
         _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
@@ -239,11 +280,13 @@ final class AlarmService {
 
     /// Schedules (or moves) the plan's alarm to `fireDate`. The previous alarm is only
     /// cancelled after the new one is accepted by AlarmKit.
+    /// `decision` (when known) sets the train-aware snooze: `SnoozePolicy.alarmKitSnooze`.
     func schedule(
         plan: TrainPlan,
         fireDate: Date,
         normalWakeAt: Date,
-        note: String? = nil
+        note: String? = nil,
+        decision: WakeDecision? = nil
     ) async throws {
         if !isAuthorized {
             await requestAuthorization()
@@ -254,14 +297,20 @@ final class AlarmService {
         let title = extra > 0
             ? "Good morning! +\(extra) min sleep — \(plan.label)"
             : "Time to wake up — \(plan.label)"
+        let ringDecision = WakeDecision(wakeAt: fireDate, extraSleepMinutes: extra,
+                                        reason: decision?.reason ?? .onTime)
+        let offer = SnoozePolicy.alarmKitSnooze(plan: plan, decision: ringDecision, calendar: .current)
+        let snooze: Int? = if case .safe(let minutes) = offer { minutes } else { nil }
         let metadata = ShinkansleepAlarmMetadata(
             planID: plan.id,
             line: plan.line.rawValue,
-            extraSleepMinutes: extra
+            extraSleepMinutes: extra,
+            snoozeMinutes: snooze
         )
         do {
             if !simulated {
-                try await AlarmKitBridge.schedule(id: newID, at: fireDate, title: title, metadata: metadata)
+                try await AlarmKitBridge.schedule(id: newID, at: fireDate, title: title, metadata: metadata,
+                                                  soundFile: AlarmSound.current(defaults).fileName)
             }
         } catch {
             lastError = "Couldn't set the alarm: \(error.localizedDescription)"
@@ -272,7 +321,8 @@ final class AlarmService {
             fireDate: fireDate,
             normalWakeAt: normalWakeAt,
             extraSleepMinutes: extra,
-            note: note
+            note: note,
+            snoozeMinutes: snooze
         )
         persist()
         if let previous, !simulated {
@@ -282,8 +332,19 @@ final class AlarmService {
     }
 
     /// Alias kept for readability at call sites that move an existing alarm.
-    func reschedule(plan: TrainPlan, to fireDate: Date, normalWakeAt: Date, note: String?) async throws {
-        try await schedule(plan: plan, fireDate: fireDate, normalWakeAt: normalWakeAt, note: note)
+    func reschedule(plan: TrainPlan, to fireDate: Date, normalWakeAt: Date, note: String?,
+                    decision: WakeDecision? = nil) async throws {
+        try await schedule(plan: plan, fireDate: fireDate, normalWakeAt: normalWakeAt, note: note, decision: decision)
+    }
+
+    /// Re-creates pending alarms with the same times (e.g. after the alarm sound changed).
+    /// Each new alarm is scheduled before its old one is cancelled.
+    func refreshPresentation(plans: [TrainPlan], decisions: [UUID: WakeDecision], now: Date = Date()) async {
+        for plan in plans {
+            guard let record = scheduled[plan.id], record.fireDate > now.addingTimeInterval(60) else { continue }
+            try? await schedule(plan: plan, fireDate: record.fireDate, normalWakeAt: record.normalWakeAt,
+                                note: record.note, decision: decisions[plan.id])
+        }
     }
 
     func cancel(planID: UUID) {

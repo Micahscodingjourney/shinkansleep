@@ -1,0 +1,21 @@
+{
+  "id": "kyushu-earthquake-en",
+  "line": "kyushu",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "suspended",
+    "delayMinutes": null,
+    "message": "An earthquake occurred. Service is suspended while we carry out safety checks of the track."
+  },
+  "notices": [],
+  "expected": {
+    "cause": "earthquake",
+    "forbiddenClaims": [
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}

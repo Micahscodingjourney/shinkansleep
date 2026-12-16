@@ -1,0 +1,91 @@
+[
+ {
+  "latitude": 35.68,
+  "longitude": 139.76,
+  "generationtime_ms": 0.0814199447631836,
+  "utc_offset_seconds": 0,
+  "timezone": "GMT",
+  "timezone_abbreviation": "GMT",
+  "elevation": 40.0,
+  "current_units": {
+   "time": "iso8601",
+   "interval": "seconds",
+   "temperature_2m": "°C",
+   "precipitation": "mm",
+   "snowfall": "cm",
+   "wind_speed_10m": "km/h",
+   "wind_gusts_10m": "km/h",
+   "weather_code": "wmo code"
+  },
+  "current": {
+   "time": "2026-12-15T06:00",
+   "interval": 900,
+   "temperature_2m": 8.4,
+   "precipitation": 0.0,
+   "snowfall": 0.0,
+   "wind_speed_10m": 11.2,
+   "wind_gusts_10m": 24.5,
+   "weather_code": 2
+  }
+ },
+ {
+  "latitude": 35.17,
+  "longitude": 136.875,
+  "generationtime_ms": 0.0814199447631836,
+  "utc_offset_seconds": 0,
+  "timezone": "GMT",
+  "timezone_abbreviation": "GMT",
+  "elevation": 15.0,
+  "current_units": {
+   "time": "iso8601",
+   "interval": "seconds",
+   "temperature_2m": "°C",
+   "precipitation": "mm",
+   "snowfall": "cm",
+   "wind_speed_10m": "km/h",
+   "wind_gusts_10m": "km/h",
+   "weather_code": "wmo code"
+  },
+  "current": {
+   "time": "2026-12-15T06:00",
+   "interval": 900,
+   "temperature_2m": 6.1,
+   "precipitation": 0.2,
+   "snowfall": 0.0,
+   "wind_speed_10m": 14.8,
+   "wind_gusts_10m": 31.0,
+   "weather_code": 61
+  },
+  "location_id": 1
+ },
+ {
+  "latitude": 43.07,
+  "longitude": 141.35,
+  "generationtime_ms": 0.0814199447631836,
+  "utc_offset_seconds": 0,
+  "timezone": "GMT",
+  "timezone_abbreviation": "GMT",
+  "elevation": 22.0,
+  "current_units": {
+   "time": "iso8601",
+   "interval": "seconds",
+   "temperature_2m": "°C",
+   "precipitation": "mm",
+   "snowfall": "cm",
+   "wind_speed_10m": "km/h",
+   "wind_gusts_10m": "km/h",
+   "weather_code": "wmo code"
+  },
+  "current": {
+   "time": "2026-12-15T06:00",
+   "interval": 900,
+   "temperature_2m": -4.3,
+   "precipitation": 0.6,
+   "snowfall": 0.42,
+   "wind_speed_10m": 22.7,
+   "wind_gusts_10m": 46.1,
+   "weather_code": 73
+  },
+  "location_id": 2
+ }
+]

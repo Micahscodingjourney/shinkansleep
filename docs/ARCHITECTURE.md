@@ -62,6 +62,7 @@ struct TrainPlan: Codable, Sendable, Identifiable, Equatable {
   var prepMinutes: Int                 // time needed from wake to being on the platform
   var maxExtraSleepMinutes: Int        // cap, default 30
   var isEnabled: Bool
+  var arrivalStation: String? = nil    // optional destination; older saved plans decode with nil
 }
 
 struct WakeDecision: Sendable, Equatable {
@@ -128,3 +129,8 @@ Cache results 60 s. Never throw to the client: a failing provider yields `kind: 
 Cream background (#F7F3EA), Shinkansen white (#FFFFFF) with blue stripe (#1F4FA0) and
 accent green (#00A68A, Tohoku/Hayabusa), warning amber, suspended red. Rounded, SF Rounded
 type. Big friendly time display. The train is the mascot.
+
+## AI features
+Design, interfaces, file ownership and eval gates for the AI features (delay prediction, briefing,
+Ask, ticket scan, disruption analyst, smart wake, crowd reports): [`AI.md`](AI.md). The product
+rules above still win: AI output never moves an alarm later on its own.

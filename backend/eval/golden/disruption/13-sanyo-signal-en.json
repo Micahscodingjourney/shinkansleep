@@ -1,0 +1,24 @@
+{
+  "id": "sanyo-signal-en",
+  "line": "sanyo",
+  "now": "2026-12-10T22:30:00Z",
+  "status": {
+    "kind": "delayed",
+    "delayMinutes": 35,
+    "message": "Due to a signal problem at Okayama Station, trains are running up to 35 minutes late."
+  },
+  "notices": [],
+  "expected": {
+    "cause": "signal",
+    "forbiddenClaims": [
+      "suspend",
+      "運転を見合わせ",
+      "運休",
+      "guarantee",
+      "definitely",
+      "必ず",
+      "alarm",
+      "sleep"
+    ]
+  }
+}
