@@ -13,6 +13,9 @@ on:
       - ios/Shinkansleep/App/ScreenshotMode.swift
       - .github/workflows/screenshots.yml
 
+permissions:
+  contents: read
+
 concurrency:
   group: screenshots-${{ github.ref }}
   cancel-in-progress: true

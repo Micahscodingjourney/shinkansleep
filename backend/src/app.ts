@@ -1,9 +1,12 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
 import { z } from "zod";
 import type { Snapshot, StatusAggregator } from "./aggregator.js";
 import { type HistoryRouteDeps, registerHistoryRoutes } from "./history/routes.js";
-import { withTimeout } from "./http/auth.js";
+import { clientIp, withTimeout } from "./http/auth.js";
+import { TokenBucketLimiter } from "./reports/rateLimit.js";
 import { type AiRouteDeps, registerAiRoutes } from "./ai/routes.js";
 import { type ForecastRouteDeps, registerForecastRoutes } from "./ml/routes.js";
 import { registerReportRoutes } from "./reports/routes.js";
@@ -40,6 +43,33 @@ export interface AppDeps {
   forecast?: Omit<ForecastRouteDeps, "now"> | null;
   /** Disruption analyst (/v1/disruptions/:line) and crowd fusion (/v1/crowd/:line). Omitted → 404. */
   ai?: AiRouteDeps | null;
+  /** Abuse limits. Defaults suit one small Render instance; tests can loosen them. */
+  limits?: Partial<AppLimits>;
+}
+
+export interface AppLimits {
+  /** Largest request body accepted, in bytes. Every client payload is well under 16 KB. */
+  maxBodyBytes: number;
+  /** Per-IP budget for all /v1 requests (burst, then refill per second). */
+  apiLimiter: TokenBucketLimiter;
+  /** Per-IP budget for POST /v1/devices, which writes to the device store. */
+  deviceLimiter: TokenBucketLimiter;
+  /** Most push registrations kept in memory; new tokens past this get 503. */
+  maxDevices: number;
+}
+
+export const defaultLimits = (): AppLimits => ({
+  maxBodyBytes: 64 * 1024,
+  // A phone refreshes a handful of endpoints every few minutes; 120 burst, 2/s sustained is plenty.
+  apiLimiter: new TokenBucketLimiter(120, 2),
+  // Registrations happen when plans change: burst 20, then one per 30 s.
+  deviceLimiter: new TokenBucketLimiter(20, 1 / 30),
+  maxDevices: 100_000,
+});
+
+function tooMany(c: import("hono").Context, wait: number) {
+  c.header("Retry-After", String(wait));
+  return c.json({ error: "rate_limited", retryAfterSec: wait }, 429);
 }
 
 /** Additive, informational field on LineStatus; only present when the line has recent reports. */
@@ -62,9 +92,28 @@ async function withCrowd<T extends LineStatus>(lines: T[], reports: ReportServic
   });
 }
 
-export function createApp({ aggregator, store, now = () => new Date(), supportEmail = null, history = null, reports = null, forecast = null, ai = null }: AppDeps) {
+export function createApp({ aggregator, store, now = () => new Date(), supportEmail = null, history = null, reports = null, forecast = null, ai = null, limits }: AppDeps) {
+  const lim: AppLimits = { ...defaultLimits(), ...limits };
   const app = new Hono();
-  app.use("*", cors());
+  // Standard hardening headers (nosniff, frame deny, HSTS, no referrer leaks...). The HTML pages are
+  // static and inline-styled only, so a strict CSP fits them.
+  app.use(
+    "*",
+    secureHeaders({
+      contentSecurityPolicy: { defaultSrc: ["'none'"], styleSrc: ["'unsafe-inline'"], imgSrc: ["'self'", "data:"], frameAncestors: ["'none'"], baseUri: ["'none'"], formAction: ["'none'"] },
+      strictTransportSecurity: "max-age=31536000; includeSubDomains",
+    }),
+  );
+  // The iOS app does not need CORS; browsers may only read public data, never write or use admin routes.
+  app.use("/v1/*", cors({ origin: "*", allowMethods: ["GET", "HEAD"], credentials: false }));
+  app.use("*", bodyLimit({ maxSize: lim.maxBodyBytes, onError: (c) => c.json({ error: "body_too_large" }, 413) }));
+  // Per-IP budget on the whole API, so no single client can flood the database or the scrapers,
+  // or try many bearer tokens against the cron/admin routes.
+  app.use("/v1/*", async (c, next) => {
+    const wait = lim.apiLimiter.take(`api:${clientIp((n) => c.req.header(n))}`);
+    if (wait) return tooMany(c, wait);
+    return next();
+  });
 
   app.get("/healthz", (c) => c.json({ ok: true }));
 
@@ -87,6 +136,8 @@ export function createApp({ aggregator, store, now = () => new Date(), supportEm
   });
 
   app.post("/v1/devices", async (c) => {
+    const wait = lim.deviceLimiter.take(`dev:${clientIp((n) => c.req.header(n))}`);
+    if (wait) return tooMany(c, wait);
     let body: unknown;
     try {
       body = await c.req.json();
@@ -100,6 +151,7 @@ export function createApp({ aggregator, store, now = () => new Date(), supportEm
     const { apnsToken, plans } = parsed.data;
     const token = apnsToken.toLowerCase();
     if (plans.length === 0) await store.remove(token);
+    else if (!(await store.get(token)) && (await store.size()) >= lim.maxDevices) return c.json({ error: "registrations_full" }, 503);
     else await store.upsert({ apnsToken: token, plans, updatedAt: now().toISOString() });
     return c.body(null, 204);
   });
