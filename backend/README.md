@@ -44,9 +44,9 @@ curl localhost:8787/v1/status/tohoku
 | `DATABASE_URL` | – | Postgres connection string (e.g. Neon/Supabase free tier, include `?sslmode=require`). Enables durable delay history + crowd reports; migrations run at startup. If unset or unreachable the server logs it and keeps history in memory. |
 | `HISTORY_INTERVAL_MS` | `300000` | Delay-history recorder pass interval (min `60000`) |
 | `HISTORY_FILE` | – | Without a database: also append history to this JSONL file and reload it on start (dev only; Render's disk is ephemeral). Unset → memory only (bounded ring buffer, 50 000 rows per table). |
-| `HISTORY_EXPORT_TOKEN` | – | Bearer token for `GET /v1/history/export` (NDJSON for model training). Unset → the endpoint answers 404. |
-| `CRON_TOKEN` | – | Bearer token for `/v1/cron/tick` (runs one recording pass; used by the `History cron` workflow). Unset → 404. |
-| `ADMIN_TOKEN` | – | Bearer token for `POST /v1/admin/retrain` and `GET /v1/admin/model` (nightly `Nightly retrain` workflow). Unset → 404. |
+| `HISTORY_EXPORT_TOKEN` | – | Bearer token (at least 32 characters) for `GET /v1/history/export` (NDJSON for model training). Unset → the endpoint answers 404. |
+| `CRON_TOKEN` | – | Bearer token (at least 32 characters, e.g. `openssl rand -hex 32`; shorter values are refused) for `/v1/cron/tick` (runs one recording pass; used by the `History cron` workflow). Unset → 404. |
+| `ADMIN_TOKEN` | – | Bearer token (at least 32 characters) for `POST /v1/admin/retrain` and `GET /v1/admin/model` (nightly `Nightly retrain` workflow). Unset → 404. |
 | `ANTHROPIC_API_KEY` | – | Enables the Claude disruption analyst (`GET /v1/disruptions/:line`). Unset → the rule-based analyst only. Keep it a Render secret; never commit it. |
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` | Model for the analyst. Opus/Sonnet/Fable models get the server-side refusal fallback. |
 | `AI_MAX_CALLS_PER_HOUR` | `30` | Claude analyses per hour across all lines (token bucket); `0` disables Claude calls. |

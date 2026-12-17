@@ -32,7 +32,20 @@ export interface Config {
   mlTrainDays: number;
 }
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+/** Shared secrets shorter than this are refused: they could be guessed. `openssl rand -hex 32` gives 64. */
+export const MIN_TOKEN_LENGTH = 32;
+
+function secretToken(env: NodeJS.ProcessEnv, name: string, warn: (msg: string) => void): string | null {
+  const v = env[name]?.trim();
+  if (!v) return null;
+  if (v.length < MIN_TOKEN_LENGTH) {
+    warn(`[config] ${name} is shorter than ${MIN_TOKEN_LENGTH} characters, so its endpoints stay off. Generate one with: openssl rand -hex 32`);
+    return null;
+  }
+  return v;
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env, warn: (msg: string) => void = console.warn): Config {
   const { APNS_KEY_ID, APNS_TEAM_ID, APNS_KEY_P8, APNS_BUNDLE_ID, APNS_ENV } = env;
   const apns: ApnsConfig | null =
     APNS_KEY_ID && APNS_TEAM_ID && APNS_KEY_P8
@@ -55,9 +68,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: env.DATABASE_URL?.trim() || null,
     historyIntervalMs: Math.max(60_000, Number(env.HISTORY_INTERVAL_MS) || 5 * 60_000),
     historyFile: env.HISTORY_FILE?.trim() || null,
-    historyExportToken: env.HISTORY_EXPORT_TOKEN?.trim() || null,
-    cronToken: env.CRON_TOKEN?.trim() || null,
-    adminToken: env.ADMIN_TOKEN?.trim() || null,
+    historyExportToken: secretToken(env, "HISTORY_EXPORT_TOKEN", warn),
+    cronToken: secretToken(env, "CRON_TOKEN", warn),
+    adminToken: secretToken(env, "ADMIN_TOKEN", warn),
     anthropicApiKey: env.ANTHROPIC_API_KEY?.trim() || null,
     anthropicModel: env.ANTHROPIC_MODEL?.trim() || "claude-opus-5-5",
     aiMaxCallsPerHour: Math.max(0, Number.isFinite(Number(env.AI_MAX_CALLS_PER_HOUR)) && env.AI_MAX_CALLS_PER_HOUR ? Number(env.AI_MAX_CALLS_PER_HOUR) : 30),
