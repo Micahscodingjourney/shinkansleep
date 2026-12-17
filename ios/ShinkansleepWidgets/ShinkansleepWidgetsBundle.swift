@@ -24,6 +24,7 @@ struct ShinkansleepWidgetsBundle: WidgetBundle {
         BedsideWidget()
         JourneyLiveActivity()
         AlarmSnoozeActivity()
+        NapLiveActivity() // Wave 1 (nap)
         NextTrainControl()
     }
 }
