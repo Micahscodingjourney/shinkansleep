@@ -27,6 +27,10 @@ struct DelayDistribution: Codable, Sendable, Equatable {
     var source: String
     /// Coverage the server promises for its intervals (e.g. 0.9), nil if none.
     var coverage: Double?
+    /// The exact delay in minutes when it is known (set by `known(line:delayMinutes:)`).
+    /// The odds then use this number instead of the bin's representative minutes, so a
+    /// confirmed +25 is never treated as the [15,30) bin's +22 (that would be optimistic).
+    var exactMinutes: Int? = nil
 
     init(line: ShinkansenLine, probabilities: [Double], source: String, coverage: Double? = nil) {
         self.line = line
@@ -43,7 +47,21 @@ struct DelayDistribution: Codable, Sendable, Equatable {
     static func known(line: ShinkansenLine, delayMinutes: Int, source: String = "live") -> DelayDistribution {
         var p = Array(repeating: 0.0, count: binLowerEdges.count)
         p[bin(forMinutes: delayMinutes)] = 1
-        return DelayDistribution(line: line, probabilities: p, source: source)
+        var distribution = DelayDistribution(line: line, probabilities: p, source: source)
+        distribution.exactMinutes = max(0, delayMinutes)
+        return distribution
+    }
+
+    /// Minutes used for bin `index` when combining legs: the exact delay when known,
+    /// otherwise the bin's representative value.
+    func minutes(forBin index: Int) -> Int {
+        exactMinutes ?? Self.binRepresentative[index]
+    }
+
+    /// Mean delay in minutes (exact when known).
+    var expectedMinutes: Double {
+        if let exactMinutes { return Double(exactMinutes) }
+        return zip(probabilities, Self.binRepresentative).reduce(0.0) { $0 + $1.0 * Double($1.1) }
     }
 
     /// Fail-safe default when nothing is known: mostly on time with a fat tail.
@@ -58,6 +76,7 @@ struct DelayDistribution: Codable, Sendable, Equatable {
 
     /// P(delay ≥ minutes), using bin lower edges (conservative within a bin).
     func probability(atLeast minutes: Int) -> Double {
+        if let exactMinutes { return exactMinutes >= minutes ? 1 : 0 }
         var total = 0.0
         for (i, edge) in Self.binLowerEdges.enumerated() {
             let upper = i + 1 < Self.binLowerEdges.count ? Self.binLowerEdges[i + 1] : Int.max
@@ -116,7 +135,6 @@ enum ConnectionOdds {
         guard !legs.isEmpty else {
             return JourneyOdds(pOnTime: 1, legs: [], weakestLeg: nil, expectedArrivalDelayMinutes: 0)
         }
-        let reps = DelayDistribution.binRepresentative
         var legOdds: [LegOdds] = []
         var pAll = 1.0
 
@@ -131,12 +149,12 @@ enum ConnectionOdds {
             var p = 0.0
             for (ia, pa) in a.delay.probabilities.enumerated() where pa > 0 {
                 for (ib, pb) in b.delay.probabilities.enumerated() where pb > 0 {
-                    if reps[ia] - reps[ib] <= margin { p += pa * pb }
+                    if a.delay.minutes(forBin: ia) - b.delay.minutes(forBin: ib) <= margin { p += pa * pb }
                 }
             }
-            p = round2(p)
-            legOdds.append(LegOdds(line: a.line, pMakeConnection: p, slackMinutes: slack))
-            pAll *= p
+            legOdds.append(LegOdds(line: a.line, pMakeConnection: round2(p), slackMinutes: slack))
+            // Multiply the unrounded probabilities: rounding each leg first compounds the error.
+            pAll *= min(1, max(0, p))
         }
 
         // Arrival: last leg's delay vs deadline slack.
@@ -146,7 +164,7 @@ enum ConnectionOdds {
             let buffer = Int((deadline.timeIntervalSince(last.scheduledArrival) / 60).rounded(.down))
             pArrive = buffer < 0 ? 0 : 1 - last.delay.probability(atLeast: buffer + 1)
         }
-        let expected = zip(last.delay.probabilities, reps).reduce(0.0) { $0 + $1.0 * Double($1.1) }
+        let expected = last.delay.expectedMinutes
 
         let weakest = legOdds.enumerated()
             .filter { $0.element.pMakeConnection < 0.95 && $0.element.slackMinutes != nil }

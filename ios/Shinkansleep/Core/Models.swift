@@ -405,18 +405,68 @@ struct TrainPlan: Codable, Sendable, Identifiable, Equatable {
     /// Cap on extra sleep, default 30, valid range 0...90.
     var maxExtraSleepMinutes: Int
     var isEnabled: Bool
-    /// Where the user is going (optional, added later). Helps suggest the line; old
-    /// saved plans decode with nil.
+    /// Where the user is going. Required by the editor for new and edited plans (see
+    /// `hasRoute`); still optional here so plans saved before it existed decode with nil.
     var arrivalStation: String? = nil
+
+    // Wave 1 (docs/WAVE1.md §3): multi-leg trips. The first leg stays `line` /
+    // `departureStation` / `departureTime`, so `WakePlanner` and the device-registration
+    // payload are unchanged. All of these decode with defaults so older plans still load.
+
+    /// Legs after the first (changes of train), in travel order. Empty = a single train.
+    /// Only the first leg can ever move the alarm later; these legs are information only.
+    var transfers: [PlanLeg] = []
+    /// Minutes on the first train until the first change (or the destination). nil = unknown.
+    var firstLegRideMinutes: Int? = nil
+    /// When the user needs to be at the destination (hour, minute). nil = no deadline.
+    var arriveBy: DateComponents? = nil
+    /// Repeating plans don't ring on Japanese public holidays (`JapanHolidays`).
+    var skipHolidays: Bool = true
+}
+
+/// A leg after the first: where the user changes trains, which line, when it leaves,
+/// how long the ride is and how many minutes the change needs.
+struct PlanLeg: Codable, Sendable, Equatable, Hashable {
+    var line: ShinkansenLine
+    /// Station where this leg starts (where the user changes onto it).
+    var fromStation: String
+    /// Scheduled departure of this leg (hour, minute).
+    var departureTime: DateComponents
+    /// Minutes on this train.
+    var rideMinutes: Int
+    /// Minutes needed to walk from the previous train to this one's platform.
+    var minTransferMinutes: Int = 4
+
+    static let defaultMinTransferMinutes = 4
+    static let rideRange: ClosedRange<Int> = 0...(24 * 60)
+    static let transferRange: ClosedRange<Int> = 0...120
+}
+
+extension PlanLeg {
+    enum CodingKeys: String, CodingKey {
+        case line, fromStation, departureTime, rideMinutes, minTransferMinutes
+    }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        line = try c.decode(ShinkansenLine.self, forKey: .line)
+        fromStation = try c.decode(String.self, forKey: .fromStation)
+        departureTime = try c.decode(DateComponents.self, forKey: .departureTime)
+        rideMinutes = try c.decodeIfPresent(Int.self, forKey: .rideMinutes) ?? 0
+        minTransferMinutes = try c.decodeIfPresent(Int.self, forKey: .minTransferMinutes)
+            ?? Self.defaultMinTransferMinutes
+    }
 }
 
 extension TrainPlan {
     enum CodingKeys: String, CodingKey {
         case id, label, line, departureStation, departureTime, weekdays, normalWakeTime, prepMinutes
         case maxExtraSleepMinutes, isEnabled, arrivalStation
+        case transfers, firstLegRideMinutes, arriveBy, skipHolidays
     }
 
-    /// Backward compatible: plans saved before `arrivalStation` existed still decode.
+    /// Backward compatible: plans saved before `arrivalStation` or the wave 1 fields
+    /// (`transfers`, `firstLegRideMinutes`, `arriveBy`, `skipHolidays`) existed still decode.
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
@@ -430,6 +480,10 @@ extension TrainPlan {
         maxExtraSleepMinutes = try c.decode(Int.self, forKey: .maxExtraSleepMinutes)
         isEnabled = try c.decode(Bool.self, forKey: .isEnabled)
         arrivalStation = try c.decodeIfPresent(String.self, forKey: .arrivalStation)
+        transfers = try c.decodeIfPresent([PlanLeg].self, forKey: .transfers) ?? []
+        firstLegRideMinutes = try c.decodeIfPresent(Int.self, forKey: .firstLegRideMinutes)
+        arriveBy = try c.decodeIfPresent(DateComponents.self, forKey: .arriveBy)
+        skipHolidays = try c.decodeIfPresent(Bool.self, forKey: .skipHolidays) ?? true
     }
 }
 
@@ -464,13 +518,55 @@ extension TrainPlan {
                                         Self.maxExtraSleepRange.upperBound)
         copy.prepMinutes = max(0, prepMinutes)
         copy.weekdays = weekdays.filter { (1...7).contains($0) }
+        copy.firstLegRideMinutes = firstLegRideMinutes.map { min(max($0, PlanLeg.rideRange.lowerBound), PlanLeg.rideRange.upperBound) }
+        copy.transfers = transfers.map { leg in
+            var leg = leg
+            leg.rideMinutes = min(max(leg.rideMinutes, PlanLeg.rideRange.lowerBound), PlanLeg.rideRange.upperBound)
+            leg.minTransferMinutes = min(max(leg.minTransferMinutes, PlanLeg.transferRange.lowerBound),
+                                         PlanLeg.transferRange.upperBound)
+            return leg
+        }
         return copy
+    }
+
+    /// True when the trip has at least one change of train.
+    var isMultiLeg: Bool { !transfers.isEmpty }
+
+    /// Lines of every leg in travel order (first leg first). May repeat a line.
+    var legLines: [ShinkansenLine] { [line] + transfers.map(\.line) }
+
+    /// The automatic name for a trip without one: "Shinagawa → Kyoto" (or just the
+    /// departure station when there's no destination yet).
+    var autoLabel: String {
+        let from = departureStation.trimmingCharacters(in: .whitespacesAndNewlines)
+        let to = (arrivalStation ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if to.isEmpty { return from }
+        if from.isEmpty { return to }
+        return "\(from) → \(to)"
+    }
+
+    /// Wake time that leaves exactly `prepMinutes` before `departure` (wraps past midnight).
+    /// The editor uses it to derive the normal wake time from the departure (F3).
+    static func wakeTime(forDeparture departure: DateComponents, prepMinutes: Int) -> DateComponents {
+        let day = 24 * 60
+        let departureMinutes = (departure.hour ?? 0) * 60 + (departure.minute ?? 0)
+        let raw = (departureMinutes - max(0, prepMinutes)) % day
+        let total = raw >= 0 ? raw : raw + day
+        return DateComponents(hour: total / 60, minute: total % 60)
     }
 
     /// "Sendai → Tokyo", or just "Sendai" without a destination.
     var routeLabel: String {
         guard let arrival = arrivalStation, !arrival.isEmpty else { return departureStation }
         return "\(departureStation) → \(arrival)"
+    }
+
+    /// True when both the departure and the arrival station are filled in. The editor
+    /// won't save a trip without them.
+    var hasRoute: Bool {
+        let from = departureStation.trimmingCharacters(in: .whitespacesAndNewlines)
+        let to = (arrivalStation ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return !from.isEmpty && !to.isEmpty
     }
 
     /// True when the plan has no weekdays (rings once).

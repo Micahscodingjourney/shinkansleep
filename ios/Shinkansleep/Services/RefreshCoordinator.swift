@@ -47,6 +47,8 @@ final class RefreshCoordinator {
     /// The one skip store: "Tomorrow off" (widget, Control, Siri), Home and confirmed Ask
     /// skips all live here (`Core/SkipBook.swift`). nil = no skips.
     @ObservationIgnored var skipLedger: SkipLedger?
+    /// Wave 1 (trips): per-leg delay distributions, fetched on each fetching refresh. nil = none.
+    @ObservationIgnored var distributions: DistributionStore?
 
     @ObservationIgnored private let planStore: PlanStore
     @ObservationIgnored private let statusCache: StatusCache
@@ -125,6 +127,8 @@ final class RefreshCoordinator {
             if !fetched.isEmpty { statusCache.store(fetched) }
         }
         await applyPlans(now: Date())
+        // Wave 1 (trips): delay distributions for every leg (odds only; after the alarms, never moves one).
+        if fetch { await distributions?.refresh(plans: planStore.enabledPlans, calendar: calendar) }
         lastRefreshAt = Date()
         await onRefreshFinished?()
     }

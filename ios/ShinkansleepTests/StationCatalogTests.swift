@@ -326,4 +326,15 @@ struct TrainPlanArrivalTests {
         let plan = TrainPlan.sample()
         #expect(plan.arrivalStation == nil)
     }
+
+    @Test func routeNeedsBothStations() {
+        var plan = TrainPlan.sample()
+        #expect(!plan.hasRoute)
+        plan.arrivalStation = "   "
+        #expect(!plan.hasRoute)
+        plan.arrivalStation = "Tokyo"
+        #expect(plan.hasRoute)
+        plan.departureStation = " "
+        #expect(!plan.hasRoute)
+    }
 }

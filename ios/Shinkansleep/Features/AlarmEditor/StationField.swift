@@ -216,7 +216,8 @@ struct LineDots: View {
 /// and alternative chips when several lines fit.
 struct LineSuggestionCard: View {
     var suggestions: [LineSuggestion]
-    var selection: ShinkansenLine
+    /// The line picked so far; nil when none is picked yet.
+    var selection: ShinkansenLine?
     var onUse: (ShinkansenLine) -> Void
 
     var body: some View {

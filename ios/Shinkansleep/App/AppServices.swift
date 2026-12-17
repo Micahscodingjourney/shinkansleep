@@ -23,6 +23,8 @@ final class AppServices {
     let weather: WeatherService
     /// Widgets, Live Activity, Control Center, Focus, calendar and location (all opt-in).
     let platform: PlatformServices
+    /// Wave 1 (trips): delay distributions per leg (`TripOdds`, decision card).
+    let distributions: DistributionStore
 
     @ObservationIgnored private var started = false
 
@@ -50,6 +52,10 @@ final class AppServices {
                                         alarms: alarms, refresh: refresh, defaults: defaults,
                                         isScreenshotRun: screenshots)
         self.platform = platform
+        // Wave 1 (trips): per-leg delay distributions for the connection odds.
+        let distributions = DistributionStore(settings: settings)
+        self.distributions = distributions
+        refresh.distributions = distributions
 
         // After every refresh: queue the next BG refresh and tell the backend our wake times.
         refresh.onRefreshFinished = { [weak alarms, weak push, weak platform] in
