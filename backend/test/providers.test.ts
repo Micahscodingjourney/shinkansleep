@@ -130,11 +130,11 @@ describe("OdptProvider — Tokyo subway and private lines", () => {
 
 describe("buildProviders", () => {
   it("skips ODPT without a key and adds mock when configured", () => {
-    expect(buildProviders(loadConfig({})).map((p) => p.name)).toEqual(["jrwest", "jrcentral", "jrkyushu", "jrhokkaido", "jreast", "jreast-kanto", "odpt-public"]);
+    expect(buildProviders(loadConfig({})).map((p) => p.name)).toEqual(["jrwest", "jrcentral", "jrkyushu", "jrhokkaido", "jreast", "jreast-kanto", "private-rail", "odpt-public"]);
     const cfg = loadConfig({
       ODPT_CONSUMER_KEY: "k",
       MOCK_STATUS: '{"tohoku":{"kind":"normal"}}',
-      DISABLE_PROVIDERS: "jreast,jreast-kanto,jrwest,jrcentral,jrkyushu,jrhokkaido",
+      DISABLE_PROVIDERS: "jreast,jreast-kanto,jrwest,jrcentral,jrkyushu,jrhokkaido,private-rail",
     });
     expect(buildProviders(cfg).map((p) => p.name)).toEqual(["mock", "odpt", "odpt-public"]);
   });

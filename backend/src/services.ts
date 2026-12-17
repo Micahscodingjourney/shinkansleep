@@ -8,6 +8,7 @@ import { JrKyushuProvider } from "./providers/jrkyushu.js";
 import { JrWestProvider } from "./providers/jrwest.js";
 import { MockProvider } from "./providers/mock.js";
 import { OdptProvider } from "./providers/odpt.js";
+import { PrivateRailProvider } from "./providers/privateRail.js";
 import type { StatusProvider } from "./providers/types.js";
 import { ApnsPusher } from "./push/apns.js";
 import { DryRunPusher } from "./push/dryrun.js";
@@ -30,6 +31,7 @@ export function buildProviders(cfg: Config): StatusProvider[] {
   list.push(new JrHokkaidoProvider());
   list.push(new JrEastProvider());
   list.push(new JrEastKantoProvider()); // Tokyo-area JR lines (Yamanote, Keihin-Tōhoku, Saikyō, …)
+  list.push(new PrivateRailProvider()); // Tōkyū, Keikyū, Sōtetsu, Minatomirai: not in ODPT, read from their own sites
   if (cfg.odptConsumerKey) list.push(new OdptProvider(cfg.odptConsumerKey));
   list.push(new OdptProvider(null)); // keyless public ODPT: Tokyo subway / private lines it publishes openly
   return list.filter((p) => !cfg.disabledProviders.has(p.name));

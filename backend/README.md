@@ -32,8 +32,8 @@ curl localhost:8787/v1/status/tohoku
 |---|---|---|
 | `PORT` | `8787` | HTTP port |
 | `MOCK_STATUS` | – | JSON statuses that override real providers (demos/tests). Object form `{"tohoku":{"kind":"delayed","delayMinutes":25,"message":"…"}}` or array form `[{"line":"tohoku","kind":"suspended"}]`. Invalid JSON aborts startup. |
-| `DISABLE_PROVIDERS` | – | Comma list of providers to turn off: `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `jreast-kanto`, `odpt`, `odpt-public`, `mock` |
-| `ODPT_CONSUMER_KEY` | – | Enables the keyed ODPT `odpt:TrainInformation` provider (api.odpt.org; free registration at developer.odpt.org), needed for Tokyo Metro and the private lines if they are not on the public endpoint. The keyless `odpt-public` provider (api-public.odpt.org) always runs. |
+| `DISABLE_PROVIDERS` | – | Comma list of providers to turn off: `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `jreast-kanto`, `private-rail`, `odpt`, `odpt-public`, `mock` |
+| `ODPT_CONSUMER_KEY` | – | Enables the keyed ODPT `odpt:TrainInformation` provider (api.odpt.org; free registration at developer.odpt.org), used for Tokyo Metro, Toei and the Yokohama Blue Line. The keyless `odpt-public` provider (api-public.odpt.org) always runs. |
 | `APNS_KEY_ID` | – | APNs auth key id (10 chars) |
 | `APNS_TEAM_ID` | – | Apple developer team id |
 | `APNS_KEY_P8` | – | Contents of the `.p8` key (PEM). Real newlines or literal `\n` both work. |
@@ -94,8 +94,11 @@ providers (priority order)          aggregator (60 s cache)         HTTP (Hono)
   `train_info/e/kanto.aspx`. Rows are matched by exact English name (so the commuter "Tōkaidō Line"
   never maps to the Shinkansen); a line listed several times keeps its most severe row. The status
   class (`normal`/`delay`/`adjust`=suspended/`info`=notice) decides the kind.
-- **Tokyo subway / private lines** come from ODPT (`src/providers/odpt.ts`), matched by exact
+- **Tokyo subway** (Tokyo Metro, Toei) and the Yokohama Blue Line come from ODPT (`src/providers/odpt.ts`), matched by exact
   `odpt.Railway:Operator.Line` id. Lines no source reports stay `unknown`, so alarms ring on time.
+- **Tōkyū, Keikyū, Sōtetsu, Minatomirai** are not in ODPT; `src/providers/privateRail.ts` reads each operator's own
+  feed (tokyu.co.jp/unten/unten2.json, unkou.keikyu.co.jp, cdn.sotetsu.co.jp/unkou/dat/train_status1_v2.json,
+  mm21railway.co.jp). One operator failing only makes its own lines `unknown`.
 - **JR East parser** (`src/providers/jreast.ts`): reads the page's `.rosenBox` rows (one per line)
   when present. Otherwise it falls back to a structure-agnostic scan: for each line it finds the
   element naming "<Line> Shinkansen" (EN, macrons, or JA), climbs to the largest ancestor that
