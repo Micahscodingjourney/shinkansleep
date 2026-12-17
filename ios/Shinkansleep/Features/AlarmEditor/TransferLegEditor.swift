@@ -68,7 +68,7 @@ struct TransferLegRow: View {
     }
 
     var body: some View {
-        let suggestions = suggestions
+        let suggestions = self.suggestions
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Label("Change \(number)", systemImage: "arrow.triangle.swap")
