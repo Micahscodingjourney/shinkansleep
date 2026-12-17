@@ -1,0 +1,44 @@
+{
+ "key": "29b36fbff599015832bf42c2",
+ "model": "claude-opus-5-5",
+ "producer": "simulated",
+ "recordedAt": "2026-12-17T22:42:12.417Z",
+ "response": {
+  "id": "msg_sim_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_2_0",
+    "name": "submit_analysis",
+    "input": {
+     "cause": "signal",
+     "causeEvidence": [
+      "Due to a signal problem at Okayama Station, trains are running up to 35 minutes late."
+     ],
+     "similarIncidentIds": [
+      "sanyo-20261015T2355",
+      "sanyo-20260811T1205",
+      "sanyo-20260429T1725"
+     ],
+     "optionIds": [
+      "wait_update",
+      "later_train"
+     ],
+     "summaryEn": "Trains on this line are running up to {delay} late. Similar past disruptions cleared in about {medianClearance}.",
+     "summaryJa": "最大{delay}の遅れが出ています。過去の同様の事例では約{medianClearance}で回復しました。"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 4300,
+   "output_tokens": 180,
+   "cache_read_input_tokens": 2100,
+   "cache_creation_input_tokens": 0
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "key": "9b7f13e130acac7d93312bb9",
+ "model": "claude-opus-5-5",
+ "producer": "simulated",
+ "recordedAt": "2026-12-17T22:42:12.508Z",
+ "response": {
+  "id": "msg_sim_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_1_0",
+    "name": "search_similar_incidents",
+    "input": {
+     "query": "田沢湖〜角館駅間の大雪の影響で、盛岡〜秋田駅間で運転を見合わせています。",
+     "line": "akita",
+     "cause": "snow"
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_1_1",
+    "name": "get_clearance_stats",
+    "input": {
+     "line": "akita",
+     "cause": "snow"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 3400,
+   "output_tokens": 180,
+   "cache_read_input_tokens": 2100,
+   "cache_creation_input_tokens": 0
+  }
+ }
+}

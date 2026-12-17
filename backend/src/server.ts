@@ -2,6 +2,7 @@ import { serve } from "@hono/node-server";
 import { anthropicClient } from "./ai/llm.js";
 import { CrowdService, DisruptionService } from "./ai/service.js";
 import { KvModelArtifactStore } from "./ml/artifact.js";
+import { DelayDistributionService } from "./ml/distributionService.js";
 import { DelayPredictor } from "./ml/predictor.js";
 import { retrain } from "./ml/train.js";
 import { OpenMeteoForecastClient } from "./ml/weatherForecast.js";
@@ -24,11 +25,15 @@ const scheduler = new PushScheduler(store, aggregator, pusher, { intervalMs: cfg
 
 // Delay history + crowd reports. Optional: without DATABASE_URL they live in memory.
 const storage = await openHistoryStorage({ databaseUrl: cfg.databaseUrl, historyFile: cfg.historyFile });
+// Assigned below, once the predictor and the analyst exist; the recorder's onPass only runs after start().
+let distributions: DelayDistributionService | null = null;
 const recorder = new HistoryRecorder(storage.history, aggregator, {
   intervalMs: cfg.historyIntervalMs,
   heartbeatMs: cfg.historyLineHeartbeatMs,
   weather: new OpenMeteoClient(),
   trainSources: aggregator.providers.filter(isTrainDelaySource),
+  // Conformal tracking resolves due self-forecasts against the fresh history after every pass.
+  onPass: () => distributions?.track(),
 });
 const reports = new ReportService(storage.reports);
 
@@ -46,11 +51,24 @@ const disruptions = new DisruptionService({
   maxCallsPerHour: cfg.aiMaxCallsPerHour,
   logger: console,
 });
+// Delay distributions for all 49 lines (ordinal model / empirical prior, conformal upper tail, live conditioning).
+distributions = new DelayDistributionService({
+  predictor,
+  history: storage.history,
+  aggregator,
+  kv: storage.kv,
+  now: () => new Date(),
+  persistence: (line, elapsedMin, deltaMin) => disruptions.persistence(line, elapsedMin, deltaMin),
+  logger: console,
+});
+// The empirical prior is rebuilt in the background (it streams up to 8 weeks of history); the base shape serves meanwhile.
+void distributions.init();
 const crowd = new CrowdService({ reports: storage.reports, history: storage.history, kv: storage.kv, aggregator, predictor });
 const nightly = async (opts: { days?: number }) => {
   const result = await retrain({ history: storage.history, artifacts, now: () => new Date(), logger: console }, { days: opts.days ?? cfg.mlTrainDays });
   const reputation = await crowd.updateReputation().catch((err) => ({ error: (err as Error)?.message ?? String(err) }));
   void disruptions.ensureIndex(true);
+  void distributions?.refreshPrior(true);
   return { ...result, reputation };
 };
 
@@ -66,7 +84,7 @@ const app = createApp({
     cronToken: cfg.cronToken,
   },
   reports,
-  forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken },
+  forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions },
   ai: { disruptions, crowd },
 });
 

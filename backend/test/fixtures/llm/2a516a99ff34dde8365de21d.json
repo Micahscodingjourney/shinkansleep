@@ -1,0 +1,44 @@
+{
+ "key": "2a516a99ff34dde8365de21d",
+ "model": "claude-opus-5-5",
+ "producer": "simulated",
+ "recordedAt": "2026-12-17T22:42:12.426Z",
+ "response": {
+  "id": "msg_sim_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_2_0",
+    "name": "submit_analysis",
+    "input": {
+     "cause": "rain",
+     "causeEvidence": [
+      "大雨の影響で、博多〜鹿児島中央駅間の全線で運転を見合わせています。"
+     ],
+     "similarIncidentIds": [
+      "kyushu-20261021T2345",
+      "kyushu-20260621T0800",
+      "kyushu-20261022T0400"
+     ],
+     "optionIds": [
+      "wait_update",
+      "later_train"
+     ],
+     "summaryEn": "Service on this line is suspended for now. Similar past disruptions cleared in about {medianClearance}.",
+     "summaryJa": "現在、運転を見合わせています。過去の同様の事例では約{medianClearance}で回復しました。"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 4300,
+   "output_tokens": 180,
+   "cache_read_input_tokens": 2100,
+   "cache_creation_input_tokens": 0
+  }
+ }
+}
