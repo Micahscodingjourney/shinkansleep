@@ -62,6 +62,8 @@ struct SettingsView: View {
 
             PlatformSettingsSections()
             WatchSettingsSection()
+            // Wave 1 (decide): lateness weight for the decision card (default 0.7).
+            LatenessWeightSection()
             JapanTimeSettingsSection()
 
             Section {

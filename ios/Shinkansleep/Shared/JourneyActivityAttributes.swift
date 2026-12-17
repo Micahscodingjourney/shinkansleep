@@ -37,6 +37,13 @@ struct JourneyActivityAttributes: ActivityAttributes, Sendable, Hashable {
         var platformHint: String?
         /// When the app last had fresh data (shown when the content goes stale).
         var updatedAt: Date
+        /// Wave 1 (decide): P(on time) for journeys with a connection or an arrive-by time
+        /// (`ConnectionOdds`, recomputed on every refresh); nil when there is nothing to ask.
+        var pOnTime: Double? = nil
+        /// The line of the train the user is most likely to miss, display name ("Yamanote").
+        var weakestLegLine: String? = nil
+        /// The best alternative when it beats staying, e.g. "Leave 10 min earlier · 92%".
+        var suggestion: String? = nil
 
         /// Minutes until the expected departure at `now` (rounded up, never negative).
         func minutesToDeparture(at now: Date) -> Int {
@@ -46,6 +53,12 @@ struct JourneyActivityAttributes: ActivityAttributes, Sendable, Hashable {
 
         /// True before the alarm rings (night-before state).
         var isNight: Bool { phase < .gettingReady }
+
+        /// 0...100 for display, nil without odds.
+        var percentOnTime: Int? {
+            guard let pOnTime, pOnTime.isFinite else { return nil }
+            return Int((min(1, max(0, pOnTime)) * 100).rounded())
+        }
     }
 
     var planID: UUID

@@ -56,6 +56,20 @@ final class AppServices {
         let distributions = DistributionStore(settings: settings)
         self.distributions = distributions
         refresh.distributions = distributions
+        // Wave 1 (integration): the decision card and Live Activity use the trip's legs and
+        // the fetched distributions for each plan's next occurrence.
+        JourneyOddsMonitor.shared.provider = TripOddsProvider()
+        JourneyOddsMonitor.shared.distributions = { [weak distributions, weak planStore, weak refresh] in
+            guard let distributions, let planStore else { return [:] }
+            let calendar = refresh?.calendar ?? Calendar.current
+            let now = Date()
+            var merged: [ShinkansenLine: DelayDistribution] = [:]
+            for plan in planStore.enabledPlans {
+                let day = WakePlanner.nextOccurrence(of: plan, after: now, calendar: calendar) ?? now
+                merged.merge(distributions.distributions(for: plan, on: day, calendar: calendar)) { current, _ in current }
+            }
+            return merged
+        }
 
         // After every refresh: queue the next BG refresh and tell the backend our wake times.
         refresh.onRefreshFinished = { [weak alarms, weak push, weak platform] in

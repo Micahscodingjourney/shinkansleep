@@ -9,6 +9,9 @@
 //  - Dynamic Island: compact leading = train glyph, compact trailing = minutes to departure
 //    (alarm time while asleep); minimal = train glyph in a progress ring; expanded = route,
 //    delay, platform hint and the next milestone.
+//  - Wave 1 (decide): for trips with a change or an arrive-by time, the on-time odds
+//    ("72% on time"), the connection most at risk and the best alternative, recomputed by the
+//    app on every refresh (JourneyOddsMonitor).
 //
 
 import ActivityKit
@@ -57,6 +60,9 @@ struct JourneyLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 4) {
+                        if state.percentOnTime != nil {
+                            JourneyOddsRow(state: state, compact: true)
+                        }
                         ProgressRail(kind: state.statusKind, delayMinutes: state.delayMinutes,
                                      progress: state.progress, livery: livery)
                             .frame(height: 16)
@@ -132,6 +138,56 @@ private struct CompactTrailing: View {
     }
 }
 
+// MARK: - Odds (Wave 1 decide)
+
+/// "72% on time · change to Yamanote" with a small ring, plus the best alternative.
+struct JourneyOddsRow: View {
+    let state: JourneyActivityAttributes.ContentState
+    var compact: Bool
+
+    private var tint: Color {
+        let p = state.pOnTime ?? 1
+        if p >= 0.9 { return TrainPalette.green }
+        if p >= 0.7 { return TrainPalette.amber }
+        return TrainPalette.red
+    }
+
+    var body: some View {
+        if let percent = state.percentOnTime {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    ZStack {
+                        Circle()
+                            .stroke(.white.opacity(0.2), lineWidth: 3)
+                        Circle()
+                            .trim(from: 0, to: CGFloat(percent) / 100)
+                            .stroke(tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+                    .frame(width: 14, height: 14)
+                    .accessibilityHidden(true)
+                    Text("\((Double(percent) / 100).formatted(.percent.precision(.fractionLength(0)))) on time")
+                        .font(.system(compact ? .caption : .footnote, design: .rounded, weight: .bold).monospacedDigit())
+                        .foregroundStyle(tint)
+                    if let line = state.weakestLegLine {
+                        Text("· change to \(line)")
+                            .font(.system(.caption, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.75))
+                            .lineLimit(1)
+                    }
+                }
+                if let suggestion = state.suggestion {
+                    Label(suggestion, systemImage: "lightbulb.fill")
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
 // MARK: - Lock Screen
 
 struct JourneyLockScreenView: View {
@@ -190,6 +246,9 @@ struct JourneyLockScreenView: View {
                     .foregroundStyle(.white.opacity(0.75))
                     .lineLimit(1)
             }
+            if state.percentOnTime != nil {
+                JourneyOddsRow(state: state, compact: false)
+            }
             if isStale {
                 Text("Last update \(WidgetText.clock(state.updatedAt)) · open the app to refresh")
                     .font(.system(.caption2, design: .rounded))
@@ -227,7 +286,8 @@ extension JourneyActivityAttributes.ContentState {
         return Self(phase: .sleeping, wakeAt: wake, normalWakeAt: wake, expectedDeparture: wake.addingTimeInterval(65 * 60),
                     expectedArrival: wake.addingTimeInterval(155 * 60), delayMinutes: 0, statusKind: .delayed,
                     progress: 0, nextMilestoneText: "Alarm 6:30", nextMilestoneAt: wake,
-                    nightNote: "Alarm 6:30, may shift to 6:50 if delays hold", platformHint: nil, updatedAt: .now)
+                    nightNote: "Alarm 6:30, may shift to 6:50 if delays hold", platformHint: nil, updatedAt: .now,
+                    pOnTime: 0.72, weakestLegLine: "Yamanote", suggestion: "Leave 10 min earlier · 94%")
     }
 
     static var previewMorning: Self {

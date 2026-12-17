@@ -114,6 +114,16 @@ and covered by XCTest in `ios/ShinkansleepTests/`; backend changes need vitest +
   (`JourneyActivityAttributes.ContentState` gains `pOnTime: Double?`, `weakestLegLine: String?`,
   `suggestion: String?`) and post one local notification per band change (rate-limited, quiet
   before the normal wake time unless the alarm is about to ring).
+- Integration seam (added by `decide`): `DecisionAdvisor.swift` depends only on
+  `ConnectionOdds.swift`. Plans become legs through
+  `protocol JourneyOddsProviding { func journey(for plan: TrainPlan, occurrence: Date, statuses: [ShinkansenLine: LineStatus], distributions: [ShinkansenLine: DelayDistribution], defaultRideMinutes: Int, now: Date, calendar: Calendar) -> OddsJourney? }`
+  (`OddsJourney { legs: [OddsLeg], deadline: Date? }`). The default `SingleLegOddsProvider`
+  uses the plan's first leg + live `LineStatus` (`known` / forecast / `fallback`) and no
+  deadline. The integrator sets `JourneyOddsMonitor.shared.provider` to a `TripOdds`-backed
+  provider (`TripOdds.legs(...)`, deadline = `plan.arriveBy`) and
+  `JourneyOddsMonitor.shared.distributions` to the `DistributionStore` snapshot.
+  `JourneyOddsMonitor` (in `Services/JourneyActivityController.swift`) runs after every
+  `RefreshCoordinator` pass. Lateness weight: UserDefaults `settings.decide.latenessWeight`.
 
 ## 6. `nap`: nap alarm before your stop (E)
 
