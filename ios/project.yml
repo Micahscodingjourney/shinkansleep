@@ -109,6 +109,8 @@ targets:
         NSCameraUsageDescription: "Scan a Shinkansen ticket to fill in your train. The photo is read on this iPhone and not saved."
         NSHealthShareUsageDescription: "Smart wake reads your sleep stages to ring a little earlier when you are usually in light sleep. Your data stays on this iPhone."
         NSHealthUpdateUsageDescription: "Shinkansleep never writes to Apple Health. Smart wake only reads your sleep stages to ring a little earlier when you are usually in light sleep."
+        # Wave 1 (nap): the train-nap alarm follows the train with the motion sensor.
+        NSMotionUsageDescription: "Train nap uses your iPhone's motion sensor to count stations and feel the train slow down, so it can wake you before your stop. Motion data stays on your iPhone."
         UIBackgroundModes:
           - fetch
           - remote-notification

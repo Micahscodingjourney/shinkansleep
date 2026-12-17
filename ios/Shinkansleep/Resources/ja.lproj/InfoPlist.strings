@@ -6,3 +6,4 @@
 "NSCameraUsageDescription" = "新幹線のきっぷを撮影して列車の情報を入力します。写真はこのiPhoneで読み取るだけで、保存しません。";
 "NSHealthShareUsageDescription" = "スマートウェイクは睡眠ステージを読み取り、眠りが浅いことが多いタイミングで少し早めに鳴らします。データはこのiPhoneの中だけで扱います。";
 "NSHealthUpdateUsageDescription" = "ShinkansleepはAppleヘルスケアに書き込みません。スマートウェイクは睡眠ステージを読み取るだけで、眠りが浅いことが多いタイミングで少し早めに鳴らします。";
+"NSMotionUsageDescription" = "電車でひと眠りは、iPhoneのモーションセンサーで停車駅を数え、列車の減速を感じ取って、降りる駅の前に起こします。モーションデータはこのiPhoneの外に出ません。";
