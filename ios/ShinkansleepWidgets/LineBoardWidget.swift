@@ -134,7 +134,7 @@ private struct LineRow: View {
                     .fill(line.color)
                     .frame(width: 8, height: 8)
                     .widgetAccentable()
-                Text(line.englishName)
+                Text(line.localizedName) // Wave 1 (polish): Japanese names in ja
                     .font(.system(compact ? .caption : .subheadline, design: .rounded, weight: .semibold))
                     .lineLimit(1)
                 Spacer(minLength: 4)

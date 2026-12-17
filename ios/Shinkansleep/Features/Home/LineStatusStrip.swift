@@ -49,12 +49,17 @@ struct LineStatusStrip: View {
             }
             .scrollIndicators(.hidden)
 
-            if let fetchError {
-                Label("Can't reach the delay server — alarms stay at your normal time.", systemImage: "wifi.exclamationmark")
-                    .font(.system(.footnote, design: .rounded))
-                    .foregroundStyle(sceneIsNight ? Color(hex: "#C9D6F2") : Theme.secondaryInk)
-                    .accessibilityHint(fetchError)
+            // Wave 1 (polish): the night before an alarm the bedtime confidence line replaces the
+            // plain server error; the certificate shortcut shows on days with a delay.
+            BedtimeConfidenceLine(onNight: sceneIsNight) {
+                if let fetchError {
+                    Label("Can't reach the delay server — alarms stay at your normal time.", systemImage: "wifi.exclamationmark")
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(sceneIsNight ? Color(hex: "#C9D6F2") : Theme.secondaryInk)
+                        .accessibilityHint(fetchError)
+                }
             }
+            CertificateShortcut()
         }
     }
 }
@@ -62,6 +67,9 @@ struct LineStatusStrip: View {
 struct LineStatusChip: View {
     var line: ShinkansenLine
     var status: LineStatus?
+
+    // Not `private`: keeps the memberwise init internal. Grows with Dynamic Type.
+    @ScaledMetric(relativeTo: .subheadline) var dotSize: CGFloat = 10
 
     private var kind: LineStatusKind {
         guard let status else { return .unknown }
@@ -83,9 +91,9 @@ struct LineStatusChip: View {
                 } else {
                     Circle()
                         .fill(line.color)
-                        .frame(width: 10, height: 10)
+                        .frame(width: dotSize, height: dotSize)
                 }
-                Text(line.englishName)
+                Text(line.localizedName)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 Label(LocalizedStringKey(detail), systemImage: kind.symbol)
@@ -109,8 +117,8 @@ struct LineStatusChip: View {
     }
 
     private var accessibilityText: String {
-        var text = "\(line.fullName): \(kind.label)"
-        if kind == .delayed, let minutes = status?.delayMinutes { text += ", about \(minutes) minutes" }
+        var text = "\(line.localizedFullName): \(kind.localizedLabel)"
+        if kind == .delayed, let minutes = status?.delayMinutes { text += String(localized: ", about \(minutes) minutes") }
         if let message = status?.message, kind != .unknown { text += ". \(message)" }
         return text
     }

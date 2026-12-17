@@ -20,6 +20,8 @@ export interface DeviceStore {
   get(apnsToken: string): Promise<Device | undefined>;
   list(): Promise<Device[]>;
   remove(apnsToken: string): Promise<void>;
+  /** Number of registered devices. */
+  size(): Promise<number>;
 }
 
 export class InMemoryDeviceStore implements DeviceStore {
@@ -36,5 +38,8 @@ export class InMemoryDeviceStore implements DeviceStore {
   }
   async remove(apnsToken: string): Promise<void> {
     this.devices.delete(apnsToken);
+  }
+  async size(): Promise<number> {
+    return this.devices.size;
   }
 }

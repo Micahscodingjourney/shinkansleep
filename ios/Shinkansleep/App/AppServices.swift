@@ -23,6 +23,8 @@ final class AppServices {
     let weather: WeatherService
     /// Widgets, Live Activity, Control Center, Focus, calendar and location (all opt-in).
     let platform: PlatformServices
+    /// Wave 1 (trips): delay distributions per leg (`TripOdds`, decision card).
+    let distributions: DistributionStore
 
     @ObservationIgnored private var started = false
 
@@ -50,6 +52,24 @@ final class AppServices {
                                         alarms: alarms, refresh: refresh, defaults: defaults,
                                         isScreenshotRun: screenshots)
         self.platform = platform
+        // Wave 1 (trips): per-leg delay distributions for the connection odds.
+        let distributions = DistributionStore(settings: settings)
+        self.distributions = distributions
+        refresh.distributions = distributions
+        // Wave 1 (integration): the decision card and Live Activity use the trip's legs and
+        // the fetched distributions for each plan's next occurrence.
+        JourneyOddsMonitor.shared.provider = TripOddsProvider()
+        JourneyOddsMonitor.shared.distributions = { [weak distributions, weak planStore, weak refresh] in
+            guard let distributions, let planStore else { return [:] }
+            let calendar = refresh?.calendar ?? Calendar.current
+            let now = Date()
+            var merged: [ShinkansenLine: DelayDistribution] = [:]
+            for plan in planStore.enabledPlans {
+                let day = WakePlanner.nextOccurrence(of: plan, after: now, calendar: calendar) ?? now
+                merged.merge(distributions.distributions(for: plan, on: day, calendar: calendar)) { current, _ in current }
+            }
+            return merged
+        }
 
         // After every refresh: queue the next BG refresh and tell the backend our wake times.
         refresh.onRefreshFinished = { [weak alarms, weak push, weak platform] in
@@ -89,6 +109,8 @@ final class AppServices {
         ExperienceStore.shared.attach(to: self)
         alarms.refreshAuthorization()
         alarms.startObserving()
+        // Wave 1 (nap): pick up a nap alarm that was running before a relaunch.
+        NapAlarmService.shared.resumeIfNeeded()
         Task {
             await platform.consumePendingRequests()
             await refresh.refresh(trigger: .launch)

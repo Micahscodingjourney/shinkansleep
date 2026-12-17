@@ -45,6 +45,8 @@ enum LineSuggester {
             result = suggestFromStation(from)
         }
         if let note, !result.isEmpty { result[0].note = note }
+        // Wave 1 (polish): reasons in Japanese when the app runs in Japanese.
+        if AppLanguage.isJapanese { result = result.map(LineSuggesterJapanese.translated) }
         return result
     }
 

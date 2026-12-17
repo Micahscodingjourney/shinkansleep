@@ -92,10 +92,20 @@ struct NextAlarmAccessoryView: View {
                         .lineLimit(1)
                 }
                 .font(.system(.caption, design: .rounded))
-                Text(next.plan.label)
-                    .font(.system(.caption2, design: .rounded))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                // Wave 1 (polish): the night before, the bedtime confidence line replaces the label.
+                if let confidence = BedtimeConfidence.evaluate(now: entry.date, nextAlarmAt: alarm,
+                                                               lastRefreshAt: entry.snapshot.lastRefreshAt,
+                                                               fetchError: entry.snapshot.fetchError) {
+                    Text(confidence.text(japanese: AppLanguage.isJapanese, calendar: .current))
+                        .font(.system(.caption2, design: .rounded, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                } else {
+                    Text(next.plan.label)
+                        .font(.system(.caption2, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {

@@ -28,6 +28,8 @@ enum FactID: String, Codable, Sendable, CaseIterable {
     case reason
     /// Operator notice text (Ask's `get_status` tool); its numbers are allowed.
     case operatorMessage
+    // Wave 1 (polish): scheduled departure + live delay, for the "I'm late" message.
+    case expectedDeparture
 }
 
 /// A typed value. Numbers are never free text.

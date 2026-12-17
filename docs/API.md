@@ -13,9 +13,10 @@ Line ids are the `ShinkansenLine` raw values (`LINES` in backend/src/types.ts):
 - Yokohama ↔ Tokyo private lines: `tokyuToyoko, tokyuMeguro, tokyuDenEnToshi, keikyuMain, minatomirai,
   sotetsuMain, yokohamaBlue`
 
-Clients must skip line ids they don't know (new lines get added). Forecasts (`/v1/forecast`) and
-disruption analysis (`/v1/disruptions/:line`, `/v1/crowd/:line`) cover the Shinkansen only; a
-commuter line there gets `404 {"error":"unsupported_line"}`.
+Clients must skip line ids they don't know (new lines get added). The ordinal forecast
+(`/v1/forecast`) and crowd fusion (`/v1/crowd/:line`) cover the Shinkansen only; a commuter line there
+gets `404 {"error":"unsupported_line"}`. Delay distributions (`/v1/delay-distribution`), disruption
+analysis and clearance intervals (`/v1/disruptions/:line`) and the history cover all 49 lines.
 
 ## `LineStatus`
 
@@ -187,8 +188,9 @@ history_unavailable` when the database fails.
 { "observedAt": "2026-12-15T06:05:00.000Z", "line": "tohoku", "kind": "delayed", "delayMinutes": 25,
   "source": "jreast", "message": "Snow near Sendai", "fetchedAt": "2026-12-15T06:04:31.000Z", "reason": "change" }
 ```
-Stored on change of kind/delay/source/message (numbers inside the message ignored), plus an
-hourly `"reason": "heartbeat"` row while unchanged.
+All 49 lines are stored on every recorder pass: `"reason": "change"` when kind/delay/source/message
+changed (numbers inside the message ignored), else `"heartbeat"`. With `HISTORY_LINE_HEARTBEAT_MS` > 0
+unchanged lines are only re-stored after that long.
 
 ### `GET /v1/history/trains` — `TrainObservation` (JR Central data: Tōkaidō, Sanyō, Kyūshū)
 ```json
@@ -263,32 +265,79 @@ ago to 36 h ahead) are delayed by at least 10, 15 and 30 minutes (30 also covers
   ("higher chance than usual"), not percentages. `source: "model"` → percentages are allowed.
 - `drivers`: at most 3, the largest contributions relative to an average departure.
 
+### `GET /v1/delay-distribution?line=&at=`
+
+Wave 1 odds engine input (`DelayDistribution` in `ios/Shinkansleep/Core/ConnectionOdds.swift`): the
+probability that the worst delay of trains on `line` in the window [`at` − 5 min, `at` + 30 min] falls in
+each of six fixed bins. **All 49 lines.** `at` is ISO 8601 with offset, from 60 min ago to 8 days ahead
+(default: now). `404 {"error":"unsupported_line","supportedLines":[…49 ids]}` for an unknown line,
+`400 invalid_query` / `400 invalid_range` otherwise, `503 distribution_unavailable` on an internal
+error. `Cache-Control: public, max-age=60`.
+```json
+{ "line": "tokaido", "at": "2026-12-16T09:30:00.000Z", "bins": [0, 5, 10, 15, 30, 60],
+  "probabilities": [0.923, 0.027, 0.02, 0.02, 0, 0.01],
+  "source": "prior", "coverage": null, "modelVersion": "prior-v1",
+  "generatedAt": "2026-12-15T22:00:00.000Z" }
+```
+- `bins` are the lower edges: `[0,5) [5,10) [10,15) [15,30) [30,60) [60,∞ or suspended)`.
+  `probabilities` has six entries, rounded to 1e-4, summing to exactly 1.
+- Shinkansen: the ordinal forecast's P(≥10), P(≥15), P(≥30) (`/v1/forecast`, trained model or prior) are
+  kept exactly; the within-class split ([0,5) vs [5,10), [30,60) vs [60,∞)) comes from the line's
+  empirical prior. `source` and `modelVersion` are the forecast's (`"model"` / `"prior"`).
+- Commuter lines: the empirical prior from history (line × JST hour × working day/weekend-holiday,
+  Dirichlet-smoothed toward the network level; `modelVersion: "empirical-v1"`, `source: "prior"`).
+  With no history it equals the device's fallback shape `[0.8, 0.1, 0.04, 0.03, 0.02, 0.01]`.
+- Upper tail: recalibrated per line family (Shinkansen, JR East Kanto, subway, private) by Adaptive
+  Conformal Inference so that the distribution's 90% upper bound keeps ≥ 90% long-run coverage.
+  `coverage: 0.9` once the family has ≥ 100 conformal observations, else `null`.
+- `source: "live"` (`modelVersion` gains `+live`, `coverage: null`): the line is `delayed`/`suspended`
+  now and `at` is within 60 min of now. The distribution is then conditioned on the live delay `d`
+  (`delayMinutes`, or the source's reporting threshold when the operator gives no number: 15 min for
+  commuter lines, 30 for JR East/JR Hokkaido Shinkansen, 5 for JR Central, 10 otherwise; suspended = 60):
+  with probability S(e + Δ)/S(e) from the clearance survival curve (e = minutes since the disruption
+  began, Δ = `at` − now) it is truncated to ≥ `d`, else it is the usual distribution.
+- Like every forecast this is information only; it never moves an alarm later.
+
 ### `GET /v1/disruptions/:line`
 
-Analysis of the line's current disruption: cause, typical time to clear (from our own history),
-similar past incidents and curated options. One analysis per status change, shared by all users.
-`200` with the analysis, `204` when the line is not `delayed`/`suspended`, `404` unknown line,
+Analysis of the line's current disruption: cause, typical time to clear (from our own history), a
+clearance interval with 90% coverage, similar past incidents and curated options. **All 49 lines**
+(commuter lines since wave 1; `place` is `null` for them). One analysis per status change, shared by
+all users. `200` with the analysis, `204` when the line is not `delayed`/`suspended`, `404` unknown line,
 `429` (with `Retry-After`) past the per-IP limit (burst 30, then 1 per 2 s), `503` on an internal
 error. `Cache-Control: public, max-age=30`.
 ```json
 { "line": "tokaido", "statusKind": "delayed", "statusHash": "1e5562dc4572a209",
   "cause": "signal",
   "causeEvidence": ["小田原駅構内での信号トラブルの影響で、列車に最大25分の遅れが出ています。"],
-  "clearance": { "medianMin": 60, "p25Min": 40, "p75Min": 90, "n": 10, "basis": "line+cause" },
+  "clearance": { "medianMin": 60, "p25Min": 40, "p75Min": 90, "n": 10, "basis": "line+cause",
+                 "lowAt": "2026-12-15T22:24:00.000Z", "highAt": "2026-12-16T01:41:00.000Z",
+                 "lowMin": 24, "highMin": 221, "coverage": 0.9, "method": "conformal",
+                 "intervalN": 48, "cell": "family" },
   "similar": [ { "id": "tokaido-20261201T1325", "date": "2026-12-01", "durationMin": 35, "place": "Odawara" } ],
   "options": [ { "id": "wait_update", "kind": "wait",
                  "textEn": "Wait for the operator's next update before leaving.",
                  "textJa": "出発前に運行会社の次の発表を確認してください。" } ],
   "summaryEn": "Trains are running up to 25 min late because of a signal problem. Similar disruptions usually cleared in about 1 h.",
   "summaryJa": "信号トラブルの影響で、最大25分の遅れが出ています。過去の同様の事例では約1時間で平常に戻りました。",
-  "promptVersion": "analyst-v1", "generatedAt": "2026-12-15T22:00:00.000Z",
+  "promptVersion": "analyst-v2", "generatedAt": "2026-12-15T22:00:00.000Z",
   "source": "rules", "model": null }
 ```
 - `cause`: `signal | power | rolling_stock | track | snow | wind | rain | earthquake | person_injury |
   animal | obstacle | inspection | congestion | other`. `causeEvidence` are verbatim operator sentences.
 - `clearance`: Kaplan-Meier quantiles of past durations (`p25Min` = the fastest quarter cleared by
-  then); `basis` is `line+cause`, `cause` or `all` (back-off when fewer than 10 incidents); all `null`
-  with `n: 0` when there is no history yet.
+  then; these are the numbers the summary quotes); `basis` is `line+cause`, `cause` or `all` (back-off
+  when fewer than 10 incidents) and `n` the number of incidents behind them; all `null` with `n: 0` when
+  there is no history yet.
+- Clearance interval (wave 1, present when there is any past incident): normal service is expected
+  back between `lowAt` and `highAt` (`lowMin` / `highMin` minutes from now) with `coverage: 0.9`.
+  `method: "conformal"`: a two-sided split-conformal interval on past incidents of the same cause × line
+  family × JST hour band of the start (backing off to cause × family, then family; `cell` says which),
+  conditioned on how long this disruption has lasted; `intervalN` calibration incidents.
+  `method: "km"`: too few incidents for conformal (< 20 calibration incidents); Kaplan-Meier 5%/95%
+  quantiles instead. `highAt`/`highMin` are `null` when no finite upper bound is supported (heavy
+  censoring). The guarantee is statistical over many disruptions, not a promise for this one: show it
+  as "usually back between … and …".
 - `options[].id` always comes from the curated table in `backend/src/ai/options.ts`.
 - `source: "claude"` (with `model`) once the background Claude analysis passed validation; the first
   request after a status change returns `source: "rules"` immediately. Clients should re-fetch after
@@ -297,7 +346,7 @@ error. `Cache-Control: public, max-age=30`.
 
 ### `GET /v1/crowd/:line`
 
-Rider reports (`POST /v1/reports`) fused with the official status: log-odds pooling weighted by each
+Shinkansen lines only (`404 unsupported_line` for commuter lines). Rider reports (`POST /v1/reports`) fused with the official status: log-odds pooling weighted by each
 reporter's track record and report age, one vote per reporter, crowd influence capped at ±2.5
 log-odds. `404` unknown line. `Cache-Control: public, max-age=15`.
 ```json
@@ -328,7 +377,23 @@ ship gate is stored but not served (`serving: "prior"`).
 ### `GET /v1/admin/model`
 
 Same auth. The loaded artifact's metadata (version, kind, sigma, rows, training range, backtest
-metrics, ship gate) and `serving: "model" | "prior"`.
+metrics, ship gate) and `serving: "model" | "prior"`, plus `distributions`:
+```json
+{ "serving": "prior", "artifact": null,
+  "distributions": {
+    "conformal": {
+      "shinkansen": { "targetCoverage": 0.9, "gamma": 0.005, "alphaT": 0.1, "alphaServed": 0.1, "n": 0,
+                      "longRunCoverage": null, "rollingCoverage": null, "rollingN": 0, "guaranteeBound": null },
+      "jrEastKanto": { "…": "…" }, "subway": { "…": "…" }, "private": { "…": "…" } },
+    "pending": 49,
+    "empirical": { "version": "empirical-v1", "builtAt": "…", "windows": 120345, "cells": 2352 } } }
+```
+`conformal.<family>`: the Adaptive Conformal Inference state. Every 10 min the server forecasts every
+line 30 min ahead, and after the window has passed checks against history whether the delay stayed
+below the 90% upper bound (rounded up to the line's observable grid: commuter lines only reveal "below
+15 min" when normal); `longRunCoverage` over all `n` checks, `rollingCoverage` over the last 500,
+`guaranteeBound`: long-run coverage ≥ 0.9 − `guaranteeBound`. `alphaT` is the adaptive miss level
+(projected to ≤ 0.5), `alphaServed` the value used to reshape the served tail.
 
 ## `GET|POST /v1/cron/tick`
 
@@ -337,7 +402,7 @@ Runs one history recording pass now (and wakes a sleeping free instance). `Autho
 `.github/workflows/history-cron.yml`.
 ```json
 { "ok": true, "storage": "postgres",
-  "result": { "observedAt": "…", "lines": 1, "trains": 14, "weather": 0, "notices": 0, "errors": [], "durationMs": 812 } }
+  "result": { "observedAt": "…", "lines": 49, "trains": 14, "weather": 0, "notices": 0, "positions": 0, "errors": [], "durationMs": 812 } }
 ```
 `ok` is `false` when part of the pass failed (`errors` lists what); the status is still `200`.
 

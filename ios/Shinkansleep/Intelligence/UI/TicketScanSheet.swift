@@ -53,7 +53,7 @@ struct TicketScanSheet: View {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
                     read(image)
                 } else {
-                    errorText = "Couldn't open that photo."
+                    errorText = String(localized: "Couldn't open that photo.")
                 }
                 pickerItem = nil
             }
@@ -100,7 +100,7 @@ struct TicketScanSheet: View {
             do {
                 result = try await TicketScanService.scan(image, store: intelligence.store)
             } catch {
-                errorText = "No ticket text found. Try a sharper, flatter photo."
+                errorText = String(localized: "No ticket text found. Try a sharper, flatter photo.")
             }
         }
     }
@@ -134,7 +134,7 @@ struct TicketReviewView: View {
                 Picker("Line", selection: lineBinding) {
                     Text("Choose…").tag(ShinkansenLine?.none)
                     ForEach(ShinkansenLine.allCases.filter(\.isShinkansen), id: \.self) { line in
-                        Text("\(line.fullName)").tag(ShinkansenLine?.some(line))
+                        Text(line.localizedFullName).tag(ShinkansenLine?.some(line))
                     }
                 }
                 badge(for: .line)
@@ -152,7 +152,7 @@ struct TicketReviewView: View {
 
             if draft.seat != nil || draft.car != nil {
                 Section {
-                    row("Seat", value: [draft.car.map { "Car \($0)" }, draft.seat].compactMap { $0 }.joined(separator: ", "), field: .seat)
+                    row("Seat", value: [draft.car.map { String(localized: "Car \($0)") }, draft.seat].compactMap { $0 }.joined(separator: ", "), field: .seat)
                 } footer: {
                     Text("Seat and car aren't saved.")
                 }
@@ -166,7 +166,7 @@ struct TicketReviewView: View {
         }
     }
 
-    private func row(_ title: String, value: String, field: TicketField) -> some View {
+    private func row(_ title: LocalizedStringKey, value: String, field: TicketField) -> some View {
         LabeledContent(title) {
             HStack(spacing: 6) {
                 Text(value.isEmpty ? "—" : value)

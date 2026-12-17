@@ -37,13 +37,13 @@ struct PlatformSettingsSections: View {
                     }
             }
             Stepper(value: $settings.walkMinutes, in: 1...90) {
-                LabeledContent("Door to platform", value: "\(settings.walkMinutes) min")
+                LabeledContent("Door to platform") { Text("\(settings.walkMinutes) min") }
             }
             .onChange(of: settings.walkMinutes) { _, _ in
                 Task { await platform.platformSettingsChanged() }
             }
             Stepper(value: $settings.rideMinutes, in: 10...360, step: 5) {
-                LabeledContent("Ride", value: "\(settings.rideMinutes) min")
+                LabeledContent("Ride") { Text("\(settings.rideMinutes) min") }
             }
             .onChange(of: settings.rideMinutes) { _, _ in
                 Task { await platform.platformSettingsChanged() }
@@ -70,7 +70,7 @@ struct PlatformSettingsSections: View {
             }
             if settings.calendarAwarenessEnabled {
                 Stepper(value: $settings.travelFromArrivalMinutes, in: 0...120, step: 5) {
-                    LabeledContent("Station to meeting", value: "\(settings.travelFromArrivalMinutes) min")
+                    LabeledContent("Station to meeting") { Text("\(settings.travelFromArrivalMinutes) min") }
                 }
             }
             if platform.calendarService.access == .denied {
@@ -104,8 +104,8 @@ struct PlatformSettingsSections: View {
                     }
                 }
                 .disabled(locating)
-                LabeledContent("Home", value: settings.homeCoordinate == nil ? "Not set" : "Set")
-                LabeledContent("Location access", value: accessText(platform.location.access))
+                LabeledContent("Home") { Text(settings.homeCoordinate == nil ? "Not set" : "Set") }
+                LabeledContent("Location access") { Text(accessText(platform.location.access)) }
                 if platform.location.access == .whenInUse {
                     Button("Allow in the background (Always)") { platform.location.requestAccess() }
                 }
@@ -122,7 +122,7 @@ struct PlatformSettingsSections: View {
         }
 
         Section {
-            LabeledContent("Sleep Focus filter", value: platform.sleepFocus.isActive ? "On now" : "Off")
+            LabeledContent("Sleep Focus filter") { Text(platform.sleepFocus.isActive ? "On now" : "Off") }
         } header: {
             Text("Sleep Focus")
         } footer: {
@@ -135,7 +135,7 @@ struct PlatformSettingsSections: View {
                               second: 0, of: Date()) ?? Date()
     }
 
-    private func settingLabel(_ title: String, _ detail: String) -> some View {
+    private func settingLabel(_ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.system(.body, design: .rounded, weight: .semibold))
@@ -145,7 +145,7 @@ struct PlatformSettingsSections: View {
         }
     }
 
-    private func accessText(_ access: LocationService.Access) -> String {
+    private func accessText(_ access: LocationService.Access) -> LocalizedStringKey {
         switch access {
         case .notDetermined: "Not asked yet"
         case .whenInUse: "While using the app"

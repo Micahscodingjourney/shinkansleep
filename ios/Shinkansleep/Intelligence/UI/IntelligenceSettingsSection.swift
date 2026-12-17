@@ -19,7 +19,7 @@ struct IntelligenceSettingsSection: View {
         Section {
             Toggle("Smart features", isOn: $store.smartFeaturesEnabled)
                 .onChange(of: store.smartFeaturesEnabled) { _, _ in intelligence.availability.refresh() }
-            LabeledContent("Apple Intelligence", value: availabilityText)
+            LabeledContent("Apple Intelligence") { Text(availabilityText) }
         } header: {
             Text("Intelligence")
         } footer: {
@@ -37,7 +37,7 @@ struct IntelligenceSettingsSection: View {
                 Picker("Voice", selection: $store.briefingVoiceIdentifier) {
                     Text("Automatic").tag(String?.none)
                     ForEach(voices, id: \.identifier) { voice in
-                        Text("\(voice.name) (\(voice.language))").tag(String?.some(voice.identifier))
+                        Text(verbatim: "\(voice.name) (\(voice.language))").tag(String?.some(voice.identifier))
                     }
                 }
                 Button("Preview") { Task { await intelligence.previewBriefing() } }
@@ -52,7 +52,7 @@ struct IntelligenceSettingsSection: View {
                 set: { value in Task { await intelligence.enableSmartWake(value) } }))
             if store.smartWakeEnabled {
                 Stepper(value: $store.smartWakeWindowMinutes, in: 5...WakeEnvelope.maxWindowMinutes, step: 5) {
-                    LabeledContent("Up to", value: "\(store.smartWakeWindowMinutes) min earlier")
+                    LabeledContent("Up to") { Text("\(store.smartWakeWindowMinutes) min earlier") }
                 }
                 LabeledContent("Nights learned", value: "\(store.profile.nights)")
                 if store.profile.nights < IntelligenceCoordinator.minimumNights {
@@ -82,14 +82,14 @@ struct IntelligenceSettingsSection: View {
         BriefingSpeaker.voices(language: Locale.current.identifier.hasPrefix("ja") ? "ja-JP" : "en-US")
     }
 
-    private var availabilityText: String {
+    private var availabilityText: LocalizedStringKey {
         switch intelligence.availability.mode {
         case .onDevice: "On"
         case .unavailable(let reason): reason == "userDisabled" ? "Off" : "Unavailable"
         }
     }
 
-    private func featureName(_ feature: IntelligenceEvalRecord.Feature) -> String {
+    private func featureName(_ feature: IntelligenceEvalRecord.Feature) -> LocalizedStringKey {
         switch feature {
         case .briefing: "Briefing"
         case .askRouter: "Ask (router)"
@@ -100,8 +100,9 @@ struct IntelligenceSettingsSection: View {
 
     private func summary(_ feature: IntelligenceEvalRecord.Feature) -> String {
         let log = intelligence.store.evalLog
-        guard let rate = log.passRate(feature) else { return "No runs yet" }
+        guard let rate = log.passRate(feature) else { return String(localized: "No runs yet") }
         let p95 = log.p95Latency(feature).map { " · p95 \($0) ms" } ?? ""
-        return "\(Int((rate * 100).rounded()))% passed\(p95)"
+        let percent = "\(Int((rate * 100).rounded()))%"
+        return String(localized: "\(percent) passed") + p95
     }
 }

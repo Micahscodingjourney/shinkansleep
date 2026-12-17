@@ -1,0 +1,44 @@
+{
+ "key": "3289e300e32dbdab603d118a",
+ "model": "claude-opus-5-5",
+ "producer": "simulated",
+ "recordedAt": "2026-12-17T22:42:12.647Z",
+ "response": {
+  "id": "msg_sim_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_2_0",
+    "name": "submit_analysis",
+    "input": {
+     "cause": "snow",
+     "causeEvidence": [
+      "大雪の影響で、線路の点検を行っているため、列車に遅れが出ています。"
+     ],
+     "similarIncidentIds": [
+      "tohoku-20260218T2335",
+      "tohoku-20260118T1400",
+      "tohoku-20260113T0650"
+     ],
+     "optionIds": [
+      "wait_update",
+      "later_train"
+     ],
+     "summaryEn": "Trains on this line are delayed. Similar past disruptions cleared in about {medianClearance}.",
+     "summaryJa": "列車に遅れが出ています。過去の同様の事例では約{medianClearance}で回復しました。"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 4300,
+   "output_tokens": 180,
+   "cache_read_input_tokens": 2100,
+   "cache_creation_input_tokens": 0
+  }
+ }
+}

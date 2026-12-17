@@ -60,4 +60,10 @@ extension WatchConnectivityClient: WCSessionDelegate {
             self.received(data)
         }
     }
+
+    // Wave 1 (nap): the phone's train-nap cue (a wrist tap before the nap alarm).
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
+        guard let data = WatchNapAlarm.cueData(in: userInfo) else { return }
+        Task { @MainActor in WatchNapAlarm.apply(data) }
+    }
 }

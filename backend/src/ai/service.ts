@@ -4,12 +4,14 @@ import type { DelayPredictor } from "../ml/predictor.js";
 import type { HistoryReader } from "../ml/types.js";
 import { TokenBucketLimiter } from "../reports/rateLimit.js";
 import type { ReportStore } from "../reports/store.js";
-import type { LineObservation } from "../history/types.js";
-import type { ShinkansenLineId as LineId } from "../types.js";
-import { isShinkansenLine } from "../types.js";
+import { HeartbeatThinner, type LineObservation } from "../history/types.js";
+import type { LineId, ShinkansenLineId } from "../types.js";
+import { isShinkansenLine, SHINKANSEN_LINES } from "../types.js";
+import { fallbackPersistence } from "../ml/distributionService.js";
 import { type AnalystTrace, type DisruptionAnalysis, DisruptionAnalyst, statusHash } from "./analyst.js";
 import { type CrowdBelief, fuseCrowd, MAX_AGE_MIN, ReputationStore, scoreReports, toFusionReport } from "./crowd.js";
-import { incidentsFromHistory } from "./incidents.js";
+import { type Incident, incidentsFromHistory } from "./incidents.js";
+import { clearanceInterval, persistenceProbability } from "./survival.js";
 import type { LlmClient } from "./llm.js";
 import { IncidentIndex } from "./retrieval.js";
 import type { AnalystData } from "./tools.js";
@@ -59,7 +61,10 @@ export class DisruptionService {
         return rows.reverse().map((r) => ({ observedAt: r.observedAt, kind: r.kind, message: r.message }));
       },
       index: () => this.index,
-      forecast: deps.predictor ? (line, dep) => deps.predictor!.forecast(line, dep) : undefined,
+      // The ordinal forecast covers the Shinkansen only; for commuter lines the tool reports an error.
+      forecast: deps.predictor
+        ? (line, dep) => (isShinkansenLine(line) ? deps.predictor!.forecast(line, dep) : Promise.reject(new Error("no forecast for this line")))
+        : undefined,
     };
     this.analyst = new DisruptionAnalyst({ llm: deps.llm, data: this.data, now: this.now, model: deps.model, logger: deps.logger });
   }
@@ -87,8 +92,50 @@ export class DisruptionService {
     return this.index;
   }
 
+  /**
+   * P(a disruption on `line` that has lasted elapsedMin still lasts deltaMin more), from the incident index's
+   * Kaplan-Meier curve for the line family; exponential fallback (median 45 min) with too few incidents.
+   * Used by the delay distributions to condition on a live delay. Synchronous: uses the current index and
+   * starts a rebuild in the background when it is stale.
+   */
+  persistence(line: LineId, elapsedMin: number, deltaMin: number): number {
+    if (!this.indexBuiltAt || Date.now() - this.indexBuiltAt > INDEX_TTL_MS) void this.ensureIndex();
+    return persistenceProbability(this.index.incidents, line, elapsedMin, deltaMin) ?? fallbackPersistence(line, elapsedMin, deltaMin);
+  }
+
+  /** The open incident on `line` in the index (start of the current disruption), if any. */
+  private currentIncident(line: LineId, now: Date): Incident | null {
+    let best: Incident | null = null;
+    for (const i of this.index.incidents) {
+      if (i.line !== line || i.end !== null) continue;
+      if (now.getTime() - Date.parse(i.lastSeen) > 2 * 3_600_000) continue;
+      if (!best || Date.parse(i.start) > Date.parse(best.start)) best = i;
+    }
+    return best;
+  }
+
+  /** The analysis with a clearance interval for now attached (the interval depends on the time, the cache does not). */
+  private withInterval(line: LineId, a: DisruptionAnalysis): DisruptionAnalysis {
+    const now = this.now();
+    try {
+      const cur = this.currentIncident(line, now);
+      const iv = clearanceInterval(this.index.incidents, { line, cause: a.cause, startedAt: cur ? new Date(cur.start) : now, now });
+      if (!iv) return a;
+      const { n: intervalN, ...rest } = iv;
+      return { ...a, clearance: { ...a.clearance, ...rest, intervalN } };
+    } catch (err) {
+      this.deps.logger?.warn(`[ai] clearance interval failed for ${line}: ${(err as Error)?.message ?? err}`);
+      return a;
+    }
+  }
+
   /** The analysis for the line's current status, or null when the line is not delayed/suspended. */
   async get(line: LineId): Promise<DisruptionAnalysis | null> {
+    const a = await this.analysis(line);
+    return a ? this.withInterval(line, a) : null;
+  }
+
+  private async analysis(line: LineId): Promise<DisruptionAnalysis | null> {
     const status = await this.deps.aggregator.get(line);
     if (status.kind !== "delayed" && status.kind !== "suspended") return null;
     const hash = statusHash(status);
@@ -136,7 +183,7 @@ export class CrowdService {
     this.now = deps.now ?? (() => new Date());
   }
 
-  async belief(line: LineId): Promise<CrowdBelief> {
+  async belief(line: ShinkansenLineId): Promise<CrowdBelief> {
     const now = this.now();
     const [status, stored, rep] = await Promise.all([
       this.deps.aggregator.get(line),
@@ -163,9 +210,13 @@ export class CrowdService {
     const from = rep.scoredThrough ? new Date(rep.scoredThrough) : new Date(until.getTime() - 30 * 86_400_000);
     if (from >= until) return { scored: 0, skipped: 0, scoredThrough: until.toISOString() };
     const stored = await this.deps.reports.list({ from, to: until });
-    const lines = await this.deps.history.queryLines({ from: new Date(from.getTime() - 2 * 3_600_000), to: now, limit: 200_000 });
-    const byLine = new Map<LineId, LineObservation[]>();
-    for (const r of lines) if (isShinkansenLine(r.line)) byLine.set(r.line, [...(byLine.get(r.line) ?? []), r]);
+    // Per Shinkansen line (rows come oldest first; one query over all lines could stop short of recent rows).
+    const byLine = new Map<ShinkansenLineId, LineObservation[]>();
+    for (const line of SHINKANSEN_LINES) {
+      const thin = new HeartbeatThinner(15 * 60_000);
+      const rows = await this.deps.history.queryLines({ from: new Date(from.getTime() - 2 * 3_600_000), to: now, line, limit: 200_000 });
+      byLine.set(line, rows.filter((r) => thin.keep(r)));
+    }
     const reports = stored.map(toFusionReport).filter((r): r is NonNullable<typeof r> => r !== null);
     const res = scoreReports(reports, byLine, rep.map);
     await this.reputation.save(rep.map, until.toISOString(), now.getTime());

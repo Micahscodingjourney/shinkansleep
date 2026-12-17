@@ -71,6 +71,9 @@ struct HomeView: View {
                                 fetchError: services.refresh.lastFetchError,
                                 demo: services.settings.demoDelayEnabled)
 
+                // Wave 1 (decide): "Will you make it?" odds and choices; hidden when all clear.
+                DecisionCardView()
+
                 MorningCards()
 
                 SleepBankCard { collectionTab = .sleep }
@@ -150,6 +153,15 @@ struct HomeView: View {
                            value: settingsReveal.isPresented)
             }
             .sharedBackgroundVisibility(.hidden)
+            // Wave 1 (polish): a labelled menu so Settings and delay certificates are easy to find.
+            ToolbarItem(placement: .topBarTrailing) {
+                HomeMenu(onSettings: {
+                    settingsReveal.appearance = sceneAppearance
+                    settingsReveal.isPresented = true
+                }, onAddTrain: { editorTarget = .new })
+            }
+            // Wave 1 (nap): "Nap until Kyoto" entry point.
+            ToolbarItem(placement: .topBarTrailing) { NapToolbarButton() }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     editorTarget = .new
@@ -214,7 +226,10 @@ struct HomeView: View {
                     onToggle: { isOn in
                         Task { await services.setEnabled(isOn, planID: plan.id) }
                     },
-                    onSwipe: { direction in passBy.fire(direction) }
+                    onSwipe: { direction in passBy.fire(direction) },
+                    // Wave 1 (polish): visible Edit / Delete menu on the card.
+                    onEdit: { editorTarget = .edit(plan) },
+                    onDelete: { Task { await services.delete(planID: plan.id) } }
                 )
                 .onTapGesture { editorTarget = .edit(plan) }
                 .accessibilityIdentifier("planCard")

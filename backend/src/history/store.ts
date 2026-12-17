@@ -7,6 +7,7 @@ import type {
   HistoryRecordType,
   LineObservation,
   NoticeObservation,
+  PositionObservation,
   TimeRange,
   TrainObservation,
   WeatherObservation,
@@ -42,6 +43,13 @@ export interface HistoryStore {
 
   /** Most recent stored line observation per line (used to resume dedupe after a restart). */
   latestLines(): Promise<LineObservation[]>;
+
+  /**
+   * Wave 2 hook: train positions (table `train_positions`). Optional so older/fake stores still type-check;
+   * both built-in stores implement it. Not part of `iterate` / the NDJSON export yet.
+   */
+  appendPositions?(rows: PositionObservation[]): Promise<void>;
+  queryPositions?(q: HistoryQuery): Promise<PositionObservation[]>;
 
   /**
    * Stream every row in the range for training jobs and the NDJSON export, without loading it all
@@ -90,6 +98,7 @@ export class MemoryHistoryStore implements HistoryStore {
   private readonly trains: Ring<TrainObservation>;
   private readonly weather: Ring<WeatherObservation>;
   private readonly notices: Ring<NoticeObservation>;
+  private readonly positions: Ring<PositionObservation>;
   private readonly file: string | null;
   private readonly logger: Pick<Console, "warn">;
   private writeChain: Promise<void> = Promise.resolve();
@@ -100,6 +109,7 @@ export class MemoryHistoryStore implements HistoryStore {
     this.trains = new Ring(cap);
     this.weather = new Ring(cap);
     this.notices = new Ring(cap);
+    this.positions = new Ring(cap);
     this.file = opts.file ?? null;
     this.kind = this.file ? "file" : "memory";
     this.logger = opts.logger ?? console;
@@ -158,6 +168,10 @@ export class MemoryHistoryStore implements HistoryStore {
   appendTrains(rows: TrainObservation[]) { return this.append("train", this.trains, rows); }
   appendWeather(rows: WeatherObservation[]) { return this.append("weather", this.weather, rows); }
   appendNotices(rows: NoticeObservation[]) { return this.append("notice", this.notices, rows); }
+  /** Positions stay in memory only (not written to HISTORY_FILE): they are high-volume and wave 2 only. */
+  async appendPositions(rows: PositionObservation[]): Promise<void> {
+    if (rows.length) this.positions.push(rows.map((r) => structuredClone(r)));
+  }
 
   private select<T extends { observedAt: string }>(
     rows: readonly T[],
@@ -187,6 +201,10 @@ export class MemoryHistoryStore implements HistoryStore {
   }
   async queryNotices(q: HistoryQuery) {
     return this.select(this.notices.all(), q, (r) => !q.line || r.line === q.line);
+  }
+
+  async queryPositions(q: HistoryQuery) {
+    return this.select(this.positions.all(), q, (r) => !q.line || r.line === q.line);
   }
 
   async latestLines(): Promise<LineObservation[]> {

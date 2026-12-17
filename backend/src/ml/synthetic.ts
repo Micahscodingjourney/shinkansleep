@@ -221,7 +221,7 @@ export function generateSyntheticHistory(opts: SyntheticOptions): SyntheticHisto
   let seq = 0;
   for (const line of lines) {
     const points = routePoints(line).map((p) => p.key);
-    const stations = STATIONS[line];
+    const stations = STATIONS[line]!;
     let busyUntil = 0;
     for (let t = from; t < to; t += STEP) {
       if (t < busyUntil) continue;
@@ -287,7 +287,7 @@ export function generateSyntheticHistory(opts: SyntheticOptions): SyntheticHisto
         const spec = CAUSE_TEXT[inc.cause];
         const variant = Number(inc.id.split("-").pop()) % spec.ja.length;
         const typhoonText = events.some((e) => e.kind === "typhoon" && t >= e.start && t < e.end && routePoints(line).some((pt) => e.locations.has(pt.key)));
-        const ja = spec.ja[variant]!.replace("{p}", STATIONS[line].find(([en]) => en === inc.place)![1]);
+        const ja = spec.ja[variant]!.replace("{p}", STATIONS[line]!.find(([en]) => en === inc.place)![1]);
         const en = spec.en[variant]!.replace("{p}", inc.place);
         message = `${typhoonText ? "台風の接近に伴い、" : ""}${ja} ${en}${inc.suspended ? "" : ` (最大${cur}分の遅れ / up to ${cur} min)`}`;
         if (inc.suspended) kind = "suspended";

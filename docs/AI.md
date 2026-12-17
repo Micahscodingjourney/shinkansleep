@@ -18,6 +18,9 @@ here are contracts. If you must change one, change this file in the same PR.
 | 6 | Smart wake and commute learning | Per-user light-sleep prior from past HealthKit nights; linear Thompson sampling over wake offsets inside a hard safety envelope; Bayesian prep-time estimate (suggest only) | Device (Core) | Deterministic `SmartWakeWindow` / `CommuteLearner`, arm 0 (no offset) |
 | 7 | Crowd reports | Log-odds evidence pooling with Beta-Bernoulli reporter reliability, time decay, caps, App Attest | Server | Official data only |
 | 8 | Evaluation | Golden sets, groundedness and number-consistency checks, schema validity, trajectory checks, latency budgets, backtests; recorded fixtures in CI | CI + device | n/a |
+| 9 | Connection odds and decision card (wave 1) | Six-bin delay distributions per leg (server: ordinal forecast or smoothed empirical prior, live-conditioned) convolved with transfer slack; expected-utility ranking of stay / leave earlier / later train | Server `ml/` + device `Core/ConnectionOdds`, `TripOdds`, `DecisionAdvisor` | `DelayDistribution.fallback`, card hidden |
+| 10 | Clearance guarantee and recalibration (wave 1) | Conformal interval on censored incident durations (KM fallback); Adaptive Conformal Inference on the distributions' 90% upper tail | Server `ai/survival.ts`, `ml/conformal.ts` | KM median only |
+| 11 | Nap alarm before your stop (wave 1) | Log-space HMM over Core Motion (+GNSS when allowed) counting stops; ETA with adaptive conformal pad targeting 99% early enough | Device `Core/ArrivalHMM`, `NapPlanner` | Timetable alarm set at start |
 
 ## 1. Principles (apply to every feature)
 
@@ -1109,3 +1112,57 @@ the data; this list is the authoritative record.
   is noise around zero. The production ship gate (section 3.8) is unchanged.
 - Retrieval relevance is the synthetic ground truth (same line, cause and place), on a one-year
   synthetic corpus.
+
+**Wave 1: delay distributions, conformal recalibration, clearance guarantee, logger ([`WAVE1.md`](WAVE1.md) §4)**
+- History logger (H): every pass stores all 49 lines (`reason: change` or `heartbeat`); set
+  `HISTORY_LINE_HEARTBEAT_MS` to go back to store-on-change. `HISTORY_INTERVAL_MS=60000` works. Readers
+  that hold long ranges in memory (incident index, retrain slice, crowd reputation) thin unchanged rows
+  back to one per 60/15/15 min and line (`HeartbeatThinner`), and the predictor reads recent state per line,
+  so the denser table neither truncates queries nor blows the 512 MB free instance. Wave 2 hook:
+  `PositionObservation` / `train_positions` (migration 3) and `PositionSource` in the recorder (none
+  configured). The memory store (no `DATABASE_URL`) keeps 50k rows per table, about 3.5 days of every-pass
+  line rows at the 5-min default.
+- Six-bin distributions (`backend/src/ml/distribution.ts`, `empirical.ts`, `distributionService.ts`,
+  `GET /v1/delay-distribution`): the quantity is the ordinal model's label (worst delay in [t − 5, t + 30]),
+  now at minute resolution as an *interval*: each source's "normal" means "below its reporting threshold"
+  (15 min commuter, 30 JR East/JR Hokkaido Shinkansen, 5 JR Central, 10 otherwise).
+  - Shinkansen: the ordinal P(≥10), P(≥15), P(≥30) are kept exactly; the split inside the <10 and ≥30
+    classes comes from the line's empirical prior (documented within-class shape).
+  - Empirical prior (commuter lines and the Shinkansen shape): 30-min grid windows streamed from history
+    (56 days, rebuilt daily and by the nightly retrain, cached in `kv_store` key `ml:empirical:v1`), cells
+    line × JST hour × working/off day. Interval-censored windows are fitted with Turnbull's self-consistency
+    EM with a Dirichlet(κm + 1) prior (posterior mode), and cells are shrunk (κ = 20 pseudo-windows each)
+    towards a log-linear main-effects fit line × network time-of-day profile (Bishop, Fienberg & Holland
+    1975, ch. 12). Base measure: the device's fallback shape. Splits a source never reveals (below 15 min on
+    commuter lines) follow the prior: that is a judgement, not data.
+  - Live conditioning (line delayed/suspended now, `at` within 60 min): truncation at the live delay with
+    probability S(e + Δ)/S(e) from the family's Kaplan-Meier clearance curve (exponential, median 45 min,
+    when fewer than 10 incidents), else the usual distribution. `source: "live"`, `coverage: null`.
+- Recalibration (F, `backend/src/ml/conformal.ts`): Adaptive Conformal Inference (Gibbs & Candès 2021) per
+  line family on the 90% upper bound, γ = 0.005. Deviations from the paper: (1) α_t is projected to ≤ 0.5:
+  the observable bound is coarse (a commuter "normal" only confirms "< 15 min", which already covers ~98% of
+  windows), and plain ACI would then predict empty sets to pull coverage *down* to 90%; with the projection
+  the guarantee is one-sided, long-run coverage ≥ 0.9 − (α + γ)/(γT), which is the safe direction. (2) The
+  bound is rounded up to the line's observable grid (10/15/30/60 exact Shinkansen, 30/60 JR East, 15/30/60
+  commuter) and observations that cannot decide coverage are skipped. (3) The served distribution is
+  reshaped with F' = F^λ so its own 90% quantile is the base forecast's (1 − α_t) quantile (Kuleshov et al.
+  2018 style recalibration). Online feedback: every 10 min (after a recorder pass) each line is forecast
+  30 min ahead (lines delayed now are skipped, since those requests are served live) and checked against
+  history 32 min after `at`; state in `kv_store` `ml:aci:v1`, reported by `/v1/admin/model`.
+  `npm run eval` gates coverage ≥ 0.89 on the synthetic backtest (as served: ~0.985, over-coverage from the
+  coarse grid) and on a drift stress test (fixed forecast vs drifting truth: uncorrected 0.78, ACI 0.90).
+- Clearance guarantee (D, `backend/src/ai/survival.ts` `clearanceInterval`): split conformal on log
+  durations relative to the conditional KM median of a disjoint (hash) training half; α/2 per side
+  (Bonferroni). Lower bound from the observed (possibly censored) durations, which is finite-sample valid
+  and conservative (Candès, Lei & Ren 2023); upper bound from the KM distribution of right-censored scores
+  at level (1 − α/2)(1 + 1/n) (IPCW-weighted conformal; exact without censoring, asymptotic with independent
+  censoring). Conditioned on cause × line family × JST hour band of the start, backing off to cause ×
+  family and family below 20 calibration incidents, and on survival to the elapsed time e. KM 5%/95%
+  quantiles below that (`method: "km"`). Synthetic check (vitest): 0.905 coverage without censoring,
+  0.95 with heavy censoring (conservative), 0.92 conditional on 45 min elapsed.
+  On `/v1/disruptions/:line` the interval is merged into `clearance` (`lowAt, highAt, lowMin, highMin,
+  coverage, method, cell`); its sample size is `intervalN` because `n` already means the KM pool size of
+  the legacy `medianMin/p25Min/p75Min` that the summary quotes (older apps decode `n` and `basis`).
+- Commuter lines: incidents, retrieval, the analyst (tools, schemas, grounding with commuter line names)
+  and clearance cover all 49 lines (prompt `analyst-v2`, simulated fixtures re-recorded). The ordinal
+  `/v1/forecast` (and the analyst's `get_forecast` tool) and crowd fusion stay Shinkansen-only.
