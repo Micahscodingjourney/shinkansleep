@@ -150,6 +150,8 @@ struct HomeView: View {
                            value: settingsReveal.isPresented)
             }
             .sharedBackgroundVisibility(.hidden)
+            // Wave 1 (nap): "Nap until Kyoto" entry point.
+            ToolbarItem(placement: .topBarTrailing) { NapToolbarButton() }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     editorTarget = .new
