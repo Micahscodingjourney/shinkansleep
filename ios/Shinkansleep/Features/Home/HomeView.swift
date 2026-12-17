@@ -71,6 +71,9 @@ struct HomeView: View {
                                 fetchError: services.refresh.lastFetchError,
                                 demo: services.settings.demoDelayEnabled)
 
+                // Wave 1 (decide): "Will you make it?" odds and choices; hidden when all clear.
+                DecisionCardView()
+
                 MorningCards()
 
                 SleepBankCard { collectionTab = .sleep }
