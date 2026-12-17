@@ -125,6 +125,11 @@ final class RefreshCoordinator {
             if !fetched.isEmpty { statusCache.store(fetched) }
         }
         await applyPlans(now: Date())
+        // Wave 1 (decide): recompute journey odds on every refresh path (card, Live Activity,
+        // band notifications). Read-only: it never moves an alarm.
+        await JourneyOddsMonitor.shared.update(plans: planStore.enabledPlans, decisions: decisions, alarms: alarms,
+                                               statuses: statusCache.statuses, rideMinutes: settings.rideMinutes,
+                                               now: Date(), calendar: calendar)
         lastRefreshAt = Date()
         await onRefreshFinished?()
     }
