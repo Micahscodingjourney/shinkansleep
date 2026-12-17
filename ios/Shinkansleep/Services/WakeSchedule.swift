@@ -30,10 +30,11 @@ enum WakeSchedule {
 
     /// "Mon–Fri", "Every day", "Once", or "Mon, Wed".
     static func summary(for weekdays: Set<Int>) -> String {
-        if weekdays.isEmpty { return "Once" }
-        if weekdays.count == 7 { return "Every day" }
-        if weekdays == TrainPlan.weekdaysMonToFri { return "Weekdays" }
-        if weekdays == [1, 7] { return "Weekends" }
+        // Wave 1 (polish): localized (String Catalog).
+        if weekdays.isEmpty { return String(localized: "Once") }
+        if weekdays.count == 7 { return String(localized: "Every day") }
+        if weekdays == TrainPlan.weekdaysMonToFri { return String(localized: "Weekdays") }
+        if weekdays == [1, 7] { return String(localized: "Weekends") }
         let symbols = Calendar.current.shortWeekdaySymbols
         return weekdays.sorted().compactMap { (1...7).contains($0) ? symbols[$0 - 1] : nil }.joined(separator: ", ")
     }

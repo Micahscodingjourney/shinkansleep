@@ -17,6 +17,12 @@ enum AppLanguage {
         isJapanese(Bundle.main.preferredLocalizations.first)
     }
 
+    /// `key` looked up in the app's String Catalog (the key itself when there is no entry).
+    /// For text that reaches the UI as a `String` (labels from Core enums).
+    static func localized(_ key: String) -> String {
+        Bundle.main.localizedString(forKey: key, value: key, table: nil)
+    }
+
     /// "ja", "ja-JP", "ja_JP" → true.
     static func isJapanese(_ identifier: String?) -> Bool {
         identifier?.lowercased().hasPrefix("ja") ?? false

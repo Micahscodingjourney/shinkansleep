@@ -75,7 +75,27 @@ struct SplitFlapDisplay: View {
         return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
 
+    /// Dynamic Type: callers scale `fontSize` with `@ScaledMetric`; when the board would no
+    /// longer fit the available width (large accessibility sizes, long text), it steps down
+    /// to a smaller tile size instead of overflowing the card.
+    static let fallbackScales: [CGFloat] = [0.8, 0.64, 0.5]
+
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            board(fontSize: fontSize)
+            ForEach(Self.fallbackScales, id: \.self) { scale in
+                board(fontSize: fontSize * scale)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: text))
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+}
+
+extension SplitFlapDisplay {
+    /// One row of tiles at `fontSize`.
+    private func board(fontSize: CGFloat) -> some View {
         HStack(spacing: fontSize * 0.08) {
             ForEach(Array(text.enumerated()), id: \.offset) { item in
                 let character = item.element
@@ -97,9 +117,7 @@ struct SplitFlapDisplay: View {
                 }
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: text))
-        .accessibilityAddTraits(.updatesFrequently)
+        .fixedSize()
     }
 }
 

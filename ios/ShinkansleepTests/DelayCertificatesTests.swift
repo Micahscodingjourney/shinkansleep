@@ -270,7 +270,7 @@ struct LateNoteTests {
         #expect(prompt.contains("{delay}"))
         #expect(prompt.contains("{expectedDeparture}"))
         #expect(NumberConsistencyChecker.rawNumber(in: prompt) == nil)
-        #expect(NumberConsistencyChecker.rawNumber(in: LateNoteTemplate.polishInstructions(japanese: true)) == nil)
-        #expect(NumberConsistencyChecker.rawNumber(in: LateNoteTemplate.polishInstructions(japanese: false)) == nil)
+        let japanese = LateNoteTemplate.make(for: delayed(.yamanote, 25), japanese: true)
+        #expect(NumberConsistencyChecker.rawNumber(in: LateNoteTemplate.polishPrompt(japanese)) == nil)
     }
 }
