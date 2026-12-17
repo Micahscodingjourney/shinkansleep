@@ -4,9 +4,9 @@ import type { DelayPredictor } from "../ml/predictor.js";
 import type { HistoryReader } from "../ml/types.js";
 import { TokenBucketLimiter } from "../reports/rateLimit.js";
 import type { ReportStore } from "../reports/store.js";
-import type { LineObservation } from "../history/types.js";
+import { HeartbeatThinner, type LineObservation } from "../history/types.js";
 import type { LineId, ShinkansenLineId } from "../types.js";
-import { isShinkansenLine } from "../types.js";
+import { isShinkansenLine, SHINKANSEN_LINES } from "../types.js";
 import { fallbackPersistence } from "../ml/distributionService.js";
 import { type AnalystTrace, type DisruptionAnalysis, DisruptionAnalyst, statusHash } from "./analyst.js";
 import { type CrowdBelief, fuseCrowd, MAX_AGE_MIN, ReputationStore, scoreReports, toFusionReport } from "./crowd.js";
@@ -210,9 +210,13 @@ export class CrowdService {
     const from = rep.scoredThrough ? new Date(rep.scoredThrough) : new Date(until.getTime() - 30 * 86_400_000);
     if (from >= until) return { scored: 0, skipped: 0, scoredThrough: until.toISOString() };
     const stored = await this.deps.reports.list({ from, to: until });
-    const lines = await this.deps.history.queryLines({ from: new Date(from.getTime() - 2 * 3_600_000), to: now, limit: 200_000 });
+    // Per Shinkansen line (rows come oldest first; one query over all lines could stop short of recent rows).
     const byLine = new Map<ShinkansenLineId, LineObservation[]>();
-    for (const r of lines) if (isShinkansenLine(r.line)) byLine.set(r.line, [...(byLine.get(r.line) ?? []), r]);
+    for (const line of SHINKANSEN_LINES) {
+      const thin = new HeartbeatThinner(15 * 60_000);
+      const rows = await this.deps.history.queryLines({ from: new Date(from.getTime() - 2 * 3_600_000), to: now, line, limit: 200_000 });
+      byLine.set(line, rows.filter((r) => thin.keep(r)));
+    }
     const reports = stored.map(toFusionReport).filter((r): r is NonNullable<typeof r> => r !== null);
     const res = scoreReports(reports, byLine, rep.map);
     await this.reputation.save(rep.map, until.toISOString(), now.getTime());

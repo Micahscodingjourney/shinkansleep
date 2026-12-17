@@ -158,3 +158,22 @@ export type HistoryRecordType = HistoryRecord["type"];
 export function normalizeMessage(message: string | null): string {
   return (message ?? "").replace(/\d+(\.\d+)?/g, "#").replace(/\s+/g, " ").trim();
 }
+
+/**
+ * Drops "heartbeat" line rows that follow the last kept row of the same line by less than `minSpacingMs`.
+ * Since wave 1 the recorder stores every line on every pass; readers that hold long ranges in memory
+ * (incident index, retrain, reputation) thin the unchanged rows back to the old hourly-heartbeat density.
+ * No state is lost (a heartbeat repeats the previous state) and gaps stay below the 75-min "recorder down"
+ * limit as long as minSpacingMs + the pass interval < 75 min. Stateful: feed rows in time order.
+ */
+export class HeartbeatThinner {
+  private readonly last = new Map<string, number>();
+  constructor(private readonly minSpacingMs: number) {}
+  keep(row: Pick<LineObservation, "line" | "observedAt" | "reason">): boolean {
+    const t = Date.parse(row.observedAt);
+    const prev = this.last.get(row.line);
+    if (row.reason === "heartbeat" && prev !== undefined && t - prev < this.minSpacingMs && t >= prev) return false;
+    this.last.set(row.line, t);
+    return true;
+  }
+}

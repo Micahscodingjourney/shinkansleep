@@ -1,4 +1,4 @@
-import type { LineObservation, NoticeObservation } from "../history/types.js";
+import { HeartbeatThinner, type LineObservation, type NoticeObservation } from "../history/types.js";
 import type { HistoryReader } from "../ml/types.js";
 import type { LineId } from "../types.js";
 import { type CauseCategory, classifyCause } from "./cause.js";
@@ -124,9 +124,12 @@ export async function buildIncidents(obs: AsyncIterable<LineObservation | Notice
 
 /** Incidents from the history store over a range (lines + notices only). */
 export async function incidentsFromHistory(history: HistoryReader, from: Date, to: Date): Promise<Incident[]> {
-  async function* rows() {
+  // A year of every-pass rows would not fit in memory: keep changes plus one unchanged row per hour and line.
+  const thin = new HeartbeatThinner(60 * 60_000);
+  async function* rows(): AsyncGenerator<LineObservation | NoticeObservation> {
     for await (const rec of history.iterate({ from, to }, { types: ["line", "notice"] })) {
-      if (rec.type === "line" || rec.type === "notice") yield rec.row;
+      if (rec.type === "line" && thin.keep(rec.row)) yield rec.row;
+      else if (rec.type === "notice") yield rec.row;
     }
   }
   return buildIncidents(rows(), { until: to });

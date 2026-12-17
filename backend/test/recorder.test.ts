@@ -265,3 +265,17 @@ describe("HistoryRecorder: weather", () => {
     expect(rows[0]!.observedAt).toBe(new Date(T0).toISOString());
   });
 });
+
+describe("HeartbeatThinner", () => {
+  it("keeps every change and at most one unchanged row per spacing and line", async () => {
+    const { HeartbeatThinner } = await import("../src/history/types.js");
+    const thin = new HeartbeatThinner(15 * 60_000);
+    const row = (min: number, line: string, reason: "change" | "heartbeat") => ({ line: line as never, observedAt: new Date(T0 + min * 60_000).toISOString(), reason });
+    const kept = [
+      row(0, "tokaido", "change"), row(0, "yamanote", "change"),
+      row(5, "tokaido", "heartbeat"), row(10, "tokaido", "heartbeat"), row(12, "tokaido", "change"),
+      row(15, "tokaido", "heartbeat"), row(27, "tokaido", "heartbeat"), row(30, "yamanote", "heartbeat"),
+    ].filter((r) => thin.keep(r)).map((r) => `${r.line}@${(Date.parse(r.observedAt) - T0) / 60_000}`);
+    expect(kept).toEqual(["tokaido@0", "yamanote@0", "tokaido@12", "tokaido@27", "yamanote@30"]);
+  });
+});
