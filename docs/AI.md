@@ -18,6 +18,9 @@ here are contracts. If you must change one, change this file in the same PR.
 | 6 | Smart wake and commute learning | Per-user light-sleep prior from past HealthKit nights; linear Thompson sampling over wake offsets inside a hard safety envelope; Bayesian prep-time estimate (suggest only) | Device (Core) | Deterministic `SmartWakeWindow` / `CommuteLearner`, arm 0 (no offset) |
 | 7 | Crowd reports | Log-odds evidence pooling with Beta-Bernoulli reporter reliability, time decay, caps, App Attest | Server | Official data only |
 | 8 | Evaluation | Golden sets, groundedness and number-consistency checks, schema validity, trajectory checks, latency budgets, backtests; recorded fixtures in CI | CI + device | n/a |
+| 9 | Connection odds and decision card (wave 1) | Six-bin delay distributions per leg (server: ordinal forecast or smoothed empirical prior, live-conditioned) convolved with transfer slack; expected-utility ranking of stay / leave earlier / later train | Server `ml/` + device `Core/ConnectionOdds`, `TripOdds`, `DecisionAdvisor` | `DelayDistribution.fallback`, card hidden |
+| 10 | Clearance guarantee and recalibration (wave 1) | Conformal interval on censored incident durations (KM fallback); Adaptive Conformal Inference on the distributions' 90% upper tail | Server `ai/survival.ts`, `ml/conformal.ts` | KM median only |
+| 11 | Nap alarm before your stop (wave 1) | Log-space HMM over Core Motion (+GNSS when allowed) counting stops; ETA with adaptive conformal pad targeting 99% early enough | Device `Core/ArrivalHMM`, `NapPlanner` | Timetable alarm set at start |
 
 ## 1. Principles (apply to every feature)
 
