@@ -55,10 +55,17 @@ export interface DelayInterval {
   hi: number;
 }
 
-/** Smallest delay a "delayed" row without minutes implies, and the bound "normal" implies, per line and source. */
+/**
+ * Smallest delay a "delayed" row without minutes implies, and the bound "normal" implies, per line and source.
+ * These must match the source's real reporting rule: the censored-data EM assumes coarsening at random, and a
+ * bound that is too loose (e.g. "normal = below 10" for a source that already reports 5-minute delays) would
+ * let the exactly reported small delays pull all of the censored mass into their bin.
+ * JR Central: "delayed" once the median running train is >= 5 min late (providers/jrcentral.ts).
+ */
 function thresholds(line: LineId, source: string): { normalBelow: number; delayedFrom: number } {
   if (!isShinkansenLine(line)) return { normalBelow: COMMUTER_REPORT_MIN, delayedFrom: COMMUTER_REPORT_MIN };
   if (CENSORED_SOURCES.has(source)) return { normalBelow: 30, delayedFrom: 30 };
+  if (source === "jrcentral") return { normalBelow: 5, delayedFrom: 5 };
   return { normalBelow: 10, delayedFrom: 10 };
 }
 

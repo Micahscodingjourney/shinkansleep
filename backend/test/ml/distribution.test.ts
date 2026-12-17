@@ -38,7 +38,8 @@ describe("bins and intervals", () => {
     expect(intervalOfRow("yamanote", { kind: "normal", delayMinutes: null, source: "jreast" })).toEqual({ lo: 0, hi: 15 });
     expect(intervalOfRow("yamanote", { kind: "delayed", delayMinutes: null, source: "jreast" })).toEqual({ lo: 15, hi: Infinity });
     expect(intervalOfRow("tohoku", { kind: "normal", delayMinutes: null, source: "jreast" })).toEqual({ lo: 0, hi: 30 });
-    expect(intervalOfRow("tokaido", { kind: "normal", delayMinutes: null, source: "jrcentral" })).toEqual({ lo: 0, hi: 10 });
+    expect(intervalOfRow("tokaido", { kind: "normal", delayMinutes: null, source: "jrcentral" })).toEqual({ lo: 0, hi: 5 }); // JR Central reports >= 5
+    expect(intervalOfRow("sanyo", { kind: "normal", delayMinutes: null, source: "jrwest" })).toEqual({ lo: 0, hi: 10 });
     expect(intervalOfRow("tokaido", { kind: "delayed", delayMinutes: 12, source: "jrcentral" })).toEqual({ lo: 12, hi: 13 });
     expect(intervalOfRow("metroGinza", { kind: "suspended", delayMinutes: null, source: "odpt" })).toEqual({ lo: 60, hi: Infinity });
     expect(intervalOfRow("metroGinza", { kind: "unknown", delayMinutes: null, source: "odpt" })).toBeNull();
