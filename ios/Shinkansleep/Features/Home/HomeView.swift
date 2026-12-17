@@ -160,6 +160,8 @@ struct HomeView: View {
                     settingsReveal.isPresented = true
                 }, onAddTrain: { editorTarget = .new })
             }
+            // Wave 1 (nap): "Nap until Kyoto" entry point.
+            ToolbarItem(placement: .topBarTrailing) { NapToolbarButton() }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     editorTarget = .new
