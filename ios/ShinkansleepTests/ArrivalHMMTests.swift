@@ -135,6 +135,17 @@ final class ArrivalHMMTests: XCTestCase {
         XCTAssertTrue(estimate.remainingMinutesMean.isFinite)
     }
 
+    func testSurvivesAJSONRoundTrip() throws {
+        var filter = ArrivalHMM(route: tokyoKyoto)
+        filter.advance(by: 600)
+        XCTAssertTrue(filter.logProbabilities.contains { $0 == -.infinity })
+        let data = try XCTUnwrap(ArrivalHMM.encode(filter))
+        let decoded = try XCTUnwrap(ArrivalHMM.decode(data))
+        XCTAssertEqual(decoded, filter)
+        XCTAssertEqual(decoded.estimate(), filter.estimate())
+        XCTAssertNil(ArrivalHMM.decode(Data("{}".utf8)))
+    }
+
     func testZeroOrNegativeStepsAreIgnored() {
         var filter = ArrivalHMM(route: tokyoKyoto)
         let before = filter

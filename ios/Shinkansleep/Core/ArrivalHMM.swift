@@ -130,10 +130,10 @@ enum MotionFeatureExtractor {
 
 // MARK: - HMM
 
-struct ArrivalHMM: Sendable, Equatable {
+struct ArrivalHMM: Sendable, Equatable, Codable {
     /// Timing priors for a kind of train. Hand-set from typical rolling stock; documented so they
     /// can be refit from logged rides later.
-    struct Parameters: Sendable, Equatable {
+    struct Parameters: Sendable, Equatable, Codable {
         /// Mean time to reach cruising speed, s.
         var accelerationSeconds: Double
         /// Mean braking time to a stop, s.
@@ -470,6 +470,23 @@ struct ArrivalHMM: Sendable, Equatable {
     }
 
     static func sigmoid(_ x: Double) -> Double { 1 / (1 + exp(-x)) }
+
+    // MARK: Persistence
+
+    /// JSON that survives the -infinity log probabilities of impossible states.
+    static func encode(_ filter: ArrivalHMM) -> Data? {
+        let encoder = JSONEncoder()
+        encoder.nonConformingFloatEncodingStrategy = .convertToString(positiveInfinity: "inf",
+                                                                      negativeInfinity: "-inf", nan: "nan")
+        return try? encoder.encode(filter)
+    }
+
+    static func decode(_ data: Data) -> ArrivalHMM? {
+        let decoder = JSONDecoder()
+        decoder.nonConformingFloatDecodingStrategy = .convertFromString(positiveInfinity: "inf",
+                                                                        negativeInfinity: "-inf", nan: "nan")
+        return try? decoder.decode(ArrivalHMM.self, from: data)
+    }
 
     static func logSumExp(_ values: [Double]) -> Double {
         guard let top = values.max(), top.isFinite else { return -.infinity }
