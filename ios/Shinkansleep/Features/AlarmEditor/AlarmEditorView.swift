@@ -53,12 +53,16 @@ struct AlarmEditorView: View {
                              accessibilityName: "Departure station",
                              systemImage: "tram.fill",
                              text: $draft.departureStation)
-                StationField(placeholder: "Going to (optional)",
+                StationField(placeholder: "Going to, e.g. Tokyo",
                              accessibilityName: "Going to",
                              systemImage: "mappin.and.ellipse",
                              text: arrivalBinding)
             } header: {
                 Text("Your train")
+            } footer: {
+                if let missing = missingTripField {
+                    Text(missing)
+                }
             }
 
             Section {
@@ -218,8 +222,21 @@ struct AlarmEditorView: View {
         return LineSuggester.suggest(from: from, to: to, departure: WakeSchedule.components(from: departure))
     }
 
+    /// A trip needs a name, where it starts and where it's going.
     private var canSave: Bool {
-        !draft.label.trimmingCharacters(in: .whitespaces).isEmpty
+        !draft.label.trimmingCharacters(in: .whitespaces).isEmpty && draft.hasRoute
+    }
+
+    /// Why Save is greyed out, when it's because of a missing station.
+    private var missingTripField: String? {
+        let from = draft.departureStation.trimmingCharacters(in: .whitespacesAndNewlines)
+        let to = (draft.arrivalStation ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        switch (from.isEmpty, to.isEmpty) {
+        case (true, true): return "Add where you get on and where you're going."
+        case (true, false): return "Add the station you get on at."
+        case (false, true): return "Add where you're going to save this train."
+        default: return nil
+        }
     }
 
     /// Wake + prep later than departure means you'd miss the train even on time.
@@ -240,6 +257,7 @@ struct AlarmEditorView: View {
         if draft.label.trimmingCharacters(in: .whitespaces).isEmpty { draft.label = plan.label }
         draft.line = plan.line
         if !plan.departureStation.isEmpty { draft.departureStation = plan.departureStation }
+        if let arrival = plan.arrivalStation, !arrival.isEmpty { draft.arrivalStation = arrival }
         draft.weekdays = plan.weekdays
         departure = WakeSchedule.date(from: plan.departureTime)
         wake = WakeSchedule.date(from: plan.normalWakeTime)
