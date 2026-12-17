@@ -38,7 +38,8 @@ and covered by XCTest in `ios/ShinkansleepTests/`; backend changes need vitest +
 - `OddsLeg { line, scheduledDeparture, scheduledArrival, delay, minTransferMinutes }`.
 - `ConnectionOdds.compute(legs:deadline:) -> JourneyOdds { pOnTime, legs:[LegOdds], weakestLeg,
   expectedArrivalDelayMinutes }`. Legs independent in wave 1. `trips` owns tests for it
-  (`ConnectionOddsTests.swift`) and may fix bugs in it; the signatures stay.
+  (`ConnectionOddsTests.swift`) and may fix bugs in it; the signatures stay. A `known` distribution
+  also carries `exactMinutes`, so a confirmed +25 is not treated as the [15,30) midpoint (22).
 
 ## 3. `trips`: multi-leg trips (A) and plan fixes (F1-F3)
 
@@ -67,7 +68,8 @@ and covered by XCTest in `ios/ShinkansleepTests/`; backend changes need vitest +
   time, ride minutes, transfer minutes) and an optional "arrive by".
 - `Services/DistributionStore.swift` (`@MainActor @Observable`): fetches
   `GET /v1/delay-distribution?line=&at=` for every leg of enabled plans during the normal refresh,
-  caches 30 min, exposes `distribution(for:at:) -> DelayDistribution` (fallback when missing).
+  caches 30 min, exposes `distribution(for:at:) -> DelayDistribution` (fallback when missing)
+  and `distributions(for: plan, on: day, calendar:)` keyed by line, ready for `TripOdds.odds`.
 
 ## 4. `backend`: distributions, clearance guarantees, recalibration, logger (A-server, D, F, H)
 
