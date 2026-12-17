@@ -27,6 +27,9 @@ import { buildDataset } from "../src/ml/dataset.js";
 import { sliceFromRows } from "../src/ml/labels.js";
 import { generateSyntheticHistory, type SyntheticHistory } from "../src/ml/synthetic.js";
 import { chooseSigma } from "../src/ml/train.js";
+import { rng } from "../src/ml/linalg.js";
+import { aciReport, aciUpdate, aciUpperBound, newAciState, upperQuantileBin } from "../src/ml/conformal.js";
+import { BASE_SHAPE, binsFromThresholds, binUpper, coveredBy, roundUpToObservable, windowInterval, withinClassShares } from "../src/ml/distribution.js";
 import type { ShinkansenLineId as LineId, LineStatus, LineStatusKind } from "../src/types.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -106,7 +109,90 @@ function evalPrediction(): { report: ReturnType<typeof serializableReport>; sigm
     gate(`prediction: nowcast P(>=${r.threshold}) BSS vs prior`, r.model.bssPrior ?? NaN, ">=", 0);
     gate(`prediction: nowcast P(>=${r.threshold}) ECE`, r.model.ece, "<=", 0.03);
   }
-  return { report, sigma, ms: Date.now() - t0 };
+  const coverage = evalCoverage(bt, slice);
+  return { report: { ...report, coverage } as typeof report, sigma, ms: Date.now() - t0 };
+}
+
+/**
+ * Coverage of the 90% upper bound of the served six-bin distribution on the backtest (docs/WAVE1.md section 4
+ * F): replay the backtest's test predictions in time order through Adaptive Conformal Inference, exactly as
+ * the server's tracker does (bound rounded up to the line's observable grid, observation = worst delay in
+ * [t - 5, t + 30] from the synthetic history), and compare with the uncorrected 90% quantile.
+ */
+function evalCoverage(bt: BacktestReport, slice: ReturnType<typeof sliceFromRows>) {
+  const preds = [...(bt.predictions ?? [])].sort((a, b) => a.row.t - b.row.t || a.row.asOf - b.row.asOf);
+  const shape = withinClassShares(BASE_SHAPE);
+  const scenarios = [{ name: "backtest as served", scale: 1 }];
+  const out: Record<string, unknown> = {};
+  const rows: (string | number)[][] = [];
+  for (const sc of scenarios) {
+    let aci = newAciState();
+    let rawHit = 0;
+    let rawN = 0;
+    let skipped = 0;
+    for (const p of preds) {
+      const iv = windowInterval(p.row.line, slice.lines.get(p.row.line) ?? [], p.row.t);
+      if (!iv) {
+        skipped++;
+        continue;
+      }
+      const base = binsFromThresholds(p.model[0] * sc.scale, p.model[1] * sc.scale, p.model[2] * sc.scale, shape);
+      const raw = coveredBy(iv, roundUpToObservable(p.row.line, binUpper(upperQuantileBin(base, 0.1))));
+      if (raw !== null) {
+        rawHit += raw;
+        rawN++;
+      }
+      const c = coveredBy(iv, roundUpToObservable(p.row.line, aciUpperBound(base, aci.alphaT, binUpper)));
+      if (c === null) {
+        skipped++;
+        continue;
+      }
+      aci = aciUpdate(aci, c ? 0 : 1);
+    }
+    const rep = aciReport(aci);
+    const rawCoverage = rawN ? rawHit / rawN : NaN;
+    rows.push([sc.name, "uncorrected 90% quantile", fmt(rawCoverage, 4), rawN, "-"]);
+    rows.push([sc.name, "ACI (gamma 0.005)", fmt(rep.longRunCoverage, 4), rep.n, fmt(rep.alphaT, 4)]);
+    // One-sided guarantee: coverage >= 0.9 - (alpha + gamma) / (gamma n); we gate at 0.9 - 0.01.
+    gate(`coverage: ${sc.name}: ACI coverage of the 90% upper bound`, rep.longRunCoverage ?? 0, ">=", 0.89);
+    gate(`coverage: ${sc.name}: determinable forecasts`, aci.n, ">=", 1000);
+    out[sc.name] = { aci: rep, uncorrected: { coverage: rawCoverage, n: rawN }, skipped };
+  }
+  // Drift stress: a fixed forecast (the base shape) against a truth that drifts between calm and stormy
+  // regimes (period 4000 steps), observed at bin resolution. The uncorrected quantile under-covers; ACI must
+  // bring long-run coverage back to 90%.
+  {
+    const r = rng(2026);
+    const calm = [0.9, 0.06, 0.02, 0.01, 0.007, 0.003];
+    const storm = [0.45, 0.15, 0.1, 0.12, 0.1, 0.08];
+    let aci = newAciState();
+    let rawHit = 0;
+    const T = 20_000;
+    for (let t = 0; t < T; t++) {
+      const w = 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / 4000);
+      let u = r();
+      let k = 0;
+      for (; k < 5; k++) {
+        const pk = (1 - w) * calm[k]! + w * storm[k]!;
+        if (u < pk) break;
+        u -= pk;
+      }
+      const iv = { lo: [0, 5, 10, 15, 30, 60][k]!, hi: binUpper(k) };
+      rawHit += coveredBy(iv, binUpper(upperQuantileBin(BASE_SHAPE, 0.1)))!;
+      aci = aciUpdate(aci, coveredBy(iv, aciUpperBound(BASE_SHAPE, aci.alphaT, binUpper)) ? 0 : 1);
+    }
+    const rep = aciReport(aci);
+    rows.push(["drift stress (synthetic)", "uncorrected 90% quantile", fmt(rawHit / T, 4), T, "-"]);
+    rows.push(["drift stress (synthetic)", "ACI (gamma 0.005)", fmt(rep.longRunCoverage, 4), rep.n, fmt(rep.alphaT, 4)]);
+    gate("coverage: drift stress: ACI coverage of the 90% upper bound", rep.longRunCoverage ?? 0, ">=", 0.89);
+    gate("coverage: drift stress: ACI within 0.01 of 0.9", Math.abs((rep.longRunCoverage ?? 0) - 0.9), "<=", 0.01);
+    gate("coverage: drift stress: uncorrected quantile under-covers (stress is real)", rawHit / T, "<=", 0.88);
+    out["drift stress"] = { aci: rep, uncorrected: { coverage: rawHit / T, n: T } };
+  }
+  console.log(`\n## Coverage of the 90% upper bound (backtest: bound rounded up to each line's observable grid)\n`);
+  console.log(table(["scenario", "method", "coverage", "n", "alpha_t"], rows));
+  console.log("(Over-coverage is expected: the smallest bound a 'normal' row can confirm, 10/15/30 min, already covers most windows.)");
+  return out;
 }
 
 /* --------------------------------------------------------------------------------------------- */

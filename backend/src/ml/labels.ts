@@ -1,4 +1,4 @@
-import type { LineObservation, NoticeObservation, TrainObservation, WeatherObservation } from "../history/types.js";
+import { HeartbeatThinner, type LineObservation, type NoticeObservation, type TrainObservation, type WeatherObservation } from "../history/types.js";
 import type { ShinkansenLineId as LineId } from "../types.js";
 import { isShinkansenLine } from "../types.js";
 import { CENSORED_SOURCES, TRAIN_DATA_LINES } from "./routePoints.js";
@@ -63,6 +63,8 @@ export function sortSlice(s: HistorySlice): void {
 export async function loadSlice(store: HistoryReader, from: Date, to: Date, maxRows = 400_000): Promise<HistorySlice> {
   const s = emptySlice();
   const counts = { line: 0, train: 0, weather: 0, notice: 0 };
+  // Every-pass line rows (wave 1 recorder) are thinned to one unchanged row per 15 min and line.
+  const thin = new HeartbeatThinner(15 * MIN_MS);
   for await (const rec of store.iterate({ from, to })) {
     if (rec.type === "weather") {
       if (counts.weather++ < maxRows) s.weather.push(rec.row);
@@ -70,6 +72,7 @@ export async function loadSlice(store: HistoryReader, from: Date, to: Date, maxR
     }
     const line = rec.row.line;
     if (!isShinkansenLine(line)) continue; // the model covers Shinkansen lines only
+    if (rec.type === "line" && !thin.keep(rec.row)) continue;
     if (counts[rec.type]++ >= maxRows) continue;
     if (rec.type === "line") push(s.lines, line, Date.parse(rec.row.observedAt), rec.row);
     else if (rec.type === "train") push(s.trains, line, Date.parse(rec.row.observedAt), rec.row);

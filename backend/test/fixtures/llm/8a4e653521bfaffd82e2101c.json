@@ -1,0 +1,41 @@
+{
+ "key": "8a4e653521bfaffd82e2101c",
+ "model": "claude-opus-5-5",
+ "producer": "simulated",
+ "recordedAt": "2026-12-17T22:42:12.432Z",
+ "response": {
+  "id": "msg_sim_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_1_0",
+    "name": "search_similar_incidents",
+    "input": {
+     "query": "熊本駅付近で線路の点検を行った影響で、列車に遅れが出ています。",
+     "line": "kyushu",
+     "cause": "inspection"
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_1_1",
+    "name": "get_clearance_stats",
+    "input": {
+     "line": "kyushu",
+     "cause": "inspection"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 3400,
+   "output_tokens": 180,
+   "cache_read_input_tokens": 2100,
+   "cache_creation_input_tokens": 0
+  }
+ }
+}

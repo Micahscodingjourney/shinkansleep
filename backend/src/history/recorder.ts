@@ -8,15 +8,32 @@ import {
   type LineObservation,
   type NoticeObservation,
   normalizeMessage,
+  type PositionObservation,
   type TrainObservation,
   type WeatherObservation,
 } from "./types.js";
 
+/**
+ * Wave 2 hook: a feed of train positions (ODPT odpt:Train, operator location feeds). None is configured in
+ * wave 1; the recorder already calls it every pass and stores what it returns.
+ */
+export interface PositionSource {
+  readonly name: string;
+  latestPositions(): Promise<Omit<PositionObservation, "observedAt">[]> | Omit<PositionObservation, "observedAt">[];
+}
+
 export interface HistoryRecorderOptions {
   /** Pass interval for start(). Default 5 min, min 60 s (HISTORY_INTERVAL_MS). */
   intervalMs?: number;
-  /** Re-store an unchanged line status / weather point after this long. Default 60 min. */
+  /**
+   * Re-store an unchanged line status after this long. Default 0: every pass stores all 49 lines
+   * (docs/WAVE1.md section 4 H), so each pass is a complete snapshot of the network. Set
+   * HISTORY_LINE_HEARTBEAT_MS (e.g. 3600000) to go back to store-on-change plus an hourly heartbeat when
+   * database space is tight.
+   */
   heartbeatMs?: number;
+  /** Re-store an unchanged weather point after this long. Default 60 min. */
+  weatherHeartbeatMs?: number;
   /** Re-store an unchanged train delay after this long. Default 30 min. */
   trainHeartbeatMs?: number;
   /** Minimum time between weather fetches (Open-Meteo "current" has 15-min resolution). Default 15 min. */
@@ -25,6 +42,10 @@ export interface HistoryRecorderOptions {
   maxTrainAgeMs?: number;
   weather?: WeatherSource | null;
   trainSources?: TrainDelaySource[];
+  /** Wave 2: train position feeds (empty in wave 1). */
+  positionSources?: PositionSource[];
+  /** Called after every pass (e.g. the conformal tracker resolves due forecasts). Errors are logged. */
+  onPass?: (result: RecordResult) => void | Promise<void>;
   now?: () => Date;
   logger?: Pick<Console, "log" | "warn">;
 }
@@ -36,6 +57,7 @@ export interface RecordResult {
   trains: number;
   weather: number;
   notices: number;
+  positions: number;
   /** Errors are logged and listed here; a pass never throws. */
   errors: string[];
   durationMs: number;
@@ -53,8 +75,10 @@ const MIN_INTERVAL_MS = 60_000;
  * delays (from TrainDelaySource providers, i.e. JR Central), weather, and operator message texts
  * into a HistoryStore.
  *
- * Dedupe keeps storage small: a line row is stored when its (kind, delay, source, message with
- * digits collapsed) changes, or as a heartbeat after `heartbeatMs`; a train row when the train is
+ * Lines: by default all 49 lines are stored on every pass (`reason: "change"` when the (kind, delay,
+ * source, message with digits collapsed) changed, else `"heartbeat"`). With `heartbeatMs` > 0 an unchanged
+ * line is only re-stored after that long (store-on-change, the pre-wave-1 behaviour). Other tables dedupe:
+ * a train row when the train is
  * first seen, its delay or line changes, or after `trainHeartbeatMs`; a weather row when Open-Meteo's
  * timestamp for that point changes (or it goes missing/returns); a notice once per distinct text.
  *
@@ -63,6 +87,7 @@ const MIN_INTERVAL_MS = 60_000;
 export class HistoryRecorder {
   readonly intervalMs: number;
   private readonly heartbeatMs: number;
+  private readonly weatherHeartbeatMs: number;
   private readonly trainHeartbeatMs: number;
   private readonly weatherIntervalMs: number;
   private readonly maxTrainAgeMs: number;
@@ -70,6 +95,8 @@ export class HistoryRecorder {
   private readonly logger: Pick<Console, "log" | "warn">;
   private readonly weather: WeatherSource | null;
   private readonly trainSources: TrainDelaySource[];
+  private readonly positionSources: PositionSource[];
+  private readonly onPass: HistoryRecorderOptions["onPass"];
 
   private timer: NodeJS.Timeout | null = null;
   private inflight: Promise<RecordResult> | null = null;
@@ -88,12 +115,15 @@ export class HistoryRecorder {
     opts: HistoryRecorderOptions = {},
   ) {
     this.intervalMs = Math.max(MIN_INTERVAL_MS, opts.intervalMs ?? 5 * 60_000);
-    this.heartbeatMs = opts.heartbeatMs ?? 60 * 60_000;
+    this.heartbeatMs = Math.max(0, opts.heartbeatMs ?? 0);
+    this.weatherHeartbeatMs = opts.weatherHeartbeatMs ?? 60 * 60_000;
     this.trainHeartbeatMs = opts.trainHeartbeatMs ?? 30 * 60_000;
     this.weatherIntervalMs = opts.weatherIntervalMs ?? 15 * 60_000;
     this.maxTrainAgeMs = opts.maxTrainAgeMs ?? 10 * 60_000;
     this.weather = opts.weather ?? null;
     this.trainSources = opts.trainSources ?? [];
+    this.positionSources = opts.positionSources ?? [];
+    this.onPass = opts.onPass;
     this.now = opts.now ?? (() => new Date());
     this.logger = opts.logger ?? console;
   }
@@ -124,7 +154,7 @@ export class HistoryRecorder {
     const started = this.now();
     const observedAt = started.toISOString();
     const t = started.getTime();
-    const result: RecordResult = { observedAt, lines: 0, trains: 0, weather: 0, notices: 0, errors: [], durationMs: 0 };
+    const result: RecordResult = { observedAt, lines: 0, trains: 0, weather: 0, notices: 0, positions: 0, errors: [], durationMs: 0 };
     const attempt = async (label: string, fn: () => Promise<void>) => {
       try {
         await fn();
@@ -185,15 +215,33 @@ export class HistoryRecorder {
       });
     }
 
+    if (this.positionSources.length && this.store.appendPositions) {
+      await attempt("store positions", async () => {
+        const rows: PositionObservation[] = [];
+        for (const src of this.positionSources) {
+          try {
+            for (const p of await src.latestPositions()) rows.push({ ...p, observedAt });
+          } catch (err) {
+            result.errors.push(`positions ${src.name}: ${(err as Error)?.message ?? err}`);
+          }
+        }
+        await this.store.appendPositions!(rows);
+        result.positions = rows.length;
+      });
+    }
+
     this.prune(t);
     result.durationMs = this.now().getTime() - t;
     this.lastResult = result;
+    if (this.onPass) await attempt("onPass", async () => this.onPass!(result));
     return result;
   }
 
   private diffLines(snapshot: Snapshot, observedAt: string, t: number) {
     const lines: LineObservation[] = [];
     const notices: NoticeObservation[] = [];
+    // StatusAggregator returns every line in LINES (a line no provider covers is a synthesized "unknown"),
+    // so with the default heartbeatMs = 0 each pass is a complete snapshot of all 49 lines.
     for (const s of snapshot.lines) {
       const row: LineObservation = {
         observedAt,
@@ -263,7 +311,7 @@ export class HistoryRecorder {
       const row = { ...r, observedAt, reason: "change" as const };
       const prev = this.weatherSeen.get(r.location);
       if (!prev || prev.key !== weatherValue(row)) out.push(row);
-      else if (t - prev.at >= this.heartbeatMs) out.push({ ...row, reason: "heartbeat" });
+      else if (t - prev.at >= this.weatherHeartbeatMs) out.push({ ...row, reason: "heartbeat" });
     }
     return out;
   }

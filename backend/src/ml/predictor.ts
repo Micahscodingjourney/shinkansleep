@@ -1,4 +1,4 @@
-import type { ShinkansenLineId as LineId } from "../types.js";
+import { SHINKANSEN_LINES, type ShinkansenLineId as LineId } from "../types.js";
 import { type ModelArtifact, type ModelArtifactStore, predictWithArtifact, predictWithParams } from "./artifact.js";
 import { LINE_INDEX } from "./dataset.js";
 import { lineStateAt, typhoonNoticeAt } from "./dataset.js";
@@ -59,11 +59,13 @@ export class DelayPredictor {
   private async recentHistory(now: Date) {
     if (this.stateCache && now.getTime() - this.stateCache.at < 60_000) return this.stateCache.slice;
     const from = new Date(now.getTime() - 7 * DAY_MS - HOUR_MS);
-    const [lines, notices] = await Promise.all([
-      this.deps.history.queryLines({ from, to: new Date(now.getTime() + 1), limit: 50_000 }),
+    // Per line: rows come oldest first, so one query over all 49 lines (stored every pass) could hit the limit
+    // before reaching the latest state.
+    const [lineLists, notices] = await Promise.all([
+      Promise.all(SHINKANSEN_LINES.map((line) => this.deps.history.queryLines({ from, line, to: new Date(now.getTime() + 1), limit: 50_000 }))),
       this.deps.history.queryNotices({ from: new Date(now.getTime() - 48 * HOUR_MS), to: new Date(now.getTime() + 1), limit: 5_000 }),
     ]);
-    const slice = sliceFromRows({ lines, notices });
+    const slice = sliceFromRows({ lines: lineLists.flat(), notices });
     this.stateCache = { at: now.getTime(), slice };
     return slice;
   }

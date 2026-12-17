@@ -1,7 +1,8 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { bearerMatches } from "../http/auth.js";
-import { isLineId, isShinkansenLine, SHINKANSEN_LINES as LINES } from "../types.js";
+import { isLineId, isShinkansenLine, LINES as ALL_LINES, SHINKANSEN_LINES as LINES } from "../types.js";
+import type { DelayDistributionService } from "./distributionService.js";
 import { MAX_HORIZON_H, type DelayPredictor } from "./predictor.js";
 import type { RetrainResult } from "./train.js";
 
@@ -10,6 +11,8 @@ export interface ForecastRouteDeps {
   /** Runs one retrain (POST /v1/admin/retrain). */
   retrain: (opts: { days?: number }) => Promise<RetrainResult>;
   adminToken: string | null;
+  /** GET /v1/delay-distribution (all 49 lines). Omitted -> 404. */
+  distributions?: DelayDistributionService | null;
   now: () => Date;
   logger?: Pick<Console, "error">;
 }
@@ -18,6 +21,13 @@ const forecastQuery = z.object({
   line: z.enum(LINES),
   departure: z.iso.datetime({ offset: true }),
 });
+const distributionQuery = z.object({
+  line: z.string(),
+  at: z.iso.datetime({ offset: true }).optional(),
+});
+/** `at` may be up to an hour in the past (a train that already left) and 8 days ahead (next week's plan). */
+export const DISTRIBUTION_PAST_MIN = 60;
+export const DISTRIBUTION_HORIZON_DAYS = 8;
 const retrainQuery = z.object({ days: z.coerce.number().int().min(7).max(366).optional() });
 const issues = (e: z.ZodError) => e.issues.map((i) => ({ path: i.path.join("."), message: i.message }));
 
@@ -41,6 +51,29 @@ export function registerForecastRoutes(app: Hono, deps: ForecastRouteDeps): void
     c.header("Cache-Control", "public, max-age=60");
     return c.json(fc);
   });
+
+  if (deps.distributions) {
+    const svc = deps.distributions;
+    app.get("/v1/delay-distribution", async (c) => {
+      const parsed = distributionQuery.safeParse(c.req.query());
+      if (!parsed.success) return c.json({ error: "invalid_query", issues: issues(parsed.error) }, 400);
+      const line = parsed.data.line;
+      if (!isLineId(line)) return c.json({ error: "unsupported_line", supportedLines: ALL_LINES }, 404);
+      const now = deps.now().getTime();
+      const at = parsed.data.at ? new Date(parsed.data.at) : new Date(now);
+      if (at.getTime() < now - DISTRIBUTION_PAST_MIN * 60_000 || at.getTime() > now + DISTRIBUTION_HORIZON_DAYS * 86_400_000) {
+        return c.json({ error: "invalid_range", message: `at must be between ${DISTRIBUTION_PAST_MIN} min ago and ${DISTRIBUTION_HORIZON_DAYS} days ahead` }, 400);
+      }
+      try {
+        const d = await svc.get(line, at);
+        c.header("Cache-Control", "public, max-age=60");
+        return c.json(d);
+      } catch (err) {
+        logger.error(`[ml] delay distribution failed: ${(err as Error)?.stack ?? err}`);
+        return c.json({ error: "distribution_unavailable" }, 503);
+      }
+    });
+  }
 
   let running: Promise<RetrainResult> | null = null;
   const admin = (header: string | undefined) => !!deps.adminToken && bearerMatches(header, deps.adminToken);
@@ -68,8 +101,9 @@ export function registerForecastRoutes(app: Hono, deps: ForecastRouteDeps): void
     if (!deps.adminToken) return c.json({ error: "not_found" }, 404);
     if (!admin(c.req.header("authorization"))) return c.json({ error: "unauthorized" }, 401);
     const a = deps.predictor.current();
-    if (!a) return c.json({ serving: "prior", artifact: null });
+    const distributions = deps.distributions?.report() ?? null;
+    if (!a) return c.json({ serving: "prior", artifact: null, distributions });
     const { w: _w, delta: _d, calibrators: _c, gbdt: _g, featureMeans: _m, ...meta } = a;
-    return c.json({ serving: a.shipGate.passed ? "model" : "prior", artifact: meta });
+    return c.json({ serving: a.shipGate.passed ? "model" : "prior", artifact: meta, distributions });
   });
 }

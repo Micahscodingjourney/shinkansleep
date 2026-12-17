@@ -1,11 +1,12 @@
 import type { Hono } from "hono";
 import { clientIp } from "../http/auth.js";
 import { TokenBucketLimiter } from "../reports/rateLimit.js";
-import { isLineId as isAnyLine, isShinkansenLine as isLineId, SHINKANSEN_LINES as LINES } from "../types.js";
+import { isLineId as isAnyLine, isShinkansenLine, LINES as ALL_LINES, SHINKANSEN_LINES } from "../types.js";
 
-/** 404 body: known commuter lines get "unsupported_line" (analysis covers the Shinkansen only). */
-const badLine = (line: string) =>
-  isAnyLine(line) ? { error: "unsupported_line", supportedLines: LINES } : { error: "unknown_line", validLines: LINES };
+/** 404 bodies. The analyst covers all 49 lines; crowd fusion still covers the Shinkansen only. */
+const unknownLine = () => ({ error: "unknown_line", validLines: ALL_LINES });
+const badCrowdLine = (line: string) =>
+  isAnyLine(line) ? { error: "unsupported_line", supportedLines: SHINKANSEN_LINES } : { error: "unknown_line", validLines: SHINKANSEN_LINES };
 import type { CrowdService, DisruptionService } from "./service.js";
 
 export interface AiRouteDeps {
@@ -25,7 +26,7 @@ export function registerAiRoutes(app: Hono, deps: AiRouteDeps): void {
     const svc = deps.disruptions;
     app.get("/v1/disruptions/:line", async (c) => {
       const line = c.req.param("line");
-      if (!isLineId(line)) return c.json(badLine(line), 404);
+      if (!isAnyLine(line)) return c.json(unknownLine(), 404);
       const wait = limited(clientIp((n) => c.req.header(n)));
       if (wait) {
         c.header("Retry-After", String(wait));
@@ -47,7 +48,7 @@ export function registerAiRoutes(app: Hono, deps: AiRouteDeps): void {
     const svc = deps.crowd;
     app.get("/v1/crowd/:line", async (c) => {
       const line = c.req.param("line");
-      if (!isLineId(line)) return c.json(badLine(line), 404);
+      if (!isShinkansenLine(line)) return c.json(badCrowdLine(line), 404);
       try {
         c.header("Cache-Control", "public, max-age=15");
         return c.json(await svc.belief(line));

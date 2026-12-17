@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
-import type { ShinkansenLineId as LineId, LineStatus, LineStatusKind } from "../types.js";
+import type { LineId, LineStatus, LineStatusKind } from "../types.js";
 import { type CauseCategory, classifyCause, evidenceSentences } from "./cause.js";
 import { checkGrounding, type Fact, rawNumbers } from "./grounding.js";
 import { incidentDurationMin } from "./incidents.js";
@@ -8,7 +8,11 @@ import { DEFAULT_MODEL, FALLBACK_BETA, type CreateParams, type LlmClient, type L
 import { OPTIONS } from "./options.js";
 import { PROMPT_VERSION, REMINDER, SYSTEM_PROMPT, userPrompt } from "./prompts.js";
 import { DisruptionAnalysisDraft, SLOTS, type Slot } from "./schema.js";
+import type { ClearanceInterval } from "./survival.js";
 import { type AnalystData, toolDefinitions, ToolSession, unwrapOperatorText } from "./tools.js";
+
+/** Interval fields merged into `clearance` (the interval's own sample size is `intervalN`; `n` stays the KM pool size). */
+export type ClearanceIntervalFields = Omit<ClearanceInterval, "n"> & { intervalN: number };
 
 export interface DisruptionAnalysis {
   line: LineId;
@@ -17,7 +21,12 @@ export interface DisruptionAnalysis {
   generatedAt: string;
   cause: CauseCategory;
   causeEvidence: string[];
-  clearance: { medianMin: number | null; p25Min: number | null; p75Min: number | null; n: number; basis: string };
+  /**
+   * Kaplan-Meier quantiles of past durations (medianMin, p25Min, p75Min over `n` incidents, `basis` pool; the
+   * numbers the summary's slots use) plus, when history allows, the clearance interval with 90% coverage
+   * (ai/survival.ts clearanceInterval): lowAt/highAt, lowMin/highMin (from now), method, `intervalN`, `cell`.
+   */
+  clearance: { medianMin: number | null; p25Min: number | null; p75Min: number | null; n: number; basis: string } & Partial<ClearanceIntervalFields>;
   similar: { id: string; date: string; durationMin: number | null; place: string | null }[];
   options: { id: string; kind: string; textEn: string; textJa: string }[];
   summaryEn: string;

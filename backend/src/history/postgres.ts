@@ -8,6 +8,7 @@ import type {
   LineObservation,
   NoticeObservation,
   ObservationReason,
+  PositionObservation,
   TimeRange,
   TrainDirection,
   TrainObservation,
@@ -112,6 +113,25 @@ export const MIGRATIONS: { version: number; sql: string }[] = [
         value      JSONB NOT NULL,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+    `,
+  },
+  {
+    // Wave 2 hook (docs/WAVE1.md section 4 H): per-train positions. Empty until a PositionSource exists.
+    version: 3,
+    sql: `
+      CREATE TABLE IF NOT EXISTS train_positions (
+        id            BIGSERIAL PRIMARY KEY,
+        observed_at   TIMESTAMPTZ NOT NULL,
+        line          TEXT NOT NULL,
+        source        TEXT NOT NULL,
+        train_id      TEXT NOT NULL,
+        direction     TEXT NOT NULL,
+        from_station  TEXT,
+        to_station    TEXT,
+        delay_minutes INTEGER
+      );
+      CREATE INDEX IF NOT EXISTS train_positions_line_time ON train_positions (line, observed_at);
+      CREATE INDEX IF NOT EXISTS train_positions_time ON train_positions (observed_at);
     `,
   },
 ];
@@ -246,6 +266,17 @@ const toNotice = (r: Row): NoticeObservation => ({
   message: String(r.message),
 });
 
+const toPosition = (r: Row): PositionObservation => ({
+  observedAt: iso(r.observed_at),
+  line: asLine(r.line),
+  source: String(r.source),
+  trainId: String(r.train_id),
+  direction: String(r.direction) as TrainDirection,
+  fromStation: (r.from_station as string | null) ?? null,
+  toStation: (r.to_station as string | null) ?? null,
+  delayMinutes: num(r.delay_minutes),
+});
+
 interface TableSpec<T> {
   table: string;
   /** SELECT list (DATE columns cast to text). */
@@ -280,6 +311,13 @@ const NOTICE_SPEC: TableSpec<NoticeObservation> = {
   select: "id, observed_at, line, source, kind, delay_minutes, message",
   lineFilter: "line = $3",
   map: toNotice,
+};
+
+const POSITION_SPEC: TableSpec<PositionObservation> = {
+  table: "train_positions",
+  select: "id, observed_at, line, source, train_id, direction, from_station, to_station, delay_minutes",
+  lineFilter: "line = $3",
+  map: toPosition,
 };
 
 /**
@@ -348,6 +386,16 @@ export class PostgresHistoryStore implements HistoryStore {
     );
   }
 
+  async appendPositions(rows: PositionObservation[]): Promise<void> {
+    await insertRows(
+      this.pool,
+      "train_positions",
+      ["observed_at", "line", "source", "train_id", "direction", "from_station", "to_station", "delay_minutes"],
+      rows,
+      (r) => [r.observedAt, r.line, r.source, r.trainId, r.direction, r.fromStation, r.toStation, intOrNull(r.delayMinutes)],
+    );
+  }
+
   private async query<T>(spec: TableSpec<T>, q: HistoryQuery): Promise<T[]> {
     const params: unknown[] = [q.from.toISOString(), q.to.toISOString()];
     let where = "observed_at >= $1 AND observed_at < $2";
@@ -365,6 +413,7 @@ export class PostgresHistoryStore implements HistoryStore {
   queryTrains(q: HistoryQuery) { return this.query(TRAIN_SPEC, q); }
   queryWeather(q: HistoryQuery) { return this.query(WEATHER_SPEC, q); }
   queryNotices(q: HistoryQuery) { return this.query(NOTICE_SPEC, q); }
+  queryPositions(q: HistoryQuery) { return this.query(POSITION_SPEC, q); }
 
   async latestLines(): Promise<LineObservation[]> {
     const res = await this.pool.query(

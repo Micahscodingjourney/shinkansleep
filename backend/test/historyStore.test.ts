@@ -41,6 +41,17 @@ function contract(name: string, make: () => Promise<HistoryStore>, skip = false)
       await s.close();
     });
 
+    it("stores and queries train positions (wave 2 hook)", async () => {
+      const s = await make();
+      const pos = (min: number, line: "yamanote" | "tokaido", trainId: string) => ({
+        observedAt: at(min), line, source: "test", trainId, direction: "down" as const, fromStation: "A", toStation: null, delayMinutes: 3,
+      });
+      await s.appendPositions!([pos(0, "yamanote", "1"), pos(1, "tokaido", "2"), pos(2, "yamanote", "3")]);
+      expect((await s.queryPositions!({ ...range(0, 60), line: "yamanote", limit: 10 })).map((p) => p.trainId)).toEqual(["1", "3"]);
+      expect(await s.queryPositions!({ ...range(1, 2), limit: 10 })).toEqual([pos(1, "tokaido", "2")]);
+      await s.close();
+    });
+
     it("latestLines returns the newest row per line", async () => {
       const s = await make();
       await s.appendLines([lineObs(0, "tohoku"), lineObs(5, "tohoku", "delayed", 30), lineObs(1, "akita")]);
@@ -148,7 +159,7 @@ async function freshPg(): Promise<PostgresHistoryStore> {
   const pool = new pg.Pool({ connectionString: PG_URL });
   const s = new PostgresHistoryStore(pool, quiet);
   await s.init();
-  await pool.query("TRUNCATE line_observations, train_observations, weather_observations, notice_observations, crowd_reports");
+  await pool.query("TRUNCATE line_observations, train_observations, weather_observations, notice_observations, crowd_reports, train_positions");
   // close() must end this test-owned pool too.
   const close = s.close.bind(s);
   s.close = async () => {

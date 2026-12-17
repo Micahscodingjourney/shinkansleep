@@ -1,4 +1,4 @@
-import { SHINKANSEN_LINES as LINES, type ShinkansenLineId as LineId } from "../types.js";
+import { LINES, type LineId } from "../types.js";
 import { LINE_NAMES, STATIONS } from "./places.js";
 
 /**

@@ -1,12 +1,12 @@
-import type { ShinkansenLineId as LineId, LineStatusKind } from "../types.js";
+import type { LineId, LineStatusKind } from "../types.js";
 
-export const PROMPT_VERSION = "analyst-v1";
+export const PROMPT_VERSION = "analyst-v2";
 
 /**
  * System prompt: byte-stable (no timestamps, no per-request data) so it caches with the tool list.
  * Volatile data (line, time) goes only in the user message.
  */
-export const SYSTEM_PROMPT = `You are the disruption analyst for Shinkansleep, an alarm app for Shinkansen commuters in Japan.
+export const SYSTEM_PROMPT = `You are the disruption analyst for Shinkansleep, an alarm app for rail commuters in Japan (Shinkansen and Tokyo-area lines).
 When a line is delayed or suspended you explain the situation to riders using only our own data, which you read through tools.
 
 How to work:

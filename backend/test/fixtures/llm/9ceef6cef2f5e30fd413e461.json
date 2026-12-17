@@ -1,0 +1,44 @@
+{
+ "key": "9ceef6cef2f5e30fd413e461",
+ "model": "claude-opus-5-5",
+ "producer": "simulated",
+ "recordedAt": "2026-12-17T22:42:12.512Z",
+ "response": {
+  "id": "msg_sim_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_sim_2_0",
+    "name": "submit_analysis",
+    "input": {
+     "cause": "snow",
+     "causeEvidence": [
+      "田沢湖〜角館駅間の大雪の影響で、盛岡〜秋田駅間で運転を見合わせています。"
+     ],
+     "similarIncidentIds": [
+      "akita-20260227T1835",
+      "akita-20261109T0505",
+      "akita-20260924T1150"
+     ],
+     "optionIds": [
+      "wait_update",
+      "later_train"
+     ],
+     "summaryEn": "Service on this line is suspended for now. Similar past disruptions cleared in about {medianClearance}.",
+     "summaryJa": "現在、運転を見合わせています。過去の同様の事例では約{medianClearance}で回復しました。"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+   "input_tokens": 4300,
+   "output_tokens": 180,
+   "cache_read_input_tokens": 2100,
+   "cache_creation_input_tokens": 0
+  }
+ }
+}
