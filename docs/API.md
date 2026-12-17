@@ -25,7 +25,7 @@ commuter line there gets `404 {"error":"unsupported_line"}`.
 | `kind` | `"normal" \| "delayed" \| "suspended" \| "notice" \| "unknown"` | `notice` = operator message that is neither a delay nor a suspension (e.g. fewer cars) |
 | `delayMinutes` | int \| null | best estimate (largest number in the operator text); `null` when the source gives none. JR East only reports delays ≥ 30 min. |
 | `message` | string \| null | operator text (English when available) or an explanation for `unknown` |
-| `source` | string | `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `jreast-kanto`, `odpt`, `odpt-public`, `mock`, or `none` |
+| `source` | string | `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `jreast-kanto`, `tokyu`, `keikyu`, `sotetsu`, `minatomirai`, `odpt`, `odpt-public`, `mock`, or `none` |
 | `fetchedAt` | string | when the backend fetched the source data. May be up to 10 min old if the source is briefly failing; the app must treat data older than 10 min as stale. |
 
 `unknown` means "do not shift the alarm" (no feed for this line, source failing, or ambiguous).
