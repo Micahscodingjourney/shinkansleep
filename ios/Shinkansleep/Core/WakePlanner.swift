@@ -87,23 +87,34 @@ enum WakePlanner {
     // MARK: Occurrences
 
     /// The next normal wake time strictly after `after` on which `plan` applies.
-    /// Repeating plans only match their `weekdays` (Calendar weekday of the wake day);
+    /// Repeating plans only match their `weekdays` (Calendar weekday of the wake day) and,
+    /// when `skipHolidays` is on, skip Japanese public holidays (`JapanHolidays`);
     /// one-off plans (empty weekdays) match the next occurrence of the wake time.
     /// Returns nil for disabled plans.
     static func nextOccurrence(of plan: TrainPlan, after: Date, calendar: Calendar) -> Date? {
         guard plan.isEnabled else { return nil }
         let startOfDay = calendar.startOfDay(for: after)
-        // 0...7 covers a full week plus "today's time already passed".
-        for offset in 0...7 {
+        // 0...7 covers a full week plus "today's time already passed"; holidays can push a
+        // repeating plan further (e.g. a Monday-only plan in a run of Monday holidays).
+        let horizon = plan.weekdays.isEmpty || !plan.skipHolidays ? 7 : 7 * 5
+        for offset in 0...horizon {
             guard let day = calendar.date(byAdding: .day, value: offset, to: startOfDay) else { continue }
-            if !plan.weekdays.isEmpty {
-                let weekday = calendar.component(.weekday, from: day)
-                guard plan.weekdays.contains(weekday) else { continue }
-            }
+            guard applies(plan, onDayOf: day, calendar: calendar) else { continue }
             let wake = wakeDate(for: plan, onDayOf: day, calendar: calendar)
             if wake > after { return wake }
         }
         return nil
+    }
+
+    /// True when a repeating `plan` rings on the day containing `date`: the weekday is one
+    /// of its `weekdays` and, with `skipHolidays`, the day is not a Japanese public holiday.
+    /// One-off plans (empty weekdays) apply on any day.
+    static func applies(_ plan: TrainPlan, onDayOf date: Date, calendar: Calendar) -> Bool {
+        guard !plan.weekdays.isEmpty else { return true }
+        let weekday = calendar.component(.weekday, from: date)
+        guard plan.weekdays.contains(weekday) else { return false }
+        if plan.skipHolidays, JapanHolidays.isHoliday(date, calendar: calendar) { return false }
+        return true
     }
 
     // MARK: Rescheduling (doc: "How the app keeps the alarm current")
