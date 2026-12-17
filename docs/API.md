@@ -187,8 +187,9 @@ history_unavailable` when the database fails.
 { "observedAt": "2026-12-15T06:05:00.000Z", "line": "tohoku", "kind": "delayed", "delayMinutes": 25,
   "source": "jreast", "message": "Snow near Sendai", "fetchedAt": "2026-12-15T06:04:31.000Z", "reason": "change" }
 ```
-Stored on change of kind/delay/source/message (numbers inside the message ignored), plus an
-hourly `"reason": "heartbeat"` row while unchanged.
+All 49 lines are stored on every recorder pass: `"reason": "change"` when kind/delay/source/message
+changed (numbers inside the message ignored), else `"heartbeat"`. With `HISTORY_LINE_HEARTBEAT_MS` > 0
+unchanged lines are only re-stored after that long.
 
 ### `GET /v1/history/trains` — `TrainObservation` (JR Central data: Tōkaidō, Sanyō, Kyūshū)
 ```json

@@ -96,6 +96,26 @@ export interface NoticeObservation {
   message: string;
 }
 
+/**
+ * Wave 2 hook: one train's position along a line (e.g. from ODPT `odpt:Train` or an operator's train
+ * location feed). Nothing records these yet (no `PositionSource` is configured); the table and the store
+ * methods exist so wave 2 can switch it on without a migration race.
+ */
+export interface PositionObservation {
+  observedAt: string;
+  line: LineId;
+  /** Provider id, e.g. "odpt" or "jrcentral". */
+  source: string;
+  /** Operator train number / id for the run. */
+  trainId: string;
+  direction: TrainDirection;
+  /** Station the train is at or last passed (operator id), and the next one when running between. */
+  fromStation: string | null;
+  toStation: string | null;
+  /** Integer minutes late, null when the feed gives no number. */
+  delayMinutes: number | null;
+}
+
 /** Crowd report from the app (informational only; official data always wins for the alarm). */
 export interface CrowdReport {
   /** Server-assigned UUID. */

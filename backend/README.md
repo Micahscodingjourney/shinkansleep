@@ -43,6 +43,7 @@ curl localhost:8787/v1/status/tohoku
 | `SUPPORT_EMAIL` | — | Contact address shown on `/privacy` and `/support` (the App Store listing links there) |
 | `DATABASE_URL` | – | Postgres connection string (e.g. Neon/Supabase free tier, include `?sslmode=require`). Enables durable delay history + crowd reports; migrations run at startup. If unset or unreachable the server logs it and keeps history in memory. |
 | `HISTORY_INTERVAL_MS` | `300000` | Delay-history recorder pass interval (min `60000`) |
+| `HISTORY_LINE_HEARTBEAT_MS` | `0` | `0`: store all 49 lines every pass. Set e.g. `3600000` to store line rows only on change plus an hourly heartbeat (saves database space) |
 | `HISTORY_FILE` | – | Without a database: also append history to this JSONL file and reload it on start (dev only; Render's disk is ephemeral). Unset → memory only (bounded ring buffer, 50 000 rows per table). |
 | `HISTORY_EXPORT_TOKEN` | – | Bearer token (at least 32 characters) for `GET /v1/history/export` (NDJSON for model training). Unset → the endpoint answers 404. |
 | `CRON_TOKEN` | – | Bearer token (at least 32 characters, e.g. `openssl rand -hex 32`; shorter values are refused) for `/v1/cron/tick` (runs one recording pass; used by the `History cron` workflow). Unset → 404. |
@@ -126,11 +127,12 @@ in-flight de-duplication), `User-Agent: Shinkansleep/0.1 (status checker)`, no r
 
 | Table / row type | What | Stored when |
 |---|---|---|
-| `line_observations` / `LineObservation` | each line's merged `LineStatus` | kind, delay, source or message (digits ignored) changed; else hourly heartbeat |
+| `line_observations` / `LineObservation` | each line's merged `LineStatus`, all 49 lines (Shinkansen, JR East Kanto, ODPT subway and private lines) | every pass (`change` when kind, delay, source or message with digits ignored changed, else `heartbeat`); with `HISTORY_LINE_HEARTBEAT_MS` > 0 only on change plus a heartbeat after that long |
 | `train_observations` / `TrainObservation` | every running JR Central train (Tōkaidō, Sanyō, Kyūshū through trains): type/name, number, direction, delay, station, at/between | first sighting, delay or line changed; else 30-min heartbeat |
 | `weather_observations` / `WeatherObservation` | Open-Meteo current temperature, precipitation, snowfall, wind, gusts, WMO code at 19 points along the lines (one call, no key, 10 s timeout, at most every 15 min) | Open-Meteo reading changed (15-min resolution), or went missing/returned; failures are stored as `missing: true` rows |
 | `notice_observations` / `NoticeObservation` | operator message texts (corpus for retrieval over past incidents) | once per distinct (line, source, text) |
 | `crowd_reports` / `CrowdReport` | `POST /v1/reports` (hashed device id) | every accepted report |
+| `train_positions` / `PositionObservation` | wave 2 hook: per-train positions from a `PositionSource` | every pass, when a source is configured (none in wave 1, so the table stays empty) |
 
 `reason` is `change` or `heartbeat`, so a gap in the data means "recorder was down", not "no
 change". Every pass is fail-safe: a failing provider, weather call or database is logged and

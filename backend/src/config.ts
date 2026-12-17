@@ -14,6 +14,8 @@ export interface Config {
   databaseUrl: string | null;
   /** History recorder pass interval (default 5 min, min 60 s). */
   historyIntervalMs: number;
+  /** Re-store unchanged line rows only after this long; 0 (default) stores all 49 lines every pass. */
+  historyLineHeartbeatMs: number;
   /** JSONL file for the history when no database is configured. Null → memory only. */
   historyFile: string | null;
   /** Bearer token for GET /v1/history/export. Null → endpoint answers 404. */
@@ -67,6 +69,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, warn: (msg: str
     pushIntervalMs: Math.max(30_000, Number(env.PUSH_INTERVAL_MS) || 60_000),
     databaseUrl: env.DATABASE_URL?.trim() || null,
     historyIntervalMs: Math.max(60_000, Number(env.HISTORY_INTERVAL_MS) || 5 * 60_000),
+    historyLineHeartbeatMs: Math.max(0, Number(env.HISTORY_LINE_HEARTBEAT_MS) || 0),
     historyFile: env.HISTORY_FILE?.trim() || null,
     historyExportToken: secretToken(env, "HISTORY_EXPORT_TOKEN", warn),
     cronToken: secretToken(env, "CRON_TOKEN", warn),

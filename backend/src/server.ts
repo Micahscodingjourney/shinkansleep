@@ -26,6 +26,7 @@ const scheduler = new PushScheduler(store, aggregator, pusher, { intervalMs: cfg
 const storage = await openHistoryStorage({ databaseUrl: cfg.databaseUrl, historyFile: cfg.historyFile });
 const recorder = new HistoryRecorder(storage.history, aggregator, {
   intervalMs: cfg.historyIntervalMs,
+  heartbeatMs: cfg.historyLineHeartbeatMs,
   weather: new OpenMeteoClient(),
   trainSources: aggregator.providers.filter(isTrainDelaySource),
 });

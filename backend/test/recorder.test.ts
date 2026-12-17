@@ -13,7 +13,7 @@ const quiet = { log: () => {}, warn: () => {} };
 const T0 = Date.parse("2026-12-15T06:00:00.000Z");
 const ALL = { from: new Date(T0 - 1), to: new Date(T0 + 10 * 24 * 3_600_000) };
 
-function harness(opts: { weather?: WeatherSource; trains?: () => TrainSnapshot | null } = {}) {
+function harness(opts: { weather?: WeatherSource; trains?: () => TrainSnapshot | null; heartbeatMs?: number } = {}) {
   let t = T0;
   let lines: LineStatus[] = [];
   let failStatus = false;
@@ -25,6 +25,8 @@ function harness(opts: { weather?: WeatherSource; trains?: () => TrainSnapshot |
     },
   };
   const recorder = new HistoryRecorder(store, aggregator, {
+    // These tests cover store-on-change (HISTORY_LINE_HEARTBEAT_MS=1 h); the every-pass default is tested below.
+    heartbeatMs: opts.heartbeatMs ?? 60 * 60_000,
     now: () => new Date(t),
     logger: quiet,
     weather: opts.weather ?? null,
@@ -85,7 +87,7 @@ describe("HistoryRecorder: line statuses", () => {
     h.setLines([st("tohoku", "normal", null, "Normal")]);
     await h.recorder.runOnce();
     const restarted = new HistoryRecorder(h.store, { getAll: async () => ({ generatedAt: "", lines: [st("tohoku", "normal", null, "Normal")] }) }, {
-      now: () => new Date(T0 + 5 * 60_000), logger: quiet,
+      now: () => new Date(T0 + 5 * 60_000), logger: quiet, heartbeatMs: 60 * 60_000,
     });
     expect((await restarted.runOnce()).lines).toBe(0);
   });
@@ -133,6 +135,38 @@ describe("HistoryRecorder: line statuses", () => {
     const [a, b] = await Promise.all([h.recorder.runOnce(), h.recorder.runOnce()]);
     expect(a).toBe(b);
     expect(await h.store.queryLines({ ...ALL, limit: 10 })).toHaveLength(1);
+  });
+
+  it("by default stores every line on every pass (change vs heartbeat), all 49 lines from the real aggregator", async () => {
+    const { StatusAggregator } = await import("../src/aggregator.js");
+    const { LINES } = await import("../src/types.js");
+    let t = T0;
+    const agg = new StatusAggregator([], { now: () => new Date(t), ttlMs: 0, logger: quiet });
+    const store = new MemoryHistoryStore();
+    const r = new HistoryRecorder(store, agg, { now: () => new Date(t), logger: quiet, intervalMs: 60_000 });
+    expect(r.intervalMs).toBe(60_000);
+    expect((await r.runOnce()).lines).toBe(LINES.length);
+    t += 60_000;
+    expect((await r.runOnce()).lines).toBe(LINES.length);
+    const rows = await store.queryLines({ ...ALL, limit: 1000 });
+    expect(rows).toHaveLength(2 * LINES.length);
+    expect(new Set(rows.map((x) => x.line))).toEqual(new Set(LINES));
+    // ODPT-only lines (subway, private) are in every pass too.
+    expect(rows.filter((x) => x.line === "metroGinza" || x.line === "yokohamaBlue")).toHaveLength(4);
+    expect(rows.slice(LINES.length).every((x) => x.reason === "heartbeat")).toBe(true);
+  });
+
+  it("records positions from position sources (wave 2 hook) and calls onPass", async () => {
+    const store = new MemoryHistoryStore();
+    const passes: number[] = [];
+    const r = new HistoryRecorder(store, { getAll: async () => ({ generatedAt: "", lines: [] }) }, {
+      now: () => new Date(T0), logger: quiet,
+      positionSources: [{ name: "test", latestPositions: () => [{ line: "yamanote", source: "test", trainId: "1234G", direction: "unknown", fromStation: "Tokyo", toStation: "Kanda", delayMinutes: 2 }] }],
+      onPass: (res) => { passes.push(res.positions); },
+    });
+    expect((await r.runOnce()).positions).toBe(1);
+    expect(passes).toEqual([1]);
+    expect(await store.queryPositions({ ...ALL, limit: 10 })).toMatchObject([{ line: "yamanote", trainId: "1234G", observedAt: new Date(T0).toISOString() }]);
   });
 
   it("clamps the interval to at least 60 s", () => {
