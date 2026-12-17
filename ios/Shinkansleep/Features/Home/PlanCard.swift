@@ -91,7 +91,7 @@ struct PlanCard: View {
     }
 
     private var accessibilityText: String {
-        var text = "\(plan.label). \(plan.line.englishName) Shinkansen from \(plan.departureStation)\(plan.arrivalStation.map { " to \($0)" } ?? "") at \(WakeSchedule.label(for: plan.departureTime)). Normal wake \(WakeSchedule.label(for: plan.normalWakeTime)), \(WakeSchedule.summary(for: plan.weekdays))."
+        var text = "\(plan.label). \(plan.line.fullName) from \(plan.departureStation)\(plan.arrivalStation.map { " to \($0)" } ?? "") at \(WakeSchedule.label(for: plan.departureTime)). Normal wake \(WakeSchedule.label(for: plan.normalWakeTime)), \(WakeSchedule.summary(for: plan.weekdays))."
         if !plan.isEnabled { text += " Alarm off." }
         if let record, record.extraSleepMinutes > 0, plan.isEnabled {
             text += " Moved to \(record.fireDate.formatted(date: .omitted, time: .shortened)), \(record.extraSleepMinutes) extra minutes."

@@ -58,8 +58,8 @@ struct IntelligenceGroundingTests {
         let template = "{wakeTime}|{departureTime}|{delay}|{extraSleep}|{line}|{delayProbability}"
         let en = SlotRenderer.render(template, facts: sheet, locale: Locale(identifier: "en_US"))
         let ja = SlotRenderer.render(template, facts: sheet, locale: Locale(identifier: "ja_JP"))
-        #expect(en == .success("6:05|7:00|1 hour 30 minutes|1 minute|Tōhoku|40%"))
-        #expect(ja == .success("6時5分|7時|1時間30分|1分|東北|40%"))
+        #expect(en == .success("6:05|7:00|1 hour 30 minutes|1 minute|Tōhoku Shinkansen|40%"))
+        #expect(ja == .success("6時5分|7時|1時間30分|1分|東北新幹線|40%"))
     }
 
     @Test func slotRendererRejectsUnknownOrMissingSlots() {

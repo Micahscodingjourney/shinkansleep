@@ -1,4 +1,4 @@
-Shinkansleep is an alarm for Shinkansen commuters. When your train is confirmed delayed, it moves your alarm later so you get the extra sleep, never past the latest time you can safely wake up.
+Shinkansleep is an alarm for train commuters: the Shinkansen, plus Tokyo's JR lines (Yamanote, Keihin-Tōhoku, Saikyō, Shōnan-Shinjuku…), Tokyo Metro, Toei and the Yokohama–Tokyo lines. When your train is confirmed delayed, it moves your alarm later so you get the extra sleep, never past the latest time you can safely wake up.
 
 • Set your wake-up time, your line and your max extra sleep
 • Uses Apple's alarm system, so it rings even in silent mode
@@ -6,4 +6,4 @@ Shinkansleep is an alarm for Shinkansen commuters. When your train is confirmed 
 • A Shinkansen blows past every time you tap, with smoke
 • Day and night scenes with Mount Fuji, plus live Tokyo weather
 
-Live delays come from the JR companies' public service status. When a delay isn't reported, your alarm rings at your normal time. Not affiliated with any railway company.
+Live delays come from the operators' own public service status. When a delay isn't reported, your alarm rings at your normal time. Not affiliated with any railway company.

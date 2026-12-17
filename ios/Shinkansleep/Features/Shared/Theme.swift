@@ -114,20 +114,44 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
+/// The station-sign style line code ("JY", "G") in a small rounded square.
+struct LineCodeBadge: View {
+    var line: ShinkansenLine
+    var code: String
+    /// True when drawn on the line's own color (a selected chip).
+    var onColor: Bool = false
+
+    var body: some View {
+        Text(code)
+            .font(.system(.caption2, design: .rounded, weight: .heavy))
+            .monospaced()
+            .padding(.horizontal, 4)
+            .padding(.vertical, 1)
+            .foregroundStyle(onColor ? line.color : .white)
+            .background(onColor ? Color.white : line.color, in: .rect(cornerRadius: 4))
+            .accessibilityHidden(true)
+    }
+}
+
 /// A colored capsule chip for a line.
 struct LineChip: View {
     var line: ShinkansenLine
     var isSelected: Bool = true
 
     var body: some View {
-        Text(line.englishName)
+        HStack(spacing: 6) {
+            if let code = line.lineCode {
+                LineCodeBadge(line: line, code: code, onColor: isSelected)
+            }
+            Text(line.englishName)
+        }
             .font(.system(.subheadline, design: .rounded, weight: .semibold))
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .foregroundStyle(isSelected ? .white : line.color)
             .background(isSelected ? line.color : line.color.opacity(0.12), in: .capsule)
             .overlay(Capsule().strokeBorder(line.color, lineWidth: isSelected ? 0 : 1.5))
-            .accessibilityLabel("\(line.englishName) Shinkansen")
+            .accessibilityLabel("\(line.fullName)")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

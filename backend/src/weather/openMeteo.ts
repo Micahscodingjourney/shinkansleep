@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { WeatherObservation } from "../history/types.js";
 import { type FetchLike, USER_AGENT } from "../providers/types.js";
-import type { LineId } from "../types.js";
+import type { ShinkansenLineId as LineId } from "../types.js";
 
 /**
  * Current weather along the Shinkansen network from Open-Meteo (https://open-meteo.com, free,

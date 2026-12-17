@@ -165,7 +165,7 @@ struct StationSuggestionRow: View {
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(station.nameEn), \(station.nameJa)")
-        .accessibilityValue("\(LineSuggester.listed(station.lines.map(\.englishName))) Shinkansen")
+        .accessibilityValue(LineSuggester.listed(station.lines.map(\.fullName)))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -178,7 +178,7 @@ struct MiniLineChips: View {
     var body: some View {
         HStack(spacing: 4) {
             ForEach(lines.prefix(limit)) { line in
-                Text(line.englishName)
+                Text(line.lineCode ?? line.englishName)
                     .font(.system(.caption2, design: .rounded, weight: .bold))
                     .lineLimit(1)
                     .fixedSize()
@@ -228,7 +228,7 @@ struct LineSuggestionCard: View {
                         .foregroundStyle(top.line.color)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Looks like the \(top.line.englishName) Shinkansen")
+                        Text("Looks like the \(top.line.fullName)")
                             .font(.system(.headline, design: .rounded, weight: .bold))
                             .foregroundStyle(Theme.ink)
                         if !top.typicalTrains.isEmpty {
@@ -270,7 +270,7 @@ struct LineSuggestionCard: View {
                             .contentShape(.capsule)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Use the \(top.line.englishName) Shinkansen")
+                    .accessibilityLabel("Use the \(top.line.fullName)")
                     .transition(AnyTransition.scale(scale: 0.8).combined(with: .opacity))
                 }
 

@@ -1,4 +1,4 @@
-import { LINES, type LineId } from "../types.js";
+import { SHINKANSEN_LINES as LINES, type ShinkansenLineId as LineId } from "../types.js";
 import { FEATURE_NAMES, featureIndex, N_FEATURES } from "./features.js";
 import { N_LINES } from "./dataset.js";
 import type { OrdinalParams, OrdinalPrior } from "./ordinal.js";

@@ -1,4 +1,4 @@
-import type { LineId } from "../types.js";
+import type { ShinkansenLineId as LineId } from "../types.js";
 import type { CauseCategory } from "./cause.js";
 import { type Incident, incidentDurationMin } from "./incidents.js";
 

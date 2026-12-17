@@ -337,7 +337,7 @@ private struct EmptyPlansView: View {
             Text("No trains yet")
                 .font(.system(.title3, design: .rounded, weight: .bold))
                 .foregroundStyle(Theme.ink)
-            Text("Add your Shinkansen and we'll wake you at the right time — a little later when it's running late.")
+            Text("Add your train (Shinkansen, JR or subway) and we'll wake you at the right time — a little later when it's running late.")
                 .font(.system(.body, design: .rounded))
                 .foregroundStyle(Theme.secondaryInk)
                 .multilineTextAlignment(.center)

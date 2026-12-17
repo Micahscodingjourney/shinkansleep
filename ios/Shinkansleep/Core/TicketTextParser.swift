@@ -482,7 +482,7 @@ enum TicketTextParser {
     /// service's lines (primary first) or, without a service, every line.
     private static func guessLine(service: TrainService?, departure: StationInfo?,
                                   arrival: StationInfo?) -> (line: ShinkansenLine, confidence: Double)? {
-        let candidates = service?.lines ?? ShinkansenLine.allCases
+        let candidates = service?.lines ?? ShinkansenLine.allCases.filter(\.isShinkansen)
         func score(_ line: ShinkansenLine) -> Int {
             (departure?.lines.contains(line) == true ? 2 : 0) + (arrival?.lines.contains(line) == true ? 1 : 0)
         }

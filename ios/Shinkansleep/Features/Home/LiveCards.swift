@@ -174,7 +174,7 @@ struct CrowdCard: View {
                     .foregroundStyle(Theme.amber)
             }
             HStack {
-                Text("On the \(line.englishName) Shinkansen? Tell other riders.")
+                Text("On the \(line.fullName)? Tell other riders.")
                     .font(.system(.subheadline, design: .rounded))
                     .foregroundStyle(Theme.ink)
                 Spacer(minLength: 8)
@@ -200,7 +200,7 @@ struct CrowdReportSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                Text("What's happening on the \(line.englishName) Shinkansen?")
+                Text("What's happening on the \(line.fullName)?")
                     .font(.system(.title3, design: .rounded, weight: .bold))
                     .foregroundStyle(Theme.ink)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
@@ -303,7 +303,7 @@ private struct BuddyRow: View {
     }
 
     private var subtitle: String {
-        var parts = ["\(buddy.line.englishName) Shinkansen"]
+        var parts = ["\(buddy.line.fullName)"]
         if let station = buddy.station { parts.append(station) }
         return parts.joined(separator: " · ")
     }
@@ -322,7 +322,7 @@ struct BuddyInviteSheet: View {
             Text(title)
                 .font(.system(.title3, design: .rounded, weight: .bold))
                 .foregroundStyle(Theme.ink)
-            Text("You'll see the \(buddy.line.englishName) Shinkansen's status on Home. Nothing is shared back.")
+            Text("You'll see the \(buddy.line.fullName)'s status on Home. Nothing is shared back.")
                 .font(.system(.body, design: .rounded))
                 .foregroundStyle(Theme.secondaryInk)
                 .multilineTextAlignment(.center)
@@ -358,7 +358,7 @@ struct ShareLineButton: View {
     var body: some View {
         ShareLink(item: BuddyLine.url(line: plan.line, station: plan.departureStation, name: nil),
                   subject: Text("My Shinkansen"),
-                  message: Text("Follow my \(plan.line.englishName) Shinkansen in Shinkansleep")) {
+                  message: Text("Follow my \(plan.line.fullName) in Shinkansleep")) {
             Label("Share my line", systemImage: "person.2.wave.2.fill")
         }
     }

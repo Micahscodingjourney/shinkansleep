@@ -65,6 +65,7 @@ enum BriefingFactsBuilder {
     /// The plan's representative service name in the briefing language ("Hayabusa" / "はやぶさ").
     static func trainName(for line: ShinkansenLine, japanese: Bool) -> String {
         guard japanese else { return line.trainName }
+        if !line.isShinkansen { return "\(line.japaneseName)の電車" }
         return TicketTextParser.services.first { $0.english == line.trainName }?.japanese ?? line.trainName
     }
 }
@@ -121,7 +122,7 @@ enum BriefingPrompt {
         .extraSleep: ("how much longer they slept", "長く眠れた時間"),
         .delay: ("how late the train is", "列車の遅れ"),
         .departureTime: ("scheduled departure time", "出発予定時刻"),
-        .line: ("the Shinkansen line name", "新幹線の路線名"),
+        .line: ("the train line name", "路線名"),
         .trainName: ("the train's name", "列車名"),
         .firstEventTime: ("start of their first event", "最初の予定の開始時刻"),
         .firstEventTitle: ("name of their first event", "最初の予定の名前"),
@@ -270,8 +271,8 @@ enum BriefingTemplate {
                                     "{trainName}は少し遅れ。アラームは{wakeTime}。")))
         case .suspended:
             out.append(ja
-                       ? "{line}新幹線は運転を見合わせています。別の経路を考えられるよう、いつもの{wakeTime}に起こしました。"
-                       : "The {line} Shinkansen is suspended. Your alarm rang at your normal time, {wakeTime}, so you can plan another route.")
+                       ? "{line}は運転を見合わせています。別の経路を考えられるよう、いつもの{wakeTime}に起こしました。"
+                       : "The {line} is suspended. Your alarm rang at your normal time, {wakeTime}, so you can plan another route.")
         case .noData:
             out.append(ja
                        ? "遅延情報を確認できなかったため、いつもの{wakeTime}に起こしました。"

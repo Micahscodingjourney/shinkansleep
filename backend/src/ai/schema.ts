@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LINES } from "../types.js";
+import { SHINKANSEN_LINES as LINES } from "../types.js";
 import { CAUSES } from "./cause.js";
 
 /** Terminal tool input: the analyst's draft. Summaries are delexicalized (slots, no digits). */

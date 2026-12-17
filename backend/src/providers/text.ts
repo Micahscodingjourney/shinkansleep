@@ -36,13 +36,15 @@ export function extractDelayMinutes(text: string): number | null {
 }
 
 const NEGATED = /\b(?:no|without|not)\s+(?:any\s+|major\s+|significant\s+)?(?:delays?|delayed|suspensions?|suspended|disruptions?)\b/gi;
+/** Japanese "no delays" phrasing, e.g. Toei's normal text "現在、15分以上の遅延はありません。". */
+const NEGATED_JA = /(?:遅延|遅れ|運転見合わせ)(?:は|が|も)?(?:ありません|ございません|なし|出ていません)/g;
 const SUSPENDED = /suspend|cancel+ed|cancellations?|not\s+(?:in\s+)?(?:running|operating|in service)|service\s+(?:is\s+|has\s+been\s+)?(?:halted|stopped)|operations?\s+(?:are\s+|have\s+been\s+)?(?:halted|stopped)|運転見合わせ|運休|運転を見合わせ/i;
-const DELAYED = /delay|\blate\b|behind schedule|遅れ|遅延/i;
+const DELAYED = /delay|\blate\b|behind schedule|schedules?\s+(?:are\s+|is\s+)?disrupted|遅れ|遅延|ダイヤ(?:が|に)?乱れ/i;
 const NORMAL = /normal|on schedule|on time|running\s+(?:as\s+)?(?:normally|scheduled)|平常|通常/i;
 
 /** Classify operator free text. Priority: suspended > delayed > normal > notice. */
 export function classifyText(text: string): LineStatusKind {
-  const t = text.replace(NEGATED, " ");
+  const t = text.replace(NEGATED, " ").replace(NEGATED_JA, " ");
   const hadNegation = t !== text;
   if (SUSPENDED.test(t)) return "suspended";
   if (DELAYED.test(t)) return "delayed";

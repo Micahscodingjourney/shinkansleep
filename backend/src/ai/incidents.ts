@@ -1,6 +1,7 @@
 import type { LineObservation, NoticeObservation } from "../history/types.js";
 import type { HistoryReader } from "../ml/types.js";
-import type { LineId } from "../types.js";
+import type { ShinkansenLineId as LineId } from "../types.js";
+import { isShinkansenLine } from "../types.js";
 import { type CauseCategory, classifyCause } from "./cause.js";
 import { extractPlace } from "./places.js";
 
@@ -47,6 +48,7 @@ export async function buildIncidents(obs: AsyncIterable<LineObservation | Notice
   const lines = new Map<LineId, LineObservation[]>();
   const notices = new Map<LineId, NoticeObservation[]>();
   for await (const r of obs as AsyncIterable<LineObservation | NoticeObservation>) {
+    if (!isShinkansenLine(r.line)) continue; // incident analysis covers Shinkansen only
     const m = isLineObs(r) ? lines : notices;
     const list = (m as Map<LineId, (LineObservation | NoticeObservation)[]>).get(r.line) ?? [];
     list.push(r);

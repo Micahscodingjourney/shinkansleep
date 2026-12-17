@@ -32,8 +32,8 @@ curl localhost:8787/v1/status/tohoku
 |---|---|---|
 | `PORT` | `8787` | HTTP port |
 | `MOCK_STATUS` | – | JSON statuses that override real providers (demos/tests). Object form `{"tohoku":{"kind":"delayed","delayMinutes":25,"message":"…"}}` or array form `[{"line":"tohoku","kind":"suspended"}]`. Invalid JSON aborts startup. |
-| `DISABLE_PROVIDERS` | – | Comma list of providers to turn off: `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `odpt`, `mock` |
-| `ODPT_CONSUMER_KEY` | – | Enables the ODPT `odpt:TrainInformation` provider. Skipped when unset. |
+| `DISABLE_PROVIDERS` | – | Comma list of providers to turn off: `jrwest`, `jrcentral`, `jrkyushu`, `jrhokkaido`, `jreast`, `jreast-kanto`, `odpt`, `odpt-public`, `mock` |
+| `ODPT_CONSUMER_KEY` | – | Enables the keyed ODPT `odpt:TrainInformation` provider (api.odpt.org; free registration at developer.odpt.org), needed for Tokyo Metro and the private lines if they are not on the public endpoint. The keyless `odpt-public` provider (api-public.odpt.org) always runs. |
 | `APNS_KEY_ID` | – | APNs auth key id (10 chars) |
 | `APNS_TEAM_ID` | – | Apple developer team id |
 | `APNS_KEY_P8` | – | Contents of the `.p8` key (PEM). Real newlines or literal `\n` both work. |
@@ -65,7 +65,9 @@ providers (priority order)          aggregator (60 s cache)         HTTP (Hono)
   JrKyushuProvider   (XML)         ─┤     one status per line                            │
   JrHokkaidoProvider (JSON)        ─┤            │                                        │
   JrEastProvider     (HTML scrape) ─┤            │                                        │
-  OdptProvider       (if key)      ─┘            │                                        │
+  JrEastKantoProvider (HTML)       ─┤            │                                        │
+  OdptProvider       (if key)      ─┤            │                                        │
+  OdptProvider public (no key)     ─┘            │                                        │
                                                  └──── PushScheduler (60 s) ◄────────────┘
                                                           └─► ApnsPusher | DryRunPusher
 ```
@@ -88,6 +90,12 @@ providers (priority order)          aggregator (60 s cache)         HTTP (Hono)
 - **Failure handling:** each provider has a 10 s timeout. If one throws, its last good result is
   reused for up to 10 min (keeping the original `fetchedAt`, so the app can judge staleness),
   after which its lines become `unknown`. Endpoints never 500 because of a provider.
+- **JR East Kanto parser** (`src/providers/jreastKanto.ts`): Tokyo-area commuter lines from
+  `train_info/e/kanto.aspx`. Rows are matched by exact English name (so the commuter "Tōkaidō Line"
+  never maps to the Shinkansen); a line listed several times keeps its most severe row. The status
+  class (`normal`/`delay`/`adjust`=suspended/`info`=notice) decides the kind.
+- **Tokyo subway / private lines** come from ODPT (`src/providers/odpt.ts`), matched by exact
+  `odpt.Railway:Operator.Line` id. Lines no source reports stay `unknown`, so alarms ring on time.
 - **JR East parser** (`src/providers/jreast.ts`): reads the page's `.rosenBox` rows (one per line)
   when present. Otherwise it falls back to a structure-agnostic scan: for each line it finds the
   element naming "<Line> Shinkansen" (EN, macrons, or JA), climbs to the largest ancestor that
@@ -175,7 +183,7 @@ src/
   aggregator.ts        StatusAggregator (cache, timeouts, fallback, merge)
   config.ts services.ts  env parsing, provider/pusher factories
   types.ts             LineId / LineStatus (mirror of the Swift Core models)
-  providers/           jrwest, jrcentral, jrkyushu, jrhokkaido, jreast, odpt, mock, http, text
+  providers/           jrwest, jrcentral, jrkyushu, jrhokkaido, jreast, jreastKanto, odpt, mock, http, text
   push/                scheduler, apns (HTTP/2 + ES256 JWT), dryrun
   store/devices.ts     DeviceStore interface + InMemoryDeviceStore
   history/             HistoryStore (store.ts: interface + MemoryHistoryStore; postgres.ts:
@@ -221,6 +229,8 @@ test/                  vitest suites; fixtures/ = real captures from each operat
 - Line-level only: a "40 min" delay may apply to a few trains. The app caps extra sleep.
 - ODPT railway ids for Shinkansen are matched by name pattern (`…TohokuShinkansen`); verify
   against real ODPT data once a key is available.
+- Not yet checked against live ODPT data (the dev sandbox can't reach odpt.org): which operators
+  api-public.odpt.org serves without a key, and the exact Minatomirai / Tokyo Monorail railway ids.
 - Native `fetch` ignores `HTTPS_PROXY`; if deploying behind an egress proxy, add an undici
   `ProxyAgent` dispatcher.
 - No auth/rate limiting on `POST /v1/devices` yet (consider App Attest or a shared secret).

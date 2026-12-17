@@ -1,6 +1,6 @@
 import type { LineObservation, NoticeObservation, TrainObservation, WeatherObservation } from "../history/types.js";
 import { STATIONS } from "../ai/places.js";
-import { LINES, type LineId, type LineStatusKind } from "../types.js";
+import { SHINKANSEN_LINES as LINES, type ShinkansenLineId as LineId, type LineStatusKind } from "../types.js";
 import { WEATHER_LOCATIONS } from "../weather/openMeteo.js";
 import { isPeakTravel } from "./calendar.js";
 import { gaussian, rng, sigmoid } from "./linalg.js";

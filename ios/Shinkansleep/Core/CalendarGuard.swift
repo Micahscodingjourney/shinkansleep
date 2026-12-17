@@ -262,7 +262,7 @@ extension WakePlanner {
                 ? "Your \(train) is running late; extra sleep is limited to \(decision.extraSleepMinutes) min so you still make it, alarm at \(time)."
                 : "Your \(train) is running late, but there is no room for extra sleep, so the alarm rings at \(time)."
         case .suspended:
-            return "The \(plan.line.englishName) Shinkansen is suspended, so the alarm rings at the normal time (\(time)) for you to decide."
+            return "The \(plan.line.fullName) is suspended, so the alarm rings at the normal time (\(time)) for you to decide."
         case .noData:
             return "No reliable delay information, so the alarm rings at the normal time (\(time))."
         case .stale:

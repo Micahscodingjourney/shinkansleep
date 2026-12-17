@@ -1,5 +1,5 @@
 import { WEATHER_LOCATIONS, type WeatherLocation } from "../weather/openMeteo.js";
-import type { LineId } from "../types.js";
+import type { ShinkansenLineId as LineId } from "../types.js";
 
 /**
  * Weather reference points per line (3-5 per line where we have them). These are the same points the

@@ -141,7 +141,7 @@ struct LineSuggesterStationTests {
     @Test func hubAsksForADestination() {
         let suggestions = all("tokyo")
         #expect(suggestions.first?.line == .tokaido)
-        #expect(suggestions.count == 6)
+        #expect(suggestions.filter(\.line.isShinkansen).count == 6)
         #expect(suggestions.first?.reason.contains("going") == true)
         #expect((suggestions.first?.confidence ?? 1) < 0.9)
         let lines = Set(suggestions.map(\.line))
@@ -158,6 +158,41 @@ struct LineSuggesterStationTests {
         let omiya = Set(all("omiya").map(\.line))
         #expect(omiya.contains(.joetsu))
         #expect(omiya.contains(.akita))
+    }
+}
+
+@Suite("Line suggester — Tokyo commuter lines")
+struct LineSuggesterCommuterTests {
+    @Test func yokohamaToTokyo() {
+        let suggestions = all("yokohama", "tokyo")
+        #expect(suggestions.first?.line == .tokaidoLine)
+        let lines = Set(suggestions.map(\.line))
+        #expect(lines.isSuperset(of: [.tokaidoLine, .keihinTohoku, .yokosuka, .uenoTokyo]))
+        #expect(suggestions.first?.typicalTrains.isEmpty == true)
+        #expect(suggestions.first?.reason.contains("Tōkaidō Line") == true)
+    }
+
+    @Test func yokohamaToShibuya() {
+        let line = best("yokohama", "shibuya")?.line
+        #expect(line == .shonanShinjuku || line == .tokyuToyoko)
+        #expect(Set(all("yokohama", "shibuya").map(\.line)).isSuperset(of: [.shonanShinjuku, .tokyuToyoko]))
+    }
+
+    @Test func shortHopsInTokyoPreferCommuterLines() {
+        #expect(best("shinagawa", "tokyo")?.line.isShinkansen == false)
+        #expect(best("tokyo", "omiya")?.line.isShinkansen == false)
+        #expect(best("shibuya", "asakusa")?.line == .metroGinza)
+    }
+
+    @Test func longTripsStayOnTheShinkansen() {
+        #expect(best("tokyo", "takasaki")?.line.isShinkansen == true)
+        #expect(best("tokyo", "utsunomiya")?.line == .tohoku)
+    }
+
+    @Test func commuterLegIntoTheShinkansen() {
+        let suggestion = best("kichijoji", "sendai")
+        #expect(suggestion?.line == .chuoRapid)
+        #expect(suggestion?.transferStation?.id == "tokyo")
     }
 }
 

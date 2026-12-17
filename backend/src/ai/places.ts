@@ -1,4 +1,4 @@
-import type { LineId } from "../types.js";
+import type { ShinkansenLineId as LineId } from "../types.js";
 
 /** Stations along each line (en, ja). Used for place extraction from operator texts. */
 export const STATIONS: Record<LineId, [string, string][]> = {

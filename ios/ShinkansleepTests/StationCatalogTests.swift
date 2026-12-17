@@ -16,7 +16,8 @@ private func ids(_ query: String, limit: Int = 8) -> [String] { StationCatalog.s
 struct StationCatalogDataTests {
     @Test func hasEveryStation() {
         let count = StationCatalog.all.count
-        #expect(count == 119)
+        // 119 Shinkansen stations + 326 Tokyo-area commuter stations.
+        #expect(count == 445)
     }
 
     @Test func idsAreUnique() {
@@ -80,7 +81,8 @@ struct StationCatalogDataTests {
         let hakata = StationCatalog.station(id: "hakata")
         #expect(hakata?.lines == [.sanyo, .kyushu])
         let takasaki = StationCatalog.station(id: "takasaki")
-        #expect(takasaki?.lines == [.hokuriku, .joetsu])
+        #expect(takasaki?.lines.prefix(2) == [.hokuriku, .joetsu])
+        #expect(takasaki?.lines.contains(.takasaki) == true)
         let morioka = StationCatalog.station(id: "morioka")
         #expect(morioka?.lines == [.tohoku, .akita])
     }
@@ -139,13 +141,15 @@ struct StationSearchTests {
 
     @Test func wordPrefixFindsSecondWord() {
         #expect(top("osaka") == "shin-osaka")
-        #expect(top("yokohama") == "shin-yokohama")
+        #expect(top("hakodate") == "shin-hakodate-hokuto")
+        #expect(ids("yokohama").contains("shin-yokohama"))
         #expect(top("hakodate") == "shin-hakodate-hokuto")
     }
 
     @Test func prefixBeatsWordPrefixBeatsSubstring() {
         let results = ids("aki")
-        #expect(results.first == "akita")
+        #expect(results.prefix(2).contains("akita"))
+        #expect(results.prefix(2).contains("akihabara"))
         let kobe = ids("kobe")
         #expect(kobe.first == "shin-kobe")
     }
@@ -237,13 +241,15 @@ struct StationMatchTests {
         #expect(StationCatalog.match(name: "Kagoshima-Chuo")?.id == "kagoshima-chuo")
         #expect(StationCatalog.match(name: "Sendai (Kagoshima)")?.id == "sendai-kagoshima")
         #expect(StationCatalog.match(name: "Kanazwa")?.id == "kanazawa")
+        #expect(StationCatalog.match(name: "代々木")?.id == "yoyogi")
+        #expect(StationCatalog.match(name: "代々木上原駅")?.id == "yoyogi-uehara")
     }
 
     @Test func rejectsPartialOrUnknownText() {
         #expect(StationCatalog.match(name: "") == nil)
         #expect(StationCatalog.match(name: "Sen") == nil)
         #expect(StationCatalog.match(name: "My house") == nil)
-        #expect(StationCatalog.match(name: "Shibuya") == nil)
+        #expect(StationCatalog.match(name: "Disneyland") == nil)
     }
 
     @Test func everyTicketParserStationResolves() {
@@ -258,6 +264,38 @@ struct StationMatchTests {
         #expect(wrong.isEmpty)
         let wrongJa = StationCatalog.all.filter { StationCatalog.match(name: $0.nameJa)?.id != $0.id }
         #expect(wrongJa.isEmpty)
+    }
+}
+
+@Suite("Station catalog — Tokyo commuter lines")
+struct StationCatalogCommuterTests {
+    @Test func tokyoAreaStationsAreSearchable() {
+        #expect(top("yokohama") == "yokohama")
+        #expect(top("shibuya") == "shibuya")
+        #expect(top("渋谷") == "shibuya")
+        #expect(top("ikebukuro") == "ikebukuro")
+        #expect(top("musashi kosugi") == "musashi-kosugi")
+        #expect(top("じゆうがおか") == "jiyugaoka")
+        #expect(StationCatalog.match(name: "Shibuya")?.id == "shibuya")
+    }
+
+    @Test func commuterLinesServeTheirStations() {
+        let yokohama = StationCatalog.station(id: "yokohama")
+        for line: ShinkansenLine in [.tokaidoLine, .keihinTohoku, .yokosuka, .shonanShinjuku, .tokyuToyoko, .keikyuMain] {
+            #expect(yokohama?.lines.contains(line) == true, "\(line)")
+        }
+        let shibuya = StationCatalog.station(id: "shibuya")
+        #expect(shibuya?.lines.contains(.yamanote) == true)
+        #expect(shibuya?.lines.contains(.metroGinza) == true)
+        #expect(StationCatalog.stations(on: .yamanote).count == 30)
+        #expect(StationCatalog.stations(on: .metroGinza).first?.id == "shibuya")
+        #expect(StationCatalog.stations(on: .metroGinza).last?.id == "asakusa")
+    }
+
+    @Test func shinkansenStationsKeepShinkansenFirst() {
+        #expect(StationCatalog.station(id: "tokyo")?.lines.first == .tokaido)
+        #expect(StationCatalog.station(id: "omiya")?.lines.first == .tohoku)
+        #expect(StationCatalog.station(id: "shin-yokohama")?.lines.first == .tokaido)
     }
 }
 

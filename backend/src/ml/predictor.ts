@@ -1,4 +1,4 @@
-import type { LineId } from "../types.js";
+import type { ShinkansenLineId as LineId } from "../types.js";
 import { type ModelArtifact, type ModelArtifactStore, predictWithArtifact, predictWithParams } from "./artifact.js";
 import { LINE_INDEX } from "./dataset.js";
 import { lineStateAt, typhoonNoticeAt } from "./dataset.js";

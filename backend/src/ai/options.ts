@@ -1,4 +1,4 @@
-import type { LineId, LineStatusKind } from "../types.js";
+import type { ShinkansenLineId as LineId, LineStatusKind } from "../types.js";
 
 /**
  * Curated, human-reviewed options. The analyst may only pick ids from this table; it never invents routes.

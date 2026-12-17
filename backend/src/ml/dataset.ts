@@ -1,4 +1,4 @@
-import { LINES, type LineId } from "../types.js";
+import { SHINKANSEN_LINES as LINES, type ShinkansenLineId as LineId } from "../types.js";
 import { type FeatureContext, featurize, type LineState } from "./features.js";
 import { type HistorySlice, labelFromSlice, lastAtOrBefore, MAX_GAP_MIN } from "./labels.js";
 import type { OrdinalRow } from "./ordinal.js";

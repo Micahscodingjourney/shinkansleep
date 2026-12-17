@@ -11,12 +11,12 @@
         }
       }
     },
-    "%@ Shinkansen is suspended — alarm stays at your normal time. Check your route.": {
+    "%@ is suspended — alarm stays at your normal time. Check your route.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@新幹線は運転見合わせ中です。アラームはいつもの時刻のままです。経路を確認してください。"
+            "value": "%@は運転見合わせ中です。アラームはいつもの時刻のままです。経路を確認してください。"
           }
         }
       }
@@ -81,22 +81,22 @@
         }
       }
     },
-    "Add your Shinkansen and sleep in when it runs late.": {
+    "Add your train and sleep in when it runs late.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新幹線を登録して、遅れた朝はもう少し眠りましょう。"
+            "value": "電車を登録して、遅れた朝はもう少し眠りましょう。"
           }
         }
       }
     },
-    "Add your Shinkansen and we'll wake you at the right time — a little later when it's running late.": {
+    "Add your train (Shinkansen, JR or subway) and we'll wake you at the right time — a little later when it's running late.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新幹線を追加すると、ちょうどいい時間に起こします。遅れているときは少しゆっくりめに。"
+            "value": "電車（新幹線・JR・地下鉄）を追加すると、ちょうどいい時間に起こします。遅れているときは少しゆっくりめに。"
           }
         }
       }
@@ -681,12 +681,12 @@
         }
       }
     },
-    "Follow my %@ Shinkansen in Shinkansleep": {
+    "Follow my %@ in Shinkansleep": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shinkansleepで、わたしの%@新幹線をフォローしてね"
+            "value": "Shinkansleepで、わたしの%@をフォローしてね"
           }
         }
       }
@@ -901,12 +901,12 @@
         }
       }
     },
-    "Live delays come from JR East's public status page, which reports delays of 30 min or more on JR East Shinkansen lines.": {
+    "Live delays come from each operator's public status information (JR companies, Tokyo Metro, Toei and the private lines). When a line has no fresh status, your alarm rings at the normal time.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "遅延情報はJR東日本の公開運行情報から取得しています。JR東日本の新幹線では30分以上の遅れが掲載されます。"
+            "value": "遅延情報は各社（JR各社・東京メトロ・都営・私鉄）の公開運行情報から取得しています。最新の情報がない路線では、アラームはいつもの時刻に鳴ります。"
           }
         }
       }
@@ -971,12 +971,12 @@
         }
       }
     },
-    "Looks like the %@ Shinkansen": {
+    "Looks like the %@": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@新幹線のようです"
+            "value": "%@のようです"
           }
         }
       }
@@ -1341,12 +1341,12 @@
         }
       }
     },
-    "On the %@ Shinkansen? Tell other riders.": {
+    "On the %@? Tell other riders.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@新幹線に乗っていますか？ほかの乗客に教えてください。"
+            "value": "%@に乗っていますか？ほかの乗客に教えてください。"
           }
         }
       }
@@ -1771,12 +1771,12 @@
         }
       }
     },
-    "Shinkansleep sets your alarm for your Shinkansen. When the train is confirmed late, your alarm moves later — never past the time you need to still catch it.": {
+    "Shinkansleep sets your alarm for your Shinkansen, JR line or Tokyo subway. When the train is confirmed late, your alarm moves later — never past the time you need to still catch it.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shinkansleepは新幹線に合わせてアラームをセットします。遅れが確定するとアラームを遅らせますが、列車に間に合わなくなる時刻を過ぎることはありません。"
+            "value": "Shinkansleepは新幹線・JR・東京の地下鉄に合わせてアラームをセットします。遅れが確定するとアラームを遅らせますが、列車に間に合わなくなる時刻を過ぎることはありません。"
           }
         }
       }
@@ -2211,12 +2211,12 @@
         }
       }
     },
-    "Use the %@ Shinkansen": {
+    "Use the %@": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@新幹線にする"
+            "value": "%@にする"
           }
         }
       }
@@ -2301,12 +2301,12 @@
         }
       }
     },
-    "What's happening on the %@ Shinkansen?": {
+    "What's happening on the %@?": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@新幹線はいまどんな様子ですか？"
+            "value": "%@はいまどんな様子ですか？"
           }
         }
       }
@@ -2341,12 +2341,12 @@
         }
       }
     },
-    "You'll see the %@ Shinkansen's status on Home. Nothing is shared back.": {
+    "You'll see the %@'s status on Home. Nothing is shared back.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ホーム画面に%@新幹線の運行状況が表示されます。あなたの情報が相手に送られることはありません。"
+            "value": "ホーム画面に%@の運行状況が表示されます。あなたの情報が相手に送られることはありません。"
           }
         }
       }
