@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shinkansleep · Book a Shinkansen (prototype)</title>
+<meta name="claude:search" content="A clickable prototype of Shinkansen ticket booking inside Shinkansleep, the alarm app that lets you sleep longer when your bullet train is delayed. Type or say a trip like Tokyo to Kyoto this Saturday, compare plans on a wake-to-arrival timeline, pick seats on the Mt Fuji side, book ticketless with an IC card and watch the alarm move when a delay is simulated. Fares are modelled and seats simulated; nothing is booked or charged.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./web/styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <filter id="hoverBlur" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>
+  <symbol id="train" viewBox="0 0 1040 120">
+   <ellipse cx="520" cy="116" rx="470" ry="3.5" fill="#000" opacity=".12"/>
+   <path d="M6 104 V44 C6 30 30 24 70 24 H330 V104 Z" fill="#fff" stroke="#d9dce4" stroke-width="2"/>
+   <rect x="336" y="24" width="320" height="80" rx="6" fill="#fff" stroke="#d9dce4" stroke-width="2"/>
+   <path d="M662 24 H860 C930 24 990 50 1034 92 C1040 98 1036 104 1026 104 H662 Z" fill="#fff" stroke="#d9dce4" stroke-width="2"/>
+   <path d="M6 78 H1012 C1020 82 1026 86 1030 90 L1028 94 H6 Z" fill="#1F4FA0"/>
+   <path d="M6 72 H990 L996 75 H6 Z" fill="#00A68A"/>
+   <g fill="#2b3550">
+    <rect x="40" y="40" width="270" height="18" rx="5"/>
+    <rect x="356" y="40" width="280" height="18" rx="5"/>
+    <rect x="682" y="40" width="160" height="18" rx="5"/>
+   </g>
+   <path d="M880 34 C920 36 952 50 972 64 H900 C890 54 884 44 880 34 Z" fill="#2b3550"/>
+   <g fill="#e6e8ee"><rect x="22" y="36" width="8" height="40" rx="3"/><rect x="348" y="36" width="6" height="40" rx="3"/><rect x="668" y="36" width="6" height="40" rx="3"/></g>
+   <circle cx="1014" cy="88" r="4" fill="#ffe9a8"/>
+   <circle cx="14" cy="88" r="3.5" fill="#e53935"/>
+   <rect x="60" y="103" width="900" height="7" rx="3.5" fill="#9FD8FF" opacity=".55" filter="url(#hoverBlur)"/>
+   <rect x="80" y="105" width="860" height="2.4" rx="1.2" fill="#9FD8FF" opacity=".9"/>
+  </symbol>
+  <symbol id="fuji" viewBox="0 0 24 16">
+   <path d="M1 15 L9 3.5 Q12 0.5 15 3.5 L23 15 Z" fill="currentColor"/>
+   <path d="M7.4 5.8 L9 3.5 Q12 0.5 15 3.5 L16.6 5.8 L14.6 7.2 L12.8 5.6 L11.2 7.2 L9.4 5.6 Z" fill="#fff"/>
+  </symbol>
+ </defs>
+</svg>
+
+<svg class="sky" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <path d="M0 400 V300 L380 300 L620 110 Q660 80 700 110 L940 300 H1440 V400 Z" fill="#1b2f5e"/>
+ <path d="M585 138 L620 110 Q660 80 700 110 L735 138 L700 150 L670 132 L640 152 Z" fill="#e9eef8"/>
+ <rect x="0" y="330" width="1440" height="70" fill="#0e1a38"/>
+ <rect x="0" y="336" width="1440" height="4" fill="#3b5089"/>
+</svg>
+
+<main class="stage">
+ <div class="phone">
+  <div class="screen" id="screen">
+   <div class="notch" aria-hidden="true"></div>
+   <div class="status" aria-hidden="true"><span id="clock">06:00</span><span>5G ▮▮▮</span></div>
+
+   <nav class="steps" id="steps" aria-label="Booking steps"></nav>
+
+   <!-- 1. WHERE TO -->
+   <section class="view" id="v-where" aria-label="Where to">
+    <div class="hello">
+     <h1>Where to?</h1>
+     <button class="mascot press" id="mascot" type="button" aria-label="Send a Shinkansen past"><svg viewBox="0 0 1040 120" aria-hidden="true"><use href="#train"/></svg></button>
+    </div>
+    <form class="askbar" id="whereForm" autocomplete="off">
+     <label class="sr" for="whereInput">Describe your trip</label>
+     <input id="whereInput" type="text" enterkeyhint="go" placeholder="Kyoto Saturday morning, 2 people, Fuji seat">
+     <button class="mic" id="mic" type="button" hidden aria-label="Speak your trip" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+     <button class="go" id="whereGo" type="submit" aria-label="Plan this trip"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
+    <p class="listening" id="listening" hidden role="status"></p>
+    <div class="examples" id="examples" aria-label="Examples"></div>
+    <div id="trip"></div>
+   </section>
+
+   <!-- 2. PLANS -->
+   <section class="view" id="v-plans" hidden aria-label="Plans"></section>
+   <!-- 3. SEATS -->
+   <section class="view" id="v-seats" hidden aria-label="Seats"></section>
+   <!-- 4. REVIEW -->
+   <section class="view" id="v-review" hidden aria-label="Review"></section>
+   <!-- 5. TICKET -->
+   <section class="view" id="v-ticket" hidden aria-label="Ticket"></section>
+
+   <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="appi" aria-hidden="true"><svg width="30" height="12" viewBox="0 0 1040 120"><use href="#train"/></svg></div>
+    <div><b>Shinkansleep</b><div id="toastText"></div></div>
+   </div>
+   <div class="fx" id="fx" aria-hidden="true"><canvas id="smoke"></canvas></div>
+  </div>
+ </div>
+
+ <aside class="intro" aria-label="About this prototype">
+  <h2 class="brand">Shinkansleep <span>booking</span></h2>
+  <p class="lede">Book the Shinkansen the way you think about the trip: “when do I have to get up?” Every plan starts at your alarm and ends at your door.</p>
+  <p class="aistate" id="aiState" role="status"><i></i><span>Connecting to AI… everything already works with rules.</span></p>
+  <h3>What's AI here</h3>
+  <ol class="ailist">
+   <li><b>Where-to bar.</b> Free text or voice, English or 日本語, becomes a trip you can edit. The model proposes; code checks every station, date and number.</li>
+   <li><b>Planner.</b> A solver scores every train on price, sleep, speed, comfort and delay risk and keeps only plans that aren't beaten on all of them. The model only writes the one-line “why”, and every number in it is checked against the engine.</li>
+   <li><b>Ask.</b> “What if I leave later?” The model calls the same engine tools and may hand you a one-tap change.</li>
+   <li><b>Disruption agent.</b> On a delay it ranks rebook options by sleep, arrival and cost, then moves your alarm.</li>
+  </ol>
+  <p class="small">Each answer shows <span class="src llm">AI</span> or <span class="src rules">rules</span>: when no model is available, rules do the same job.</p>
+  <details class="trace" id="traceBox" open><summary>Agent trace <span id="traceCount">0</span></summary><ol id="trace"></ol></details>
+  <p class="small proto">Prototype: fares are modelled from published rules and seats are simulated. Nothing is booked or charged.</p>
+ </aside>
+</main>
+<script type="module" src="./web/app.js"></script>
+</body>
+</html>
