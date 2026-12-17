@@ -126,6 +126,8 @@ struct IntelligenceTicketTests {
                                 confidence: [:])
         let plan = draft.toPlanDraft(calendar: Golden.tokyo)
         #expect(plan?.label == "Hayabusa 5 to Sendai")
+        #expect(plan?.arrivalStation == "Sendai")
+        #expect(plan?.hasRoute == true)
         #expect(plan?.normalWakeTime == DateComponents(hour: 6, minute: 36))
         #expect(plan?.weekdays.isEmpty == true)
         #expect(plan?.departureStation == "Tokyo")

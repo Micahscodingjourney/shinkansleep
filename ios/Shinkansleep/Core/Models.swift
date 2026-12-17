@@ -405,8 +405,8 @@ struct TrainPlan: Codable, Sendable, Identifiable, Equatable {
     /// Cap on extra sleep, default 30, valid range 0...90.
     var maxExtraSleepMinutes: Int
     var isEnabled: Bool
-    /// Where the user is going (optional, added later). Helps suggest the line; old
-    /// saved plans decode with nil.
+    /// Where the user is going. Required by the editor for new and edited plans (see
+    /// `hasRoute`); still optional here so plans saved before it existed decode with nil.
     var arrivalStation: String? = nil
 }
 
@@ -471,6 +471,14 @@ extension TrainPlan {
     var routeLabel: String {
         guard let arrival = arrivalStation, !arrival.isEmpty else { return departureStation }
         return "\(departureStation) → \(arrival)"
+    }
+
+    /// True when both the departure and the arrival station are filled in. The editor
+    /// won't save a trip without them.
+    var hasRoute: Bool {
+        let from = departureStation.trimmingCharacters(in: .whitespacesAndNewlines)
+        let to = (arrivalStation ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return !from.isEmpty && !to.isEmpty
     }
 
     /// True when the plan has no weekdays (rings once).
