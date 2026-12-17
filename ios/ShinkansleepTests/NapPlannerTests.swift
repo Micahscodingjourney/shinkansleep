@@ -327,13 +327,26 @@ final class NapPlannerTests: XCTestCase {
         return Ride(plans: plans, arrival: arrival)
     }
 
+    /// The alarm time came (the plan switched to "ring now") at least the margin before arrival.
+    private func assertRangInTime(_ ride: Ride, margin: Double = 5, file: StaticString = #filePath, line: UInt = #line) {
+        guard let first = ride.plans.first(where: { $0.plan.ringsNow }) else {
+            return XCTFail("the alarm never came due before arrival", file: file, line: line)
+        }
+        XCTAssertLessThanOrEqual(first.now, ride.arrival.addingTimeInterval(-margin * 60 + NapTraceSimulator.epoch),
+                                 file: file, line: line)
+        for step in ride.plans where step.now >= first.now {
+            XCTAssertTrue(step.plan.ringsNow, file: file, line: line)
+        }
+    }
+
     func testOnTimeRideInTunnelsWakesInTimeAndNotTooEarly() {
         let trace = NapTraceSimulator.trace(segments: tokyoKyoto.segmentMinutes, parameters: .shinkansen, seed: 31)
         let result = ride(route: tokyoKyoto, trip: makeTrip(), trace: trace)
         assertDate(result.arrival, at(131))
-        for step in result.plans {
+        for step in result.plans where !step.plan.ringsNow {
             XCTAssertLessThanOrEqual(step.plan.alarmAt, result.arrival.addingTimeInterval(-5 * 60 + 1))
         }
+        assertRangInTime(result)
         let approach = result.plans.last { $0.now <= result.arrival.addingTimeInterval(-12 * 60) }!
         XCTAssertGreaterThanOrEqual(approach.plan.alarmAt, result.arrival.addingTimeInterval(-9 * 60))
         XCTAssertEqual(approach.plan.basis, .onSchedule)
@@ -348,9 +361,10 @@ final class NapPlannerTests: XCTestCase {
         // Nobody confirms the delay: the ETA shows the lag, the alarm stays on the schedule.
         let silent = ride(route: tokyoKyoto, trip: trip, trace: trace)
         XCTAssertGreaterThan(silent.arrival, at(150))
-        for step in silent.plans {
+        for step in silent.plans where !step.plan.ringsNow {
             XCTAssertLessThanOrEqual(step.plan.alarmAt, trip.scheduledArrival.addingTimeInterval(-5 * 60 + 1))
         }
+        assertRangInTime(silent)
         let silentApproach = silent.plans.last { $0.now <= silent.arrival.addingTimeInterval(-12 * 60) }!
         XCTAssertGreaterThan(silentApproach.plan.eta, at(145))
         if case .unconfirmedLag(let minutes) = silentApproach.plan.basis {
@@ -363,10 +377,11 @@ final class NapPlannerTests: XCTestCase {
         let confirmed = ride(route: tokyoKyoto, trip: trip, trace: trace) { minutes in
             minutes >= 40 ? status(.delayed, 20, fetched: at(minutes)) : status(.normal, nil, fetched: at(minutes))
         }
-        for step in confirmed.plans {
+        for step in confirmed.plans where !step.plan.ringsNow {
             XCTAssertLessThanOrEqual(step.plan.alarmAt, confirmed.arrival.addingTimeInterval(-5 * 60 + 1))
             XCTAssertLessThanOrEqual(step.plan.alarmAt, step.plan.latestAlarm)
         }
+        assertRangInTime(confirmed)
         let approach = confirmed.plans.last { $0.now <= confirmed.arrival.addingTimeInterval(-12 * 60) }!
         XCTAssertGreaterThanOrEqual(approach.plan.alarmAt, at(131 + 20 - 5 - 3 - 1))
         XCTAssertEqual(approach.plan.confirmedDelayMinutes, 20)
@@ -382,9 +397,10 @@ final class NapPlannerTests: XCTestCase {
         let result = ride(route: route, trip: trip, trace: trace, dropMinutes: 8)
         assertDate(result.arrival, at(105))
         let atNagoya = try XCTUnwrap(result.plans.first { $0.segment == 1 })
-        for step in result.plans where step.now >= atNagoya.now.addingTimeInterval(5 * 60) {
+        for step in result.plans where step.now >= atNagoya.now.addingTimeInterval(5 * 60) && !step.plan.ringsNow {
             XCTAssertLessThanOrEqual(step.plan.alarmAt, result.arrival.addingTimeInterval(-5 * 60 + 1))
         }
+        assertRangInTime(result)
         let approach = result.plans.last { $0.now <= result.arrival.addingTimeInterval(-12 * 60) }!
         if case .aheadOfSchedule(let minutes) = approach.plan.basis {
             XCTAssertTrue(abs(minutes - 8) <= 1, "ahead by \(minutes) min")

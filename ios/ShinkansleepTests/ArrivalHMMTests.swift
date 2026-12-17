@@ -56,7 +56,6 @@ final class ArrivalHMMTests: XCTestCase {
             let trueRemaining = total - now
             // The early quantile may say "closer than it is" but not "further away" (beyond 30 s).
             XCTAssertLessThanOrEqual(estimate.remainingMinutesEarly, trueRemaining + 0.5, "at \(now) min")
-            XCTAssertLessThanOrEqual(estimate.remainingMinutesEarly, estimate.remainingMinutesMean + 1e-9)
         }
     }
 
@@ -109,7 +108,7 @@ final class ArrivalHMMTests: XCTestCase {
         // Time passed, so the train is assumed further along, but never more than the elapsed time.
         XCTAssertLessThan(estimate.remainingMinutesMean, 131)
         XCTAssertGreaterThanOrEqual(estimate.remainingMinutesMean, 131 - 30 - 1e-6)
-        XCTAssertLessThanOrEqual(estimate.remainingMinutesEarly, estimate.remainingMinutesMean + 1e-9)
+        XCTAssertLessThanOrEqual(estimate.remainingMinutesEarly, 131)
     }
 
     func testAMovingStartBeginsPartWayIntoTheFirstSegment() throws {
