@@ -373,6 +373,6 @@ extension TicketDraft {
                          departureTime: DateComponents(hour: hour, minute: minute), weekdays: [],
                          normalWakeTime: DateComponents(hour: wakeTotal / 60, minute: wakeTotal % 60),
                          prepMinutes: prepMinutes, maxExtraSleepMinutes: TrainPlan.defaultMaxExtraSleepMinutes,
-                         isEnabled: true)
+                         isEnabled: true, arrivalStation: arrivalStation)
     }
 }
