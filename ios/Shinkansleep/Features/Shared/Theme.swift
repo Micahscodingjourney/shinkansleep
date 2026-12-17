@@ -72,6 +72,11 @@ extension LineStatusKind {
         case .unknown: "No data"
         }
     }
+
+    /// `label` in the app's language (String Catalog).
+    var localizedLabel: String {
+        AppLanguage.localized(label)
+    }
 }
 
 // MARK: - Reusable styles
@@ -133,25 +138,34 @@ struct LineCodeBadge: View {
     }
 }
 
-/// A colored capsule chip for a line.
+/// A colored capsule chip for a line. The name follows the app's language (山手線 in
+/// Japanese) and the padding grows with Dynamic Type; long names wrap instead of clipping.
 struct LineChip: View {
     var line: ShinkansenLine
     var isSelected: Bool = true
+
+    // Not `private`: keeps the memberwise init internal (used from other files).
+    @ScaledMetric(relativeTo: .subheadline) var horizontalPadding: CGFloat = 14
+    @ScaledMetric(relativeTo: .subheadline) var verticalPadding: CGFloat = 8
 
     var body: some View {
         HStack(spacing: 6) {
             if let code = line.lineCode {
                 LineCodeBadge(line: line, code: code, onColor: isSelected)
             }
-            Text(line.englishName)
+            Text(line.localizedName)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
             .font(.system(.subheadline, design: .rounded, weight: .semibold))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, verticalPadding)
             .foregroundStyle(isSelected ? .white : line.color)
             .background(isSelected ? line.color : line.color.opacity(0.12), in: .capsule)
             .overlay(Capsule().strokeBorder(line.color, lineWidth: isSelected ? 0 : 1.5))
-            .accessibilityLabel("\(line.fullName)")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(line.localizedFullName)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

@@ -4,6 +4,8 @@
 //
 //  Backend URL, permissions, test notification, the Home background and weather, and the "demo delay"
 //  switch that feeds a fake 25 min delay so the feature can be shown without a real delay.
+//  The demo switch and the server address live in a "Developer" section at the bottom, shown in
+//  Debug builds only (a Release build shows the switch only while it is on, so it can be turned off).
 //
 
 import SwiftUI
@@ -28,24 +30,6 @@ struct SettingsView: View {
 
         Form {
             Section {
-                Toggle(isOn: $settings.demoDelayEnabled) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Demo delay")
-                            .font(.system(.body, design: .rounded, weight: .semibold))
-                        Text("Pretend every train is \(AppSettings.demoDelayMinutes) min late.")
-                            .font(.system(.footnote, design: .rounded))
-                            .foregroundStyle(Theme.secondaryInk)
-                    }
-                }
-                .tint(Theme.amber)
-                .onChange(of: settings.demoDelayEnabled) { _, _ in
-                    Task { await services.refresh.settingsChanged() }
-                }
-            } header: {
-                Text("Show it off")
-            }
-
-            Section {
                 Picker("Background", selection: $settings.sceneMode) {
                     ForEach(SceneMode.allCases, id: \.self) { mode in
                         Text(LocalizedStringKey(mode.label)).tag(mode)
@@ -59,7 +43,7 @@ struct SettingsView: View {
                 if settings.weatherMode == .live {
                     LabeledContent("Now in Tokyo") {
                         if let reading = services.weather.reading, reading.isFresh(at: .now) {
-                            Label("\(reading.temperature, format: .number.precision(.fractionLength(0)))°C · \(reading.effect.label)",
+                            Label("\(reading.temperature, format: .number.precision(.fractionLength(0)))°C · \(AppLanguage.localized(reading.effect.label))",
                                   systemImage: reading.effect.symbol)
                         } else if services.weather.isFetching {
                             ProgressView()
@@ -81,22 +65,6 @@ struct SettingsView: View {
             JapanTimeSettingsSection()
 
             Section {
-                #if DEBUG
-                TextField("http://localhost:8787", text: $settings.backendURLString)
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .accessibilityLabel("Backend URL")
-                    .onSubmit {
-                        Task { await services.refresh.settingsChanged() }
-                    }
-                if !settings.isBackendURLValid {
-                    Label("Not a valid http(s) URL — using \(AppSettings.defaultBackendURL.absoluteString).",
-                          systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(.footnote, design: .rounded))
-                        .foregroundStyle(Theme.amber)
-                }
-                #endif
                 Button {
                     checkHealth()
                 } label: {
@@ -114,21 +82,17 @@ struct SettingsView: View {
             } header: {
                 Text("Delay server")
             } footer: {
-                #if DEBUG
-                Text("On a real iPhone, use your Mac's local IP (e.g. http://192.168.1.20:8787) instead of localhost.")
-                #else
                 Text("Live delays come from each operator's public status information (JR companies, Tokyo Metro, Toei and the private lines). When a line has no fresh status, your alarm rings at the normal time.")
-                #endif
             }
 
             Section {
-                LabeledContent("Alarms", value: alarmStatusText)
+                LabeledContent("Alarms") { Text(alarmStatusText) }
                 if services.alarms.authorization != .authorized {
                     Button("Allow alarms") {
                         Task { await services.alarms.requestAuthorization() }
                     }
                 }
-                LabeledContent("Notifications", value: notificationStatusText)
+                LabeledContent("Notifications") { Text(notificationStatusText) }
                 if notificationsAllowed != true {
                     Button("Allow notifications") {
                         Task { notificationsAllowed = await NotificationService.requestAuthorization() }
@@ -137,13 +101,15 @@ struct SettingsView: View {
                 Button("Send a test notification") {
                     Task {
                         await NotificationService.post(
-                            title: "+20 min sleep 😴",
-                            body: "Your Hayabusa is 25 min late — sleep 20 more min. (This is a test.)",
+                            title: String(localized: "+20 min sleep 😴"),
+                            body: String(localized: "Your Hayabusa is 25 min late — sleep 20 more min. (This is a test.)"),
                             identifier: "test"
                         )
                     }
                 }
-                LabeledContent("Silent push", value: services.push.apnsTokenHex == nil ? "Not registered" : "Registered")
+                LabeledContent("Silent push") {
+                    Text(services.push.apnsTokenHex == nil ? "Not registered" : "Registered")
+                }
             } header: {
                 Text("Permissions")
             } footer: {
@@ -165,6 +131,8 @@ struct SettingsView: View {
             } header: {
                 Text("About")
             }
+
+            developerSection
         }
         .scrollContentBackground(.hidden)
         .creamBackground()
@@ -195,7 +163,67 @@ struct SettingsView: View {
         }
     }
 
-    private var alarmStatusText: String {
+    // MARK: Developer
+
+    /// Demo delay and the server address. Debug builds only; a Release build shows the demo
+    /// switch only while it is on, so a stale demo can always be turned off.
+    @ViewBuilder
+    private var developerSection: some View {
+        @Bindable var settings = services.settings
+        if Self.isDebugBuild || settings.demoDelayEnabled {
+            Section {
+                Toggle(isOn: $settings.demoDelayEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Demo delay")
+                            .font(.system(.body, design: .rounded, weight: .semibold))
+                        Text("Pretend every train is \(AppSettings.demoDelayMinutes) min late.")
+                            .font(.system(.footnote, design: .rounded))
+                            .foregroundStyle(Theme.secondaryInk)
+                    }
+                }
+                .tint(Theme.amber)
+                .onChange(of: settings.demoDelayEnabled) { _, _ in
+                    Task { await services.refresh.settingsChanged() }
+                }
+                #if DEBUG
+                TextField("http://localhost:8787", text: $settings.backendURLString)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityLabel("Backend URL")
+                    .onSubmit {
+                        Task { await services.refresh.settingsChanged() }
+                    }
+                if !settings.isBackendURLValid {
+                    Label("Not a valid http(s) URL — using \(AppSettings.defaultBackendURL.absoluteString).",
+                          systemImage: "exclamationmark.triangle.fill")
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(Theme.amber)
+                }
+                #endif
+            } header: {
+                Text("Developer")
+            } footer: {
+                #if DEBUG
+                Text("On a real iPhone, use your Mac's local IP (e.g. http://192.168.1.20:8787) instead of localhost.")
+                #else
+                Text("Demo delay is on: every train pretends to be late. Turn it off to go back to live delays.")
+                #endif
+            }
+        }
+    }
+
+    private static var isDebugBuild: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
+
+    // MARK: Status text
+
+    private var alarmStatusText: LocalizedStringKey {
         switch services.alarms.authorization {
         case .authorized: "Allowed"
         case .denied: "Denied — enable in Settings"
@@ -203,7 +231,7 @@ struct SettingsView: View {
         }
     }
 
-    private var notificationStatusText: String {
+    private var notificationStatusText: LocalizedStringKey {
         switch notificationsAllowed {
         case .some(true): "Allowed"
         case .some(false): "Off"

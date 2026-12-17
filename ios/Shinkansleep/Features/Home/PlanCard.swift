@@ -13,32 +13,49 @@ struct PlanCard: View {
     var status: LineStatus?
     var onToggle: (Bool) -> Void
     var onSwipe: (TrainDirection) -> Void
+    /// Visible "…" menu (Edit / Delete). Hidden when nil.
+    var onEdit: (() -> Void)? = nil
+    var onDelete: (() -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     // Not `private`: keeps the memberwise init internal (HomeView calls it from another file).
     @State var dragOffset: CGFloat = 0
+    @State var confirmsDelete = false
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
+        // Dynamic Type: rows stack vertically at accessibility sizes instead of truncating.
+        let large = dynamicTypeSize.isAccessibilitySize
+        let outer = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                          : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+        let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                        : AnyLayout(HStackLayout(spacing: 8))
+        outer {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    LineChip(line: plan.line)
-                    Text(WakeSchedule.summary(for: plan.weekdays))
-                        .font(.system(.footnote, design: .rounded, weight: .semibold))
-                        .foregroundStyle(Theme.secondaryInk)
+                HStack(alignment: .top, spacing: 8) {
+                    row {
+                        LineChip(line: plan.line)
+                        Text(WakeSchedule.summary(for: plan.weekdays))
+                            .font(.system(.footnote, design: .rounded, weight: .semibold))
+                            .foregroundStyle(Theme.secondaryInk)
+                    }
+                    if onEdit != nil || onDelete != nil {
+                        Spacer(minLength: 0)
+                        optionsMenu
+                    }
                 }
                 Text(plan.label)
                     .font(.system(.title3, design: .rounded, weight: .bold))
                     .foregroundStyle(Theme.ink)
-                    .lineLimit(2)
-                HStack(spacing: 14) {
+                    .lineLimit(large ? 4 : 2)
+                row {
                     Label(WakeSchedule.label(for: plan.normalWakeTime), systemImage: "alarm.fill")
                     Label("\(plan.routeLabel) \(WakeSchedule.label(for: plan.departureTime))",
                           systemImage: "tram.fill")
                 }
                 .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(Theme.secondaryInk)
-                .lineLimit(1)
+                .lineLimit(large ? 3 : 1)
                 .minimumScaleFactor(0.8)
 
                 if let record, record.extraSleepMinutes > 0, plan.isEnabled {
@@ -69,6 +86,33 @@ struct PlanCard: View {
         .accessibilityAction(named: plan.isEnabled ? "Turn alarm off" : "Turn alarm on") {
             onToggle(!plan.isEnabled)
         }
+        .confirmationDialog("Delete this train?", isPresented: $confirmsDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) { onDelete?() }
+        } message: {
+            Text("Its alarm is removed too.")
+        }
+    }
+
+    /// The visible Edit / Delete menu (also reachable by long press and VoiceOver actions).
+    private var optionsMenu: some View {
+        Menu {
+            if let onEdit {
+                Button("Edit", systemImage: "pencil", action: onEdit)
+            }
+            if onDelete != nil {
+                Button("Delete", systemImage: "trash", role: .destructive) { confirmsDelete = true }
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle.fill")
+                .font(.system(.title3, design: .rounded))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(plan.line.color)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
+        }
+        .accessibilityLabel("Train options")
+        // The card already offers Edit and Delete as VoiceOver actions.
+        .accessibilityHidden(true)
     }
 
     private var swipe: some Gesture {
@@ -91,12 +135,17 @@ struct PlanCard: View {
     }
 
     private var accessibilityText: String {
-        var text = "\(plan.label). \(plan.line.fullName) from \(plan.departureStation)\(plan.arrivalStation.map { " to \($0)" } ?? "") at \(WakeSchedule.label(for: plan.departureTime)). Normal wake \(WakeSchedule.label(for: plan.normalWakeTime)), \(WakeSchedule.summary(for: plan.weekdays))."
-        if !plan.isEnabled { text += " Alarm off." }
+        let departs = WakeSchedule.label(for: plan.departureTime)
+        let wake = WakeSchedule.label(for: plan.normalWakeTime)
+        let days = WakeSchedule.summary(for: plan.weekdays)
+        var text = String(localized: "\(plan.label). \(plan.line.localizedFullName), \(plan.routeLabel), departs \(departs). Normal wake \(wake), \(days).")
+        if !plan.isEnabled { text += " " + String(localized: "Alarm off.") }
         if let record, record.extraSleepMinutes > 0, plan.isEnabled {
-            text += " Moved to \(record.fireDate.formatted(date: .omitted, time: .shortened)), \(record.extraSleepMinutes) extra minutes."
+            let time = record.fireDate.formatted(date: .omitted, time: .shortened)
+            text += " " + String(localized: "Moved to \(time), \(record.extraSleepMinutes) extra minutes.")
         }
-        if let status, status.kind == .suspended { text += " Line suspended." }
+        if let status, status.kind == .suspended { text += " " + String(localized: "Line suspended.") }
         return text
     }
+
 }

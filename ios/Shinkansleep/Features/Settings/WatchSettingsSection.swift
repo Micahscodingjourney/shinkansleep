@@ -46,7 +46,11 @@ struct WatchSettingsSection: View {
                         .foregroundStyle(Theme.secondaryInk)
                 }
                 LabeledContent("Detector") {
-                    Text(watch.weights.trainedNights == 0 ? "Starting settings" : "Learned from \(watch.weights.trainedNights) nights")
+                    if watch.weights.trainedNights == 0 {
+                        Text("Starting settings")
+                    } else {
+                        Text("Learned from \(watch.weights.trainedNights) nights")
+                    }
                 }
                 Button("Reset wrist learning", role: .destructive) {
                     watch.resetLearning()

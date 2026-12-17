@@ -21,6 +21,76 @@
         }
       }
     },
+    "%@ passed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合格率 %@"
+          }
+        }
+      }
+    },
+    "%@, %lld minutes": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$lld分"
+          }
+        }
+      }
+    },
+    "%@. %@, %@, departs %@. Normal wake %@, %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@。%2$@、%3$@、%4$@発。いつもの起床 %5$@、%6$@。"
+          }
+        }
+      }
+    },
+    "%@°C · %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@°C・%2$@"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分"
+          }
+        }
+      }
+    },
+    "%lld min earlier": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分早く"
+          }
+        }
+      }
+    },
+    "%lld percent to wake-up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起床まで%lldパーセント"
+          }
+        }
+      }
+    },
     "%lld trains": {
       "localizations": {
         "ja": {
@@ -31,12 +101,42 @@
         }
       }
     },
+    "+%lld min": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld分"
+          }
+        }
+      }
+    },
     "+%lld min sleep": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "+%lld分の睡眠"
+          }
+        }
+      }
+    },
+    "+20 min sleep 😴": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+20分の睡眠 😴"
+          }
+        }
+      }
+    },
+    ", about %lld minutes": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "、約%lld分"
           }
         }
       }
@@ -81,6 +181,16 @@
         }
       }
     },
+    "Add your train (Shinkansen, JR or subway) and we'll wake you at the right time — a little later when it's running late.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電車（新幹線・JR・地下鉄）を追加すると、ちょうどいい時間に起こします。遅れているときは少しゆっくりめに。"
+          }
+        }
+      }
+    },
     "Add your train and sleep in when it runs late.": {
       "localizations": {
         "ja": {
@@ -91,12 +201,22 @@
         }
       }
     },
-    "Add your train (Shinkansen, JR or subway) and we'll wake you at the right time — a little later when it's running late.": {
+    "Alarm at %@": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "電車（新幹線・JR・地下鉄）を追加すると、ちょうどいい時間に起こします。遅れているときは少しゆっくりめに。"
+            "value": "アラーム %@"
+          }
+        }
+      }
+    },
+    "Alarm off.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームはオフです。"
           }
         }
       }
@@ -161,6 +281,16 @@
         }
       }
     },
+    "Allow in the background (Always)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンドでも許可（常に）"
+          }
+        }
+      }
+    },
     "Allow notifications": {
       "localizations": {
         "ja": {
@@ -181,6 +311,16 @@
         }
       }
     },
+    "Always": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常に"
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "ja": {
@@ -191,12 +331,52 @@
         }
       }
     },
+    "Apple Intelligence": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence"
+          }
+        }
+      }
+    },
+    "Apple Watch": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        }
+      }
+    },
     "Ask": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "質問"
+          }
+        }
+      }
+    },
+    "Ask (agent)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問（エージェント）"
+          }
+        }
+      }
+    },
+    "Ask (router)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問（振り分け）"
           }
         }
       }
@@ -247,6 +427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "「自動」は6:00〜17:59に昼の富士山、それ以外は夜の景色を表示します。「東京の天気」は東京で雪なら雪、雨なら雨、30 °C以上ならしおれた植物と転がる草を表示します。天気データ: Open-Meteo.com"
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動"
           }
         }
       }
@@ -311,6 +501,16 @@
         }
       }
     },
+    "Brief": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "簡潔"
+          }
+        }
+      }
+    },
     "Briefing": {
       "localizations": {
         "ja": {
@@ -341,6 +541,26 @@
         }
       }
     },
+    "Calendar access is off. Turn it on in the Settings app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カレンダーへのアクセスがオフです。設定アプリでオンにしてください。"
+          }
+        }
+      }
+    },
+    "Calm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "落ち着いた"
+          }
+        }
+      }
+    },
     "Can't reach the delay server — alarms stay at your normal time.": {
       "localizations": {
         "ja": {
@@ -357,6 +577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "キャンセル"
+          }
+        }
+      }
+    },
+    "Car %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld号車"
           }
         }
       }
@@ -397,6 +627,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "最初の予定を確認"
+          }
+        }
+      }
+    },
+    "Check the details": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内容を確認してください"
+          }
+        }
+      }
+    },
+    "Cheerful": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明るい"
+          }
+        }
+      }
+    },
+    "Choose photo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真を選ぶ"
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択…"
           }
         }
       }
@@ -451,12 +721,32 @@
         }
       }
     },
+    "Confidence %lld percent": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確からしさ %lldパーセント"
+          }
+        }
+      }
+    },
     "Connected": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "接続済み"
+          }
+        }
+      }
+    },
+    "Couldn't open that photo.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その写真を開けませんでした。"
           }
         }
       }
@@ -491,6 +781,36 @@
         }
       }
     },
+    "Delay certificate and “I'm late” message": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延証明書と遅刻の連絡"
+          }
+        }
+      }
+    },
+    "Delay certificate page": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延証明書のページ"
+          }
+        }
+      }
+    },
+    "Delay certificates": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延証明書"
+          }
+        }
+      }
+    },
     "Delay chance": {
       "localizations": {
         "ja": {
@@ -511,6 +831,16 @@
         }
       }
     },
+    "Delay!": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延！"
+          }
+        }
+      }
+    },
     "Delayed": {
       "localizations": {
         "ja": {
@@ -527,6 +857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "削除"
+          }
+        }
+      }
+    },
+    "Delete this train?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この列車を削除しますか？"
           }
         }
       }
@@ -561,12 +901,62 @@
         }
       }
     },
+    "Demo delay is on: every train pretends to be late. Turn it off to go back to live delays.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デモ遅延がオンです。すべての列車が遅れているものとして扱われます。オフにすると実際の遅れ情報に戻ります。"
+          }
+        }
+      }
+    },
+    "Denied — enable in Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可されていません（設定アプリでオンにしてください）"
+          }
+        }
+      }
+    },
     "Departs at": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "出発時刻"
+          }
+        }
+      }
+    },
+    "Departure station": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗車駅"
+          }
+        }
+      }
+    },
+    "Detector": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検出"
+          }
+        }
+      }
+    },
+    "Developer": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発者向け"
           }
         }
       }
@@ -601,6 +991,16 @@
         }
       }
     },
+    "Each operator decides which delays get a certificate and how long it stays online. Save or screenshot it today.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅延証明書を発行する遅れの大きさや掲載期間は会社ごとに異なります。今日のうちに保存するかスクリーンショットを撮っておきましょう。"
+          }
+        }
+      }
+    },
     "Early Bird": {
       "localizations": {
         "ja": {
@@ -631,12 +1031,42 @@
         }
       }
     },
+    "Every day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎日"
+          }
+        }
+      }
+    },
     "Every delay nap gets saved here": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "遅延で眠れた時間はここに貯まります"
+          }
+        }
+      }
+    },
+    "Every train and alarm time is entered and shown in Japan time (JST). Your alarm still rings at the matching moment here: 8:30 AM in Japan is 6:30 PM the day before in New York. Pick a train leaving soon in Japan to watch live delays move your alarm. The Apple Watch keeps showing your local time. If a time looks off after switching, close and reopen the app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車とアラームの時刻はすべて日本時間（JST）で入力・表示されます。アラームは現地の同じ瞬間に鳴ります（日本の午前8時30分はニューヨークの前日午後6時30分）。日本ですぐ発車する列車を選ぶと、実際の遅れでアラームが動く様子を確かめられます。Apple Watchは現地時刻のまま表示します。切り替えた後に時刻がおかしく見えたら、アプリを閉じて開き直してください。"
+          }
+        }
+      }
+    },
+    "Everything runs on this iPhone. When Apple Intelligence isn't available, answers come from built-in rules.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてこのiPhone上で動きます。Apple Intelligenceが使えないときは、内蔵のルールで答えます。"
           }
         }
       }
@@ -801,6 +1231,16 @@
         }
       }
     },
+    "I'm late": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅刻の連絡"
+          }
+        }
+      }
+    },
     "I'm on the platform": {
       "localizations": {
         "ja": {
@@ -821,12 +1261,52 @@
         }
       }
     },
+    "In the Settings app, open Focus → Sleep → Add Filter → Shinkansleep to keep the app calm and quiet non-essential notifications while you sleep. Apps can't change when Sleep Focus ends; your alarm always rings.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリで「集中モード」→「睡眠」→「フィルタを追加」→「Shinkansleep」を選ぶと、眠っている間はアプリが静かになり、重要でない通知が届かなくなります。睡眠集中モードの終了時刻はアプリからは変えられませんが、アラームは必ず鳴ります。"
+          }
+        }
+      }
+    },
     "Included with Shinkansleep.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "Shinkansleepに最初から入っています。"
+          }
+        }
+      }
+    },
+    "Install Shinkansleep on your watch from the Watch app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WatchアプリからApple WatchにShinkansleepをインストールしてください。"
+          }
+        }
+      }
+    },
+    "Intelligence": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インテリジェンス"
+          }
+        }
+      }
+    },
+    "Its alarm is removed too.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームも削除されます。"
           }
         }
       }
@@ -841,6 +1321,26 @@
         }
       }
     },
+    "Kept the standard wording: a reworded version has to keep every time and fact.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準の文面のままにしました。言い換えた文面は、時刻や内容がすべて同じでなければ使いません。"
+          }
+        }
+      }
+    },
+    "Kind of line": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路線の種類"
+          }
+        }
+      }
+    },
     "Kitsune Red": {
       "localizations": {
         "ja": {
@@ -851,12 +1351,42 @@
         }
       }
     },
+    "Language": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語"
+          }
+        }
+      }
+    },
     "Last update": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "最終更新"
+          }
+        }
+      }
+    },
+    "Last wrist wake": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回の手首での起床"
+          }
+        }
+      }
+    },
+    "Learned from %lld nights": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld晩分を学習済み"
           }
         }
       }
@@ -891,6 +1421,26 @@
         }
       }
     },
+    "Line status": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運行状況"
+          }
+        }
+      }
+    },
+    "Line suspended.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運転見合わせ中です。"
+          }
+        }
+      }
+    },
     "Live Tokyo": {
       "localizations": {
         "ja": {
@@ -917,6 +1467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "運行状況"
+          }
+        }
+      }
+    },
+    "Loading": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み込み中"
           }
         }
       }
@@ -991,12 +1551,32 @@
         }
       }
     },
+    "Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニュー"
+          }
+        }
+      }
+    },
     "Midnight Gold": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "ミッドナイト・ゴールド"
+          }
+        }
+      }
+    },
+    "Model checks": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルのチェック"
           }
         }
       }
@@ -1027,6 +1607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "朝の移動"
+          }
+        }
+      }
+    },
+    "Moved to %@, %lld extra minutes.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@に変更、%2$lld分長く眠れます。"
           }
         }
       }
@@ -1101,6 +1691,16 @@
         }
       }
     },
+    "Needs %lld nights of sleep stages from Apple Watch in Health.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアにApple Watchの睡眠ステージが%lld晩分必要です。"
+          }
+        }
+      }
+    },
     "Never Missed": {
       "localizations": {
         "ja": {
@@ -1161,6 +1761,16 @@
         }
       }
     },
+    "Nights learned": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学習した夜"
+          }
+        }
+      }
+    },
     "No alarm set": {
       "localizations": {
         "ja": {
@@ -1177,6 +1787,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "データなし"
+          }
+        }
+      }
+    },
+    "No days picked: rings once.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曜日を選ばないと1回だけ鳴ります。"
+          }
+        }
+      }
+    },
+    "No delays today": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の遅れはありません"
+          }
+        }
+      }
+    },
+    "No paired Apple Watch found.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングされたApple Watchが見つかりません。"
+          }
+        }
+      }
+    },
+    "No runs yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ実行していません"
+          }
+        }
+      }
+    },
+    "No ticket text found. Try a sharper, flatter photo.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きっぷの文字が見つかりませんでした。もっと鮮明で、まっすぐな写真で試してください。"
           }
         }
       }
@@ -1241,6 +1901,16 @@
         }
       }
     },
+    "Not asked yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ確認していません"
+          }
+        }
+      }
+    },
     "Not available": {
       "localizations": {
         "ja": {
@@ -1281,6 +1951,26 @@
         }
       }
     },
+    "Not registered": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未登録"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未設定"
+          }
+        }
+      }
+    },
     "Notice": {
       "localizations": {
         "ja": {
@@ -1297,6 +1987,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "通知"
+          }
+        }
+      }
+    },
+    "Now here": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現地の現在時刻"
+          }
+        }
+      }
+    },
+    "Now in Japan": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本の現在時刻"
           }
         }
       }
@@ -1321,6 +2031,16 @@
         }
       }
     },
+    "Off — enable in Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフ（設定アプリでオンにしてください）"
+          }
+        }
+      }
+    },
     "Okay": {
       "localizations": {
         "ja": {
@@ -1331,12 +2051,32 @@
         }
       }
     },
+    "On": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オン"
+          }
+        }
+      }
+    },
     "On a real iPhone, use your Mac's local IP (e.g. http://192.168.1.20:8787) instead of localhost.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "実機のiPhoneでは、localhostの代わりにMacのローカルIP（例: http://192.168.1.20:8787）を使ってください。"
+          }
+        }
+      }
+    },
+    "On now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オン"
           }
         }
       }
@@ -1361,12 +2101,32 @@
         }
       }
     },
+    "Once": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1回のみ"
+          }
+        }
+      }
+    },
     "Only on this iPhone. Your buddies don't see that you follow them.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "このiPhoneの中だけの機能です。フォローしていることは相手に伝わりません。"
+          }
+        }
+      }
+    },
+    "Open Shinkansleep on your watch before bed to arm it (watchOS only lets an open app schedule its smart alarm). Your watch reads heart rate and motion in the wake window; nothing leaves your devices. Your iPhone alarm still rings at the decided time as a backup.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寝る前にApple WatchでShinkansleepを開くと準備完了です（watchOSでは、開いているアプリしかスマートアラームを設定できません）。起床ウインドウの間、Apple Watchが心拍数と動きを読み取りますが、データがデバイスの外に出ることはありません。iPhoneのアラームも、予備として決まった時刻に鳴ります。"
           }
         }
       }
@@ -1431,6 +2191,16 @@
         }
       }
     },
+    "Photograph your Shinkansen ticket or booking screen. It's read on this iPhone; the image isn't saved or sent anywhere.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新幹線のきっぷや予約画面を撮影してください。読み取りはこのiPhone上で行い、画像は保存も送信もしません。"
+          }
+        }
+      }
+    },
     "Pick your line, departure and normal wake-up. We'll handle the rest.": {
       "localizations": {
         "ja": {
@@ -1491,6 +2261,16 @@
         }
       }
     },
+    "Please check": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認してください"
+          }
+        }
+      }
+    },
     "Popular stations": {
       "localizations": {
         "ja": {
@@ -1507,6 +2287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "すべての列車が%lld分遅れているものとして動かします。"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試しに聞く"
           }
         }
       }
@@ -1531,6 +2321,46 @@
         }
       }
     },
+    "Read with on-device text recognition and Apple Intelligence. Check anything marked.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端末上の文字認識とApple Intelligenceで読み取りました。印の付いた項目を確認してください。"
+          }
+        }
+      }
+    },
+    "Read with on-device text recognition. Check anything marked.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "端末上の文字認識で読み取りました。印の付いた項目を確認してください。"
+          }
+        }
+      }
+    },
+    "Reading ticket…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きっぷを読み取り中…"
+          }
+        }
+      }
+    },
+    "Reads only tomorrow's first event, on this iPhone. It can only make your alarm earlier (less extra sleep), never later.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhone上で、明日の最初の予定だけを読み取ります。アラームを早める（延長する睡眠を減らす）ことはあっても、遅らせることはありません。"
+          }
+        }
+      }
+    },
     "Refreshed": {
       "localizations": {
         "ja": {
@@ -1547,6 +2377,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "更新中"
+          }
+        }
+      }
+    },
+    "Registered": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録済み"
           }
         }
       }
@@ -1577,6 +2417,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "報告は匿名です（このiPhoneで作ったランダムなIDのみ）。ほかの人には未確認情報として表示され、誰のアラームも変えません。"
+          }
+        }
+      }
+    },
+    "Reset learning": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学習をリセット"
+          }
+        }
+      }
+    },
+    "Reset wrist learning": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手首の学習をリセット"
           }
         }
       }
@@ -1651,12 +2511,42 @@
         }
       }
     },
+    "Scan again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度読み取る"
+          }
+        }
+      }
+    },
     "Scan ticket": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "きっぷを読み取る"
+          }
+        }
+      }
+    },
+    "Seat": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "座席"
+          }
+        }
+      }
+    },
+    "Seat and car aren't saved.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "座席と号車は保存されません。"
           }
         }
       }
@@ -1691,6 +2581,26 @@
         }
       }
     },
+    "Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定済み"
+          }
+        }
+      }
+    },
+    "Set home to my current location": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在地を自宅に設定"
+          }
+        }
+      }
+    },
     "Set my first train": {
       "localizations": {
         "ja": {
@@ -1717,6 +2627,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定"
+          }
+        }
+      }
+    },
+    "Settings, delay certificates and adding a train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定、遅延証明書、列車の追加"
+          }
+        }
+      }
+    },
+    "Share message": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージを共有"
           }
         }
       }
@@ -1911,6 +2841,56 @@
         }
       }
     },
+    "Smart features": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマート機能"
+          }
+        }
+      }
+    },
+    "Smart wake": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマート起床"
+          }
+        }
+      }
+    },
+    "Smart wake may ring a little earlier when you're usually in light sleep, never later. Your mood check-ins teach it; they stay on this iPhone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマート起床は、いつも眠りが浅くなる時間に合わせて少し早めに鳴らすことがありますが、遅くなることはありません。朝の気分チェックから学習し、その記録はこのiPhoneの中だけに保存されます。"
+          }
+        }
+      }
+    },
+    "Smoother wording": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言い回しを整える"
+          }
+        }
+      }
+    },
+    "Snooze": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スヌーズ"
+          }
+        }
+      }
+    },
     "Snooze %lld min": {
       "localizations": {
         "ja": {
@@ -1991,12 +2971,42 @@
         }
       }
     },
+    "Spoken when you open the app after your alarm. Follows the silent switch.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームの後にアプリを開くと読み上げます。消音スイッチに従います。"
+          }
+        }
+      }
+    },
+    "Starting settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初期設定"
+          }
+        }
+      }
+    },
     "Station to meeting": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "駅から予定の場所まで"
+          }
+        }
+      }
+    },
+    "Stays on this iPhone. Helps smart wake learn your best moment.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneの中だけに保存されます。スマート起床があなたに合う時間を学ぶのに役立ちます。"
           }
         }
       }
@@ -2031,6 +3041,26 @@
         }
       }
     },
+    "Style": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スタイル"
+          }
+        }
+      }
+    },
+    "Sunrise over Mount Fuji": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "富士山の日の出"
+          }
+        }
+      }
+    },
     "Suspended": {
       "localizations": {
         "ja": {
@@ -2061,12 +3091,52 @@
         }
       }
     },
+    "Take photo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真を撮る"
+          }
+        }
+      }
+    },
     "Tap “I'm on the platform” on the morning card to count a caught train. Everything stays on this iPhone.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "朝のカードで「ホームに着いた」をタップすると、乗れた列車として記録されます。データはこのiPhoneの中だけに保存されます。"
+          }
+        }
+      }
+    },
+    "Testing outside Japan": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本国外でのテスト"
+          }
+        }
+      }
+    },
+    "The Live Activity starts the night before, once the alarm is within 10 hours or after your bedtime. iOS ends Live Activities after 8 hours; opening the app starts a fresh one. Add the Line board and alarm widgets from your Home and Lock Screen, and the Next train control from Control Center or the Action button.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブアクティビティは前の晩、アラームまで10時間を切るか就寝時刻を過ぎると始まります。iOSはライブアクティビティを8時間で終了しますが、アプリを開くと新しく始まります。路線ボードとアラームのウィジェットはホーム画面やロック画面から、「次の列車」コントロールはコントロールセンターやアクションボタンから追加できます。"
+          }
+        }
+      }
+    },
+    "Ticket scan": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きっぷの読み取り"
           }
         }
       }
@@ -2081,12 +3151,52 @@
         }
       }
     },
+    "Times come from your train and the live delay. Smoother wording runs on this iPhone and may change words, never times.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時刻は登録した列車と最新の遅れ情報から入ります。「言い回しを整える」はこのiPhone上で動き、言葉は変えても時刻は変えません。"
+          }
+        }
+      }
+    },
+    "To": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "降車駅"
+          }
+        }
+      }
+    },
     "Tomorrow's outlook": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "明日の見通し"
+          }
+        }
+      }
+    },
+    "Train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車"
+          }
+        }
+      }
+    },
+    "Train options": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車のオプション"
           }
         }
       }
@@ -2101,12 +3211,42 @@
         }
       }
     },
+    "Train status page (links to the certificate)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運行情報ページ（遅延証明書へのリンクあり）"
+          }
+        }
+      }
+    },
     "Trains": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "列車"
+          }
+        }
+      }
+    },
+    "Turn alarm off": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームをオフにする"
+          }
+        }
+      }
+    },
+    "Turn alarm on": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームをオンにする"
           }
         }
       }
@@ -2137,6 +3277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "台風スリーパー"
+          }
+        }
+      }
+    },
+    "Unavailable": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用できません"
           }
         }
       }
@@ -2201,12 +3351,52 @@
         }
       }
     },
+    "Up to": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大"
+          }
+        }
+      }
+    },
+    "Update home to my current location": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在地で自宅を更新"
+          }
+        }
+      }
+    },
     "Use %lld min": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld分にする"
+          }
+        }
+      }
+    },
+    "Use Japan time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本時間を使う"
+          }
+        }
+      }
+    },
+    "Use my calendar": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カレンダーを使う"
           }
         }
       }
@@ -2221,12 +3411,32 @@
         }
       }
     },
+    "Use the standard wording": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準の文面に戻す"
+          }
+        }
+      }
+    },
     "Use this": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "これにする"
+          }
+        }
+      }
+    },
+    "Use this ticket": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このきっぷを使う"
           }
         }
       }
@@ -2261,12 +3471,62 @@
         }
       }
     },
+    "Voice": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声"
+          }
+        }
+      }
+    },
+    "Wake on my wrist": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手首で起こす"
+          }
+        }
+      }
+    },
+    "Wake window": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起床ウインドウ"
+          }
+        }
+      }
+    },
     "Wake-up": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "目覚め"
+          }
+        }
+      }
+    },
+    "Wake-up at %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起床 %@"
+          }
+        }
+      }
+    },
+    "Wake-up moved from %@ to %@. %lld more minutes of sleep.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起床時刻が%1$@から%2$@になりました。%3$lld分長く眠れます。"
           }
         }
       }
@@ -2301,6 +3561,26 @@
         }
       }
     },
+    "Weekdays": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平日"
+          }
+        }
+      }
+    },
+    "Weekends": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週末"
+          }
+        }
+      }
+    },
     "What's happening on the %@?": {
       "localizations": {
         "ja": {
@@ -2311,12 +3591,32 @@
         }
       }
     },
+    "When a line in your trains is delayed or suspended today, its operator's delay certificate page shows up here, with a message you can send.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録した列車の路線で今日遅れや運転見合わせがあると、その会社の遅延証明書ページと、送れるメッセージがここに表示されます。"
+          }
+        }
+      }
+    },
     "When it's late": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "遅れたとき"
+          }
+        }
+      }
+    },
+    "While using the app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリの使用中のみ"
           }
         }
       }
@@ -2391,12 +3691,42 @@
         }
       }
     },
+    "Your Hayabusa is 25 min late — sleep 20 more min. (This is a test.)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はやぶさが25分遅れています。あと20分眠れます。（これはテストです）"
+          }
+        }
+      }
+    },
     "Your alarm follows the official status only.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "アラームは公式の運行情報だけに従います。"
+          }
+        }
+      }
+    },
+    "Your home stays on this iPhone. Geofences need “Always” access to work while the app is closed.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自宅の位置はこのiPhoneの中だけに保存されます。アプリを閉じている間もジオフェンスを使うには「常に」の許可が必要です。"
+          }
+        }
+      }
+    },
+    "Your operators": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用している鉄道会社"
           }
         }
       }
@@ -2431,6 +3761,16 @@
         }
       }
     },
+    "Your watch buzzes when you are in light sleep, up to %lld min before your alarm. Never later.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "眠りが浅いときに、アラームの最大%lld分前にApple Watchが振動します。遅くなることはありません。"
+          }
+        }
+      }
+    },
     "of extra sleep over %lld mornings": {
       "localizations": {
         "ja": {
@@ -2447,6 +3787,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "歩く時間に合わせた「そろそろ出発」と、駅に着いたときのお知らせ。"
+          }
+        }
+      }
+    },
+    "…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "…"
           }
         }
       }

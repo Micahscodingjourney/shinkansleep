@@ -78,9 +78,9 @@ struct LivingTrack: View {
 
     private var accessibilityValue: Text {
         if kind == .delayed, let delayMinutes, delayMinutes > 0 {
-            Text("\(kind.label), \(delayMinutes) minutes")
+            Text("\(kind.localizedLabel), \(delayMinutes) minutes")
         } else {
-            Text(kind.label)
+            Text(kind.localizedLabel)
         }
     }
 

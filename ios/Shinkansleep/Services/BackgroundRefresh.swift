@@ -9,6 +9,9 @@
 //  The handler is attached in ShinkansleepApp with SwiftUI's
 //  `.backgroundTask(.appRefresh(BackgroundRefresh.taskIdentifier))`.
 //
+//  Before each background refresh a warm-up request (25 s timeout) wakes the hosted backend,
+//  so a Render cold start doesn't make the critical refresh fail.
+//
 
 import BackgroundTasks
 import Foundation
@@ -19,12 +22,29 @@ enum BackgroundRefresh {
     /// Minutes before the wake time at which we want fresh data.
     static let leadMinutes: [Int] = [90, 45, 20]
 
+    /// How long the warm-up request may wait for a sleeping server (Render's free plan spins
+    /// instances down; a cold start takes 20-50 s, longer than the 10 s status fetch allows).
+    static let warmUpTimeout: TimeInterval = 25
+
     /// Runs inside the SwiftUI app-refresh background task.
     @MainActor
     static func handleAppRefresh() async {
         let services = AppServices.shared
+        // Wake the backend first so the critical status fetch doesn't time out on a cold
+        // start. The result doesn't matter: if the server stays unreachable, the refresh
+        // fails safe (normal alarm) and the bedtime line says so.
+        if !services.settings.demoDelayEnabled {
+            _ = await warmUp(baseURL: services.settings.backendURL)
+        }
         await services.refresh.refresh(trigger: .background)
         // refresh(...) ends by calling scheduleNext via onRefreshFinished.
+    }
+
+    /// GET /healthz with a long timeout. True when the server answered healthy.
+    static func warmUp(baseURL: URL, timeout: TimeInterval = warmUpTimeout) async -> Bool {
+        var client = DelayAPIClient(baseURL: baseURL)
+        client.timeout = timeout
+        return await client.healthCheck()
     }
 
     /// Picks the earliest future slot (T-90/T-45/T-20) before `wake` and submits it.
