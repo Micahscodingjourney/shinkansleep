@@ -23,7 +23,7 @@ describe('golden intents plan on the real engine', () => {
     }
     expect(planned).toBeGreaterThanOrEqual(50);
     expect(withOptions / planned).toBeGreaterThanOrEqual(0.85);
-  });
+  }, 30_000); // ~70 full plans in one test: ~3.5 s locally, slower on shared CI runners
 });
 
 describe('end to end: "meeting near Kyoto Station at 10, cheapest, hate early mornings"', async () => {
