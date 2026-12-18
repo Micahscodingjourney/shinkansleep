@@ -29,7 +29,8 @@ export interface PositionsResponse {
   line: LineId;
   /** Newest position time on the line, or the fetch time when no train is running. */
   observedAt: string;
-  source: "odpt";
+  /** "odpt" for Tokyo commuter lines, "jrcentral" for the Tōkaidō/Sanyō Shinkansen. */
+  source: "odpt" | "jrcentral";
   trains: TrainPosition[];
   /** Catalog station ids in line order. */
   stations: string[];

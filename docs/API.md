@@ -480,6 +480,10 @@ Metro lines answer 404 as well.
 
 Live train positions from ODPT `odpt:Train` (Tokyo Metro on `api.odpt.org`; Toei and JR East on the public
 centre `api-public.odpt.org`, keyed API as fallback), at most 30 s old. `Cache-Control: public, max-age=30`.
+`tokaido` and `sanyo` come from JR Central's `train_location_info.json` instead (`"source": "jrcentral"`,
+`trainNumber` like `"Nozomi 76"`, delay in whole minutes × 60, at most ~60 s old; the list JR Central already
+serves for the line status, so no extra requests). Other Shinkansen lines answer `404 unsupported_line`: JR East,
+JR West (Hokuriku), JR Kyushu and JR Hokkaido publish no per-train positions.
 ```json
 { "line": "keihinTohoku", "observedAt": "2026-12-18T22:00:40.000Z", "source": "odpt",
   "trains": [
