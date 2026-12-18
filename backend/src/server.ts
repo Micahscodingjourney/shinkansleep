@@ -114,6 +114,10 @@ recorder.addPositionSource(positions);
 registerPositionRoutes(app, { positions, anomalies });
 void anomalies.init().then(() => positions.start());
 
+// Wave 3 (report): GET /v1/fares (JR fare-band table + ODPT odpt:RailwayFare) for the 定期 advisor.
+const { FaresService, registerFareRoutes } = await import("./fares/index.js");
+registerFareRoutes(app, { fares: new FaresService({ consumerKey: cfg.odptConsumerKey }) });
+
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {
   console.log(
     `Shinkansleep backend on :${info.port} — pusher=${pusher.name}, odpt=${cfg.odptConsumerKey ? "on" : "off"}, mock=${cfg.mockStatus ? "on" : "off"}, ` +

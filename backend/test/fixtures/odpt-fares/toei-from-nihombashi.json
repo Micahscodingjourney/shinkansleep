@@ -1,0 +1,5 @@
+[
+  { "@type": "odpt:RailwayFare", "owl:sameAs": "odpt.RailwayFare:Toei.Asakusa.Nihombashi.Toei.Asakusa.Asakusa", "odpt:operator": "odpt.Operator:Toei", "odpt:fromStation": "odpt.Station:Toei.Asakusa.Nihombashi", "odpt:toStation": "odpt.Station:Toei.Asakusa.Asakusa", "odpt:ticketFare": 220, "odpt:icCardFare": 220, "odpt:childTicketFare": 110, "odpt:childIcCardFare": 110 },
+  { "@type": "odpt:RailwayFare", "owl:sameAs": "odpt.RailwayFare:Toei.Asakusa.Nihombashi.Toei.Asakusa.Gotanda", "odpt:operator": "odpt.Operator:Toei", "odpt:fromStation": "odpt.Station:Toei.Asakusa.Nihombashi", "odpt:toStation": "odpt.Station:Toei.Asakusa.Gotanda", "odpt:ticketFare": 280, "odpt:icCardFare": 272 },
+  { "@type": "odpt:RailwayFare", "odpt:operator": "odpt.Operator:Toei", "odpt:fromStation": "odpt.Station:Toei.Asakusa.Nihombashi", "odpt:toStation": "odpt.Station:Toei.Mita.Otemachi", "odpt:ticketFare": 220, "odpt:icCardFare": 220 }
+]
