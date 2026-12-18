@@ -39,6 +39,8 @@ struct PlanCard: View {
                             .font(.system(.footnote, design: .rounded, weight: .semibold))
                             .foregroundStyle(Theme.secondaryInk)
                     }
+                    // Wave 2 (networkui): live map of the plan's first train.
+                    LineMapButton(plan: plan)
                     if onEdit != nil || onDelete != nil {
                         Spacer(minLength: 0)
                         optionsMenu
@@ -49,7 +51,12 @@ struct PlanCard: View {
                     .foregroundStyle(Theme.ink)
                     .lineLimit(large ? 4 : 2)
                 row {
-                    Label(WakeSchedule.label(for: plan.normalWakeTime), systemImage: "alarm.fill")
+                    // Wave 2 (evening): evening plans have no wake alarm.
+                    if plan.isEvening {
+                        Label("Last train home", systemImage: "moon.stars.fill")
+                    } else {
+                        Label(WakeSchedule.label(for: plan.normalWakeTime), systemImage: "alarm.fill")
+                    }
                     Label("\(plan.routeLabel) \(WakeSchedule.label(for: plan.departureTime))",
                           systemImage: "tram.fill")
                 }
@@ -63,6 +70,9 @@ struct PlanCard: View {
                         .font(.system(.subheadline, design: .rounded, weight: .bold))
                         .foregroundStyle(Theme.green)
                 }
+
+                // Wave 2 (seats): which car to board for a seat (or the exit), for the next ride.
+                SeatCardView(plan: plan)
             }
             Spacer(minLength: 0)
             Toggle("Alarm on", isOn: Binding(get: { plan.isEnabled }, set: { onToggle($0) }))

@@ -11,10 +11,17 @@
 //    from code (`SlotRenderer`), plus the checks an optional on-device rewording must pass
 //    (`NumberConsistencyChecker` via `BriefingValidator`). Words may change, numbers never.
 //
-//  About the URLs: JR East and Minatomirai link straight to their certificate pages (both
-//  pages are linked from the status pages our backend reads; see backend/test/fixtures). The
-//  others point at the operator's official train-status page, where the certificate is
-//  linked (`CertificatePageKind.statusPage`). Swap in a direct page when one is verified.
+//  About the URLs (checked 2026-12-18 by following links from each operator's official
+//  status page; see docs/WAVE2.md §8):
+//  - Certificate pages: JR East, JR West, Tokyu, Keikyu, Sotetsu and Minatomirai. JR West's and
+//    Keikyu's pages are on their own `delay.` subdomains, linked from their status pages.
+//  - JR Central and JR Kyushu publish web certificates for conventional lines only (JR Kyushu's
+//    page says the Shinkansen is excluded; JR Central's list has no Shinkansen line), and the
+//    app follows only their Shinkansen, so they keep the Shinkansen status page
+//    (`CertificatePageKind.statusPage`); riders get a certificate at the station.
+//  - JR Hokkaido's status site links no web certificate: status page.
+//  - Tokyo Metro, Toei, Yokohama Municipal Subway and Tokyo Monorail could not be checked from
+//    the dev container: status pages until someone verifies a direct page.
 //
 //  Nothing here changes an alarm. Pure Foundation: compiled and tested on Linux.
 //
@@ -116,7 +123,7 @@ enum CertificateOperator: String, CaseIterable, Sendable, Identifiable {
             page("https://traininfo.jr-central.co.jp/shinkansen/sp/ja/index.html",
                  en: "https://traininfo.jr-central.co.jp/shinkansen/sp/en/index.html", .statusPage)
         case .jrWest:
-            page("https://trafficinfo.westjr.co.jp/", .statusPage)
+            page("https://delay.trafficinfo.westjr.co.jp/", .certificate)
         case .jrKyushu:
             page("https://www.jrkyushu.co.jp/trains/info/", .statusPage)
         case .jrHokkaido:
@@ -126,11 +133,11 @@ enum CertificateOperator: String, CaseIterable, Sendable, Identifiable {
         case .toei:
             page("https://www.kotsu.metro.tokyo.jp/subway/", .statusPage)
         case .tokyu:
-            page("https://www.tokyu.co.jp/unten/", .statusPage)
+            page("https://www.tokyu.co.jp/railway/delay/", .certificate)
         case .keikyu:
-            page("https://unkou.keikyu.co.jp/", .statusPage)
+            page("https://delay.keikyu.co.jp/delay/", .certificate)
         case .sotetsu:
-            page("https://www.sotetsu.co.jp/", .statusPage)
+            page("https://www.sotetsu.co.jp/train/status/certificate/", .certificate)
         case .minatomirai:
             page("https://www.mm21railway.co.jp/service/delay/", .certificate)
         case .yokohamaMunicipal:

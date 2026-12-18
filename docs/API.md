@@ -14,9 +14,14 @@ Line ids are the `ShinkansenLine` raw values (`LINES` in backend/src/types.ts):
   sotetsuMain, yokohamaBlue`
 
 Clients must skip line ids they don't know (new lines get added). The ordinal forecast
+(`/v1/forecast`) and crowd fusion (`/v1/crowd/:line`) cover the Shinkansen; since wave 2 `/v1/forecast`
+also answers for a commuter line that has a foundation forecast or history (else `404
+{"error":"unsupported_line"}`, as crowd fusion always does for commuter lines). Delay distributions (`/v1/delay-distribution`), disruption
+analysis and clearance intervals (`/v1/disruptions/:line`) and the history cover all 49 lines.
 (`/v1/forecast`) and crowd fusion (`/v1/crowd/:line`) cover the Shinkansen only; a commuter line there
 gets `404 {"error":"unsupported_line"}`. Delay distributions (`/v1/delay-distribution`), disruption
-analysis and clearance intervals (`/v1/disruptions/:line`) and the history cover all 49 lines.
+analysis and clearance intervals (`/v1/disruptions/:line`), suspension risk (`/v1/risk/:line`) and the
+history cover all 49 lines.
 
 ## `LineStatus`
 
@@ -148,6 +153,13 @@ when the same device reported the same line + kind in the last 10 min, `429
 {"error":"rate_limited","retryAfterSec":n}` (per device: burst 5 then 1 per 2 min; per client IP:
 burst 30 then 1 per 20 s). 409/429 carry `Retry-After`. `503 reports_unavailable` if storage fails.
 
+Seat reports (wave 2): `kind: "seat" | "standing"` ("got a seat" / "stood") after a ride go to the seat
+model (`GET /v1/seats`), not to the disruption summaries below. Extra fields: `station` (boarding
+station, **required**), `to` (destination, gives the direction), `car` (1–20), `at` (ride start, ISO
+8601; ignored when older than 12 h or in the future). Same `201` body. Limits: one per device and line
+per 30 min (`409 duplicate`), per device burst 4 then 1 per 10 min, per IP burst 30 then 1 per 20 s.
+Only decayed counts per (line, direction, station, car, JST hour, day type) are kept, no raw reports.
+
 ### `GET /v1/reports/summary?line=`
 
 Last-30-min summary. With `line`: one object; without: `{ "generatedAt": "…", "lines": [ … all ten … ] }`.
@@ -264,6 +276,13 @@ ago to 36 h ahead) are delayed by at least 10, 15 and 30 minutes (30 also covers
 - `source: "prior"` means no model has passed the ship gate yet: the UI must show words only
   ("higher chance than usual"), not percentages. `source: "model"` → percentages are allowed.
 - `drivers`: at most 3, the largest contributions relative to an average departure.
+- Commuter lines (wave 2): `200` when the line has a foundation forecast covering `departure` or any history,
+  else `404 unsupported_line`. The thresholds are P(≥ 10/15/30) of the served `/v1/delay-distribution`
+  (foundation model where it passed the backtest gate, else the empirical prior; ACI-recalibrated);
+  `observable: false` for 10 (commuter operators report from about 15 min); `interval` is a Wilson interval;
+  `drivers` is empty; `source: "model"` with `modelVersion: "foundation-…"` or `source: "prior"` with
+  `empirical-v1` (`+live` when conditioned on a live delay); `trainedThrough` is the forecast's issue time or
+  the prior's data end.
 
 ### `GET /v1/delay-distribution?line=&at=`
 
@@ -287,6 +306,9 @@ error. `Cache-Control: public, max-age=60`.
 - Commuter lines: the empirical prior from history (line × JST hour × working day/weekend-holiday,
   Dirichlet-smoothed toward the network level; `modelVersion: "empirical-v1"`, `source: "prior"`).
   With no history it equals the device's fallback shape `[0.8, 0.1, 0.04, 0.03, 0.02, 0.01]`.
+  Wave 2: for a line whose nightly foundation forecast beat the prior on the rolling backtest, and `at`
+  within its 36 h, the distribution comes from the model instead (`source: "model"`,
+  `modelVersion: "foundation-chronos-bolt-small-2026-12-18"`); the same ACI and live conditioning apply.
 - Upper tail: recalibrated per line family (Shinkansen, JR East Kanto, subway, private) by Adaptive
   Conformal Inference so that the distribution's 90% upper bound keeps ≥ 90% long-run coverage.
   `coverage: 0.9` once the family has ≥ 100 conformal observations, else `null`.
@@ -297,6 +319,58 @@ error. `Cache-Control: public, max-age=60`.
   with probability S(e + Δ)/S(e) from the clearance survival curve (e = minutes since the disruption
   began, Δ = `at` − now) it is truncated to ≥ `d`, else it is the usual distribution.
 - Like every forecast this is information only; it never moves an alarm later.
+
+### `GET /v1/risk/:line?at=`
+
+Wave 2 (K): weather and quake **suspension risk**, P(the line is suspended or 30+ min late at some point
+in the 12 h from `at`). **All 49 lines.** `at` is ISO 8601 with offset, from 60 min ago to 72 h ahead
+(default: now). `404 {"error":"unsupported_line","supportedLines":[…]}` for an unknown line,
+`400 invalid_query` / `400 invalid_range`, `503 risk_unavailable` on an internal error.
+`Cache-Control: public, max-age=300`. The app asks during the night before a plan with
+`at = max(now, departure − 11 h)` so the window covers the departure.
+```json
+{ "line": "keiyo", "at": "2026-12-18T13:00:00.000Z", "p": 0.73, "level": "high",
+  "drivers": [
+    { "text": "Gusts up to 22 m/s forecast (trains slow at 20 m/s and stop at 25 m/s)",
+      "textJa": "最大瞬間風速22m/sの予報（20m/sで徐行、25m/sで運転見合わせ）" },
+    { "text": "JMA strong wind advisory in effect (Chiba)", "textJa": "気象庁の強風注意報が発表中（千葉県）" } ],
+  "warnings": ["Strong wind advisory (Chiba)"],
+  "quake": null,
+  "generatedAt": "2026-12-18T12:00:00.000Z",
+  "source": "prior", "modelVersion": "risk-prior-v1",
+  "weather": { "gustMaxMs": 22, "rainMaxMmH": 1.5, "snowMaxCmH": 0, "gustPeakAt": "2026-12-18T20:00:00.000Z" } }
+```
+- `p` is rounded to 0.01; `level`: `low` < 0.2 ≤ `medium` < 0.5 ≤ `high`.
+- `drivers`: at most three reasons, strongest first, plus "No weather forecast available right now…" when
+  Open-Meteo could not be reached. Every number in them comes from the response (forecast maxima, the
+  line's thresholds, the quake), never from a language model.
+- `warnings`: active JMA warnings and advisories (wind, rain, snow, snowstorm, flood, and their emergency
+  levels) on the prefectures the line crosses; only when `at` is within 24 h of now.
+- `quake`: `{ "maxShindo": "5-", "epicenter": "千葉県北西部", "at": "…" }` after a quake of shindo 4 or more
+  (`"4"`, `"5-"`, `"5+"`, `"6-"`, `"6+"`, `"7"`, the largest in the line's prefectures) in the 2 h before
+  `at`: trains are likely held for track inspection. **Not an earthquake early warning** (EEW needs a
+  licensed delivery service); reports arrive minutes after the shaking.
+- `weather`: forecast maxima at the line's points over the window (null = no forecast).
+- Model (`backend/src/risk/`): logistic over threshold-scaled features — max gust / the line's wind stop
+  speed, max hourly rain / its rain stop rate, snowfall / its trouble rate (each hinged: 0 at half the
+  threshold, 1 at it, capped at 2), the highest JMA warning level (0-3), the quake flag, and exposure ×
+  wind (river bridges, bay shore, elevated track). Per-line thresholds with sources:
+  `backend/src/risk/thresholds.ts`. Coefficients: a documented prior (`risk-prior-v1`) until a MAP fit on
+  our history (12 h windows labelled from line rows, hindsight weather at the logged points; warnings and
+  quakes keep their prior coefficients) beats it on the newest 20% of windows (`source: "model"`,
+  `modelVersion: "risk-logit-<date>"`); then Platt scaling; then label-conditional Adaptive Conformal
+  Inference (`ml/conformal.ts`) tracking that ≥ 90% of actual disruptions were served at `medium` or
+  above, which may only *raise* the served risk. Refit when the stored fit is older than 20 h; tracking
+  every 15 min (one self-forecast per line per hour, resolved 12 h later).
+- Information only: the app may propose an *earlier* one-off wake the user confirms; the risk never moves
+  an alarm later.
+
+### `GET /v1/admin/risk`
+
+`Authorization: Bearer <ADMIN_TOKEN>` (`404` when unset, `401` on a wrong token): the serving risk model
+(coefficients by feature name, Platt parameters, fit report with test log loss / Brier vs the prior) and
+the conformal state (`conformal`: `targetCoverage`, `alphaT`, `alphaServed`, `n` resolved disruptions,
+`longRunCoverage` = share served at medium or above, `guaranteeBound`), plus `pending` self-forecasts.
 
 ### `GET /v1/disruptions/:line`
 
@@ -395,6 +469,215 @@ below the 90% upper bound (rounded up to the line's observable grid: commuter li
 `guaranteeBound`: long-run coverage ≥ 0.9 − `guaranteeBound`. `alphaT` is the adaptive miss level
 (projected to ≤ 0.5), `alphaServed` the value used to reshape the served tail.
 
+## Train positions and early trouble signals (wave 2)
+
+Lines with a position feed (31): the 18 JR East Tokyo-area lines except `tokyoMonorail`, and the 13 Tokyo
+Metro and Toei lines. Every other line id (and an unknown id) gets `404 {"error":"unsupported_line"}`.
+Tokyo Metro positions need `ODPT_CONSUMER_KEY` (its `odpt:Train` is keyed only); without the key the
+Metro lines answer 404 as well.
+
+### `GET /v1/positions/:line`
+
+Live train positions from ODPT `odpt:Train` (Tokyo Metro on `api.odpt.org`; Toei and JR East on the public
+centre `api-public.odpt.org`, keyed API as fallback), at most 30 s old. `Cache-Control: public, max-age=30`.
+```json
+{ "line": "keihinTohoku", "observedAt": "2026-12-18T22:00:40.000Z", "source": "odpt",
+  "trains": [
+    { "line": "keihinTohoku", "trainNumber": "611B", "direction": "ascending",
+      "fromStation": "oimachi", "toStation": "kamata", "delaySec": 0, "observedAt": "2026-12-18T22:00:35.000Z" } ],
+  "stations": ["omiya", "saitama-shintoshin", "urawa", "…", "ofuna"] }
+```
+- `stations`: the line's stations in order, exactly the app's `StationCatalog.sequences[line]` ids.
+- `fromStation` / `toStation`: catalog ids. At a station: `toStation: null`. Between two: `fromStation` is
+  the station behind the train, `toStation` the one ahead. The catalog lists main stations only; a train at
+  or between stations the catalog does not have is shown between the enclosing catalog stations (placed
+  through the operator's station order, `odpt:Railway`). Trains that cannot be placed (branch lines such as
+  the Marunouchi Hōnanchō branch, stations beyond the catalog's ends) are left out.
+- `direction`: relative to `stations`: `ascending` moves towards the last station, `descending` towards the
+  first, `unknown` when the feed does not say. On the Yamanote loop `ascending` is the inner loop (Tokyo →
+  Kanda → Ueno), and `toStation` wraps from `yurakucho` to `tokyo`.
+- `delaySec`: ODPT `odpt:delay` in seconds, `null` when the feed has no number.
+- `observedAt` (top level): newest train time on the line, or the fetch time when no train runs.
+- Fail-soft: when ODPT is unreachable or answers garbage, `trains` is `[]` (never a 5xx). Positions older
+  than 10 min are not served.
+
+Licence: ODPT data is used under the Public Transportation Open Data Center terms. The JR East Kanto train
+location dataset (`jreast__r_train_location`, `odpt.Operator:JR-East`) is listed on the public centre under
+licence id `odpt-ptodcll`; the dev container cannot reach odpt.org, so the licence text and its attribution
+wording were **not verified** from here. Before release, open the dataset page on
+`ckan.odpt.org`/`developer.odpt.org`, confirm the licence id and copy the required attribution into the app
+(About / data sources). Do the same for the Tokyo Metro and Toei `odpt:Train` datasets (ODPT licences
+require attribution and carry no guarantee of accuracy, which suits an "unofficial" label).
+
+### `GET /v1/anomalies/:line`
+
+Early trouble detection (unofficial). `Cache-Control: public, max-age=30`.
+```json
+{ "line": "keihinTohoku", "generatedAt": "2026-12-18T22:06:10.000Z",
+  "signal": { "p": 0.82, "kind": "stalled", "segment": { "from": "oimachi", "to": "kamata" }, "sinceMin": 7,
+              "evidence": [ "Train 611B has not moved between Ōimachi and Kamata for 7 min (usually about 2 min).",
+                            "3 trains in this direction are standing longer than usual.",
+                            "The official status still says normal service." ],
+              "label": "unofficial" } }
+```
+- `signal` is `null` unless P(disruption) ≥ 0.7 **and** the official status of the line is `normal`, and
+  when the position feed has been silent for 3 min.
+- `kind`: `stalled` (a train has stood still for ≥ 1.5× the robust threshold of its segment; `segment` is
+  where it stands, `from == to` when it stands at a station) or `gap` (no train reached `segment.to` for
+  much longer than the running median headway there; `segment.from` is where the next train is).
+- `sinceMin`: minutes the train has not moved, or since a train last reached the station.
+- `evidence`: English sentences built from the numbers (show them as they are; Japanese at integration).
+- `p` is calibrated for a 1% base rate on synthetic sequences (see `docs/AI.md` §13); crowd reports add
+  their reliability-weighted log-odds. Informational only: the app never moves an alarm on it.
+
+Silent push: when a new signal starts on a line, devices with a plan on that line whose normal wake time is
+within the next 2 h (or passed less than 1 h ago) get the usual silent push with the official
+`kind`/`delayMinutes` plus `"signal": {"kind": "stalled", "p": 0.82}` (at most one per line per 20 min).
+### `GET /v1/admin/history-export?days=&to=&lines=` (wave 2)
+
+`Authorization: Bearer <ADMIN_TOKEN>` (`404` unset, `401` wrong). Compact CSV of 15-min bins for the
+foundation-forecast job, streamed (`text/csv`). `days` 1-92 (default 35) before `to` (default now); `lines` a
+comma list of ids, `commuter` or `all` (default). `400 invalid_query` otherwise.
+```
+line,t,maxDelayMin,kind
+yamanote,2026-12-01T00:00Z,0,normal
+yamanote,2026-12-01T00:15Z,15,delayed
+```
+One row per line and bin [t, t + 15 min) whose state is known (the state in effect at the bin start, carried at
+most 75 min, plus every row in the bin). `maxDelayMin` is the largest *lower bound* of the delay in the bin
+(normal/notice 0, "delayed" without minutes the source's threshold, 15 on commuter lines, suspended 60); `kind`
+the worst kind. Bins with the recorder down or the status unknown are absent (missing, never "normal").
+
+### `POST /v1/admin/foundation-forecast` (wave 2)
+
+Same auth (checked before the body is read; the body may be up to 2 MB). Called nightly by
+`.github/workflows/foundation-forecast.yml`.
+```json
+{ "schemaVersion": 1, "model": "chronos-bolt-small", "modelRevision": "…hf commit…",
+  "createdAt": "2026-12-18T19:20:00.000Z", "stepMinutes": 60,
+  "quantileLevels": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+  "forecast": { "issuedAt": "2026-12-18T19:00:00.000Z",
+                "lines": { "yamanote": [[0, 0, 0, 0, 0, 0, 0, 0.4, 3.1], "… 36 rows …"] } },
+  "hindcasts": [ { "issuedAt": "2026-12-04T19:00:00.000Z", "lines": { "yamanote": ["… 24 rows …"] } } ] }
+```
+Row k of a line holds the quantiles (minutes, of the hourly series in the export) for
+[issuedAt + k·step, issuedAt + (k+1)·step). Validation (`400 {"error":"invalid_forecast","issues":[{path,
+message}]}`, nothing stored): the schema above; `stepMinutes` 15/30/60 with `issuedAt` aligned to it; levels
+strictly increasing in (0, 1); every row has one value per level, each in [0, 1440] and non-decreasing across
+levels (monotone quantiles); the live forecast covers 36-48 h and was issued within the last 12 h; at most 28
+hindcasts of up to 48 h, distinct origins, each ending at or before `forecast.issuedAt`; known line ids.
+`409 ingest_in_progress`, `503 store_failed`. On success the server runs the rolling backtest gate on the
+hindcasts (per commuter line: censored CRPS and Brier@10/15 of the model vs the empirical prior on the same
+history windows; docs/AI.md §13), stores the set with the gate in `kv_store` (`ml:foundation:v1`; hindcasts
+are not kept) and serves it at once:
+```json
+{ "ok": true, "schemaVersion": 1, "model": "chronos-bolt-small", "modelRevision": "…",
+  "modelVersion": "foundation-chronos-bolt-small-2026-12-18", "createdAt": "…", "receivedAt": "…",
+  "stepMinutes": 60, "quantileLevels": ["…"],
+  "forecast": { "issuedAt": "2026-12-18T19:00:00.000Z", "lines": 39, "steps": 36, "servedLines": ["keiyo"] },
+  "gate": { "evaluatedAt": "…", "hindcasts": 14, "priorVersion": "empirical-v1",
+            "lines": { "keiyo": { "n": 336, "n10": 0, "events15": 12,
+                                  "model": { "crps": 3.13, "brier10": null, "brier15": 0.031 },
+                                  "prior": { "crps": 3.71, "brier10": null, "brier15": 0.062 },
+                                  "useModel": true, "reason": "CRPS 3.13 < prior 3.71, Brier@15 0.031 <= 0.062" } } } }
+```
+`GET /v1/admin/foundation-forecast` (same auth) returns `{ "set": <the same summary> | null }`.
+## Third-party data and licences (risk, wave 2)
+
+| Source | Used for | Terms |
+|---|---|---|
+| JMA bosai JSON, `https://www.jma.go.jp/bosai/warning/data/warning/<office>.json` | Warnings and advisories (`/v1/risk`) | JMA website terms of use (気象庁ホームページ利用規約, compatible with the Public Data License / CC BY 4.0): free reuse including commercial, with attribution such as "出典：気象庁ホームページ" and a note when the content is edited. The bosai JSON is undocumented and may change without notice; the parser fails soft (unknown office = no warnings). We poll at most one file per office every 10 min. |
+| P2P地震情報 JSON API v2, `https://api.p2pquake.net/v2/history?codes=551` | Recent quakes, shindo per prefecture | Free, no key; the service asks clients to keep request rates low (we cache 60 s and fetch on demand) and to credit "P2P地震情報". Data relayed from JMA earthquake information. Not an early warning: EEW (緊急地震速報) redistribution needs a licensed vendor and is out of scope. |
+| Open-Meteo forecast API, `models=jma_seamless` | Gust, rain and snow forecasts | Data CC BY 4.0 (credit Open-Meteo and the JMA model). The free `api.open-meteo.com` tier is **non-commercial only** (and rate-limited); a paid app or ads count as commercial. Set `OPEN_METEO_API_KEY` (commercial subscription) to switch the risk forecasts to `customer-api.open-meteo.com`. The recorder (`weather/openMeteo.ts`) and the delay model (`ml/weatherForecast.ts`) still use the free host: the owner must move them too before a commercial launch. |
+
+The app shows "From JMA warnings, Open-Meteo forecasts and P2P quake reports" on the risk card.
+## Seats (wave 2)
+
+### `GET /v1/seats?line=&from=&to=&at=`
+
+Sleep-seat planner: P(seat | line, direction, car, boarding station, JST hour, weekday/holiday) per car
+for the ride `from` → `to` on `line`, and the car that stops by the exit at `to`. `from`/`to` are the
+app's station ids (`monzen-nakacho`), English names (`Monzen-nakacho`, `Shin-Ōsaka · 新大阪`) or, for the
+subway, kanji (`大手町`). `at` ISO 8601 with offset (default now). `Cache-Control: public, max-age=300`.
+
+Lines: the Tokyo subway (Tokyo Metro, Toei) once ODPT data has loaded, and the Shinkansen non-reserved
+cars 1–3 of `tokaido`, `sanyo`, `kyushu`. Errors: `400 invalid_query | same_station`,
+`404 unsupported_line` (other lines; Hayabusa & co. are all-reserved), `404 unknown_station`,
+`404 no_seat_data` (subway line without ODPT data yet), `503 seats_unavailable` (took > 8 s).
+```json
+{ "line": "tokaido", "from": "tokyo", "to": "kyoto", "at": "2026-12-16T02:00:00.000Z",
+  "cars": [ { "car": 1, "pSeat": 0.93, "nearExit": false, "note": "Non-reserved, far end of the platform: shortest queue" },
+            { "car": 2, "pSeat": 0.88, "nearExit": false, "note": "Non-reserved" },
+            { "car": 3, "pSeat": 0.82, "nearExit": false, "note": "Non-reserved" } ],
+  "best": { "car": 1, "pSeat": 0.93, "reason": "The train starts here: queue at the car 1 marker for the best odds." },
+  "exitCar": null, "source": "prior", "reports": 0, "modelVersion": "seats-bb-v1",
+  "generatedAt": "2026-12-15T22:00:00.000Z" }
+```
+A subway answer has one entry per car (10 on the Tōzai line) and, when `odpt:StationFacility` knows
+the destination platform, `"exitCar": { "car": 3, "exitName": "丸の内北口" }` (exit names as ODPT
+publishes them, usually Japanese) and `nearExit: true` on cars that stop by an exit, e.g.
+`{ "car": 3, "pSeat": 0.07, "nearExit": true, "note": "Change for Hanzomon at Otemachi" }`.
+
+- `pSeat`: posterior mean of a hierarchical Beta-Binomial model, 2 decimals (docs/AI.md §0 row 15).
+  Prior: subway from an ODPT `odpt:PassengerSurvey` gravity flow model, weekday/holiday load curves and
+  car position (`odpt:StationFacility`); Shinkansen from time of day, day type, peak seasons (Nozomi is
+  all-reserved at New Year, Golden Week and Obon) and the boarding station. Rider seat reports shift the
+  whole train first, then each car.
+- `best`: the car with the highest `pSeat` (ties: the one by the exit). The app re-ranks by the user's
+  sleep / fast-exit preference (`Core/SeatPlanner.swift`).
+- `source`: `"odpt"` or `"prior"`, with `"+crowd"` once rider reports weigh ≥ 1; `reports` is their
+  decayed, similarity-weighted count.
+- ODPT data: `odpt:Railway`, `odpt:PassengerSurvey`, `odpt:StationFacility` for `TokyoMetro` and
+  `Toei` from `api.odpt.org` (with `ODPT_CONSUMER_KEY`), then the keyless `api-public.odpt.org`;
+  refreshed daily, a failure retries after 30 min and keeps the last good data.
+- Information only: never touches an alarm.
+## `GET /v1/last-train?from=&to=&at=` (wave 2, evening)
+
+Tonight's real last connection between two stations, for the evening last-train guardian.
+`from`, `to`: the app's station slugs (`StationCatalog` ids, e.g. `shibuya`, `akasaka-mitsuke`);
+`at` (optional, default now): ISO-8601, from 6 h ago to 7 days ahead. Only these go to the server.
+
+Source: ODPT API v4 `odpt:TrainTimetable` per railway (Tokyo Metro and JR East Tokyo-area railways via
+`api.odpt.org` with `ODPT_CONSUMER_KEY`; Toei via the keyless `api-public.odpt.org`), falling back to
+`odpt:StationTimetable` joined on `odpt:train` when a railway publishes no train timetables. ODPT
+station ids map to slugs by their last segment (`odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke` →
+`akasaka-mitsuke`). Evening trains (still running after 17:00) are cached 12 h per railway; a failed
+railway is skipped for 10 min. The calendar follows the service day (the Japan date of `at` − 3 h,
+so 00:30 is still last night): `Weekday`, `Saturday`/`SaturdayHoliday` on Saturdays,
+`Holiday`/`SaturdayHoliday` on Sundays and Japanese public holidays.
+
+The chain is the latest departure from `from` that still reaches `to` (reverse connection scan, 4 min
+to change trains). Live delays from `/v1/status` (fresh, ≤ 10 min old) are applied to trains leaving
+within the next 2 h: a delayed train still *leaves* on time (be on the platform) but *arrives* late, so
+an earlier delayed leg can lose its connection and the chain moves to an earlier train. Suspended
+lines are left out. Delays only ever make `leaveBy` earlier, never later.
+
+→ `200`, `Cache-Control: public, max-age=60`
+```json
+{ "from": "shibuya", "to": "kita-senju", "serviceDate": "2026-12-18",
+  "legs": [
+    { "line": "metroGinza", "from": "shibuya", "to": "ueno",
+      "departs": "2026-12-18T14:28:00.000Z", "arrives": "2026-12-18T14:57:00.000Z", "trainNumber": "A2328", "delayMin": 5 },
+    { "line": "metroHibiya", "from": "ueno", "to": "kita-senju",
+      "departs": "2026-12-18T15:14:00.000Z", "arrives": "2026-12-18T15:21:00.000Z", "trainNumber": "B0014", "delayMin": 0 }
+  ],
+  "leaveBy": "2026-12-18T14:25:00.000Z",
+  "source": "odpt",
+  "live": { "delayed": true, "lostConnection": true, "scheduledLeaveBy": "2026-12-18T14:38:00.000Z",
+            "note": "With current delays the 23:41 may miss its connection: take the 23:28 instead. metroGinza about 5 min late; connections planned with the delay." },
+  "generatedAt": "2026-12-18T14:00:00.000Z" }
+```
+`departs`/`arrives` are scheduled times; `delayMin` is the live delay assumed for that leg's arrival.
+`leaveBy` is the latest time to walk in at `from`: first departure − 3 min (gate to platform). The app
+subtracts the user's walk to the station. `line` is a line id, or the raw ODPT railway id for a railway
+the app doesn't know. `live.scheduledLeaveBy` is the timetable's `leaveBy`, set only when
+`lostConnection` is true.
+
+Errors: `400 invalid_query` (bad slug, `from` = `to`), `400 invalid_range`; `404 {"error":"no_timetable"}`
+when no loaded timetable serves `from` or `to` (no key, feed down, station outside the covered
+railways); `404 {"error":"no_connection"}` when the last train has left or a suspension leaves no way.
+Fails soft: a failing ODPT feed never makes the request fail.
+
 ## `GET|POST /v1/cron/tick`
 
 Runs one history recording pass now (and wakes a sleeping free instance). `Authorization: Bearer
@@ -405,6 +688,9 @@ Runs one history recording pass now (and wakes a sleeping free instance). `Autho
   "result": { "observedAt": "…", "lines": 49, "trains": 14, "weather": 0, "notices": 0, "positions": 0, "errors": [], "durationMs": 812 } }
 ```
 `ok` is `false` when part of the pass failed (`errors` lists what); the status is still `200`.
+`positions` counts `train_positions` rows: a train's row is stored when its operator station, delay or
+direction changed since its last row, or after 30 min unchanged (wave 2). Expect roughly 100-200k rows a
+day with the 5-min pass; the table has no retention job yet.
 
 ## `GET /healthz`
 → `200 {"ok": true}`

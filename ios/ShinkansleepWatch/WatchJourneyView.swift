@@ -17,7 +17,7 @@ struct WatchJourneyView: View {
             let journey = snapshot(now: timeline.date)
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(journey.phase.title)
+                    Text(LocalizedStringKey(journey.phase.title))
                         .font(.system(.headline, design: .rounded))
                         .foregroundStyle(entry.plan.line.color)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -31,7 +31,7 @@ struct WatchJourneyView: View {
                     ProgressView(value: journey.phase >= .onboard ? journey.rideProgress : journey.progress)
                         .tint(entry.plan.line.color)
                     if let next = journey.nextMilestone {
-                        LabeledContent(next.title) {
+                        LabeledContent(LocalizedStringKey(next.title)) {
                             Text(next.at, format: .dateTime.hour().minute())
                         }
                         .font(.system(.caption, design: .rounded))

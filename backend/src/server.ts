@@ -3,6 +3,7 @@ import { anthropicClient } from "./ai/llm.js";
 import { CrowdService, DisruptionService } from "./ai/service.js";
 import { KvModelArtifactStore } from "./ml/artifact.js";
 import { DelayDistributionService } from "./ml/distributionService.js";
+import { FoundationForecastService } from "./ml/foundation/service.js"; // Wave 2 (forecast)
 import { DelayPredictor } from "./ml/predictor.js";
 import { retrain } from "./ml/train.js";
 import { OpenMeteoForecastClient } from "./ml/weatherForecast.js";
@@ -16,6 +17,9 @@ import { ReportService } from "./reports/service.js";
 import { OpenMeteoClient } from "./weather/openMeteo.js";
 import { buildAggregator, buildPusher } from "./services.js";
 import { InMemoryDeviceStore } from "./store/devices.js";
+// Wave 2 (seats)
+import { OdptSeatSource, SeatService, SeatStats } from "./seats/index.js";
+import { LastTrainService } from "./lasttrain/service.js"; // Wave 2 (evening)
 
 const cfg = loadConfig();
 const aggregator = buildAggregator(cfg);
@@ -61,6 +65,10 @@ distributions = new DelayDistributionService({
   persistence: (line, elapsedMin, deltaMin) => disruptions.persistence(line, elapsedMin, deltaMin),
   logger: console,
 });
+// Wave 2 (forecast): foundation-model forecasts for commuter lines, posted nightly by .github/workflows/foundation-forecast.yml.
+const foundation = new FoundationForecastService({ kv: storage.kv, history: storage.history, prior: () => distributions!.empiricalPrior(), now: () => new Date(), logger: console });
+distributions.foundation = foundation;
+void foundation.init();
 // The empirical prior is rebuilt in the background (it streams up to 8 weeks of history); the base shape serves meanwhile.
 void distributions.init();
 const crowd = new CrowdService({ reports: storage.reports, history: storage.history, kv: storage.kv, aggregator, predictor });
@@ -71,6 +79,9 @@ const nightly = async (opts: { days?: number }) => {
   void distributions?.refreshPrior(true);
   return { ...result, reputation };
 };
+
+// Wave 2 (seats): ODPT survey + facility data (keyed, then public centre), rider stats in kv_store.
+const seats = new SeatService({ source: new OdptSeatSource({ consumerKey: cfg.odptConsumerKey, logger: console }), stats: new SeatStats(storage.kv) });
 
 const app = createApp({
   aggregator,
@@ -84,9 +95,24 @@ const app = createApp({
     cronToken: cfg.cronToken,
   },
   reports,
-  forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions },
+  forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions, foundation: { service: foundation, history: storage.history } }, // Wave 2 (forecast): foundation
   ai: { disruptions, crowd },
+  seats, // Wave 2 (seats)
+  // Wave 2 (evening): last train tonight from ODPT timetables, adjusted for live delays.
+  lastTrain: new LastTrainService({ consumerKey: cfg.odptConsumerKey, statuses: async () => (await aggregator.getAll()).lines }),
 });
+// Wave 2 (risk): GET /v1/risk/:line (weather and quake suspension risk), fit + conformal tracking in the background.
+const { registerRiskRoutes, startRisk } = await import("./risk/index.js");
+registerRiskRoutes(app, { risk: startRisk({ history: storage.history, kv: storage.kv, trainDays: cfg.mlTrainDays }).risk, now: () => new Date(), adminToken: cfg.adminToken });
+
+// Wave 2 (positions): ODPT train positions → train_positions, GET /v1/positions/:line, early trouble detection
+// (GET /v1/anomalies/:line, silent push). POSITIONS_INTERVAL_MS=0 stops polling (positions are then fetched on demand).
+const { buildPositions } = await import("./services.js");
+const { registerPositionRoutes } = await import("./positions/routes.js");
+const { positions, anomalies } = buildPositions(cfg, { aggregator, reports: storage.reports, kv: storage.kv, scheduler });
+recorder.addPositionSource(positions);
+registerPositionRoutes(app, { positions, anomalies });
+void anomalies.init().then(() => positions.start());
 
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {
   console.log(

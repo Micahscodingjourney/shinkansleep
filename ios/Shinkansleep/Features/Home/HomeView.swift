@@ -74,6 +74,13 @@ struct HomeView: View {
                 // Wave 1 (decide): "Will you make it?" odds and choices; hidden when all clear.
                 DecisionCardView()
 
+                // Wave 2 (risk): night-before weather/quake suspension risk; hidden unless medium or high.
+                RiskCardView()
+                // Wave 2 (evening): "Last train tonight 23:41, leave by 23:20" from 21:00; hidden otherwise.
+                EveningCardView()
+                // Wave 2 (networkui): unofficial early-trouble signal for a watched line (never moves an alarm).
+                UnofficialSignalCard()
+
                 MorningCards()
 
                 SleepBankCard { collectionTab = .sleep }
@@ -81,6 +88,9 @@ struct HomeView: View {
                 LiveCards(reportLine: reportLine) { line in
                     experience.reportRequest = line
                 }
+
+                // Wave 2 (seats): "Got a seat / Standing" one tap after the ride.
+                SeatReportCard()
 
                 plansSection
             }

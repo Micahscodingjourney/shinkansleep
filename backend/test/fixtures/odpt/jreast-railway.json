@@ -1,0 +1,16 @@
+[
+  {
+    "@type": "odpt:Railway",
+    "owl:sameAs": "odpt.Railway:JR-East.KeihinTohokuNegishi",
+    "odpt:operator": "odpt.Operator:JR-East",
+    "odpt:ascendingRailDirection": "odpt.RailDirection:Southbound",
+    "odpt:descendingRailDirection": "odpt.RailDirection:Northbound",
+    "odpt:stationOrder": [
+      { "odpt:index": 21, "odpt:station": "odpt.Station:JR-East.KeihinTohokuNegishi.Shinagawa" },
+      { "odpt:index": 22, "odpt:station": "odpt.Station:JR-East.KeihinTohokuNegishi.Oimachi" },
+      { "odpt:index": 23, "odpt:station": "odpt.Station:JR-East.KeihinTohokuNegishi.Omori" },
+      { "odpt:index": 24, "odpt:station": "odpt.Station:JR-East.KeihinTohokuNegishi.Kamata" },
+      { "odpt:index": 25, "odpt:station": "odpt.Station:JR-East.KeihinTohokuNegishi.Kawasaki" }
+    ]
+  }
+]

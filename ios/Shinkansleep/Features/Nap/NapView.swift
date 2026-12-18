@@ -334,7 +334,7 @@ private struct NapLiveView: View {
         case .aheadOfSchedule(let minutes):
             (String(localized: "Running \(minutes) min ahead"), Theme.green, "hare.fill")
         case .confirmedDelay(let minutes):
-            (String(localized: "\(minutes) min delay on \(line.englishName)"), Theme.amber, "clock.badge.exclamationmark.fill")
+            (String(localized: "\(minutes) min delay on \(line.localizedName)"), Theme.amber, "clock.badge.exclamationmark.fill")
         case .unconfirmedLag(let minutes):
             (String(localized: "Train looks \(minutes) min slow, alarm kept early"), Theme.amber, "tortoise.fill")
         case .arrived:

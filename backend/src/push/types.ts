@@ -2,7 +2,11 @@ import type { LineId, LineStatusKind } from "../types.js";
 
 export interface PushPayload {
   aps: { "content-available": 1 };
-  shinkansleep: { line: LineId; kind: LineStatusKind; delayMinutes: number | null };
+  shinkansleep: {
+    line: LineId; kind: LineStatusKind; delayMinutes: number | null;
+    // Wave 2 (positions): set on an unofficial early-trouble wake-up; kind/delayMinutes stay the official status.
+    signal?: { kind: "stalled" | "gap"; p: number };
+  };
 }
 
 export interface PushResult {

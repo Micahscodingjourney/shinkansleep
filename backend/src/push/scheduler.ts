@@ -125,6 +125,33 @@ export class PushScheduler {
     return sent;
   }
 
+  // Wave 2 (positions): silent push when an unofficial early-trouble signal starts on a line (src/anomaly/).
+  // Informational: the payload carries the official status unchanged plus `signal`, so the app refreshes and
+  // shows the card; nothing moves an alarm on it. Devices whose plan on the line is between `windowMs` before
+  // and `pruneAfterMs` after its normal wake time are woken. Returns the number sent.
+  async pushSignal(line: LineId, signal: { kind: "stalled" | "gap"; p: number }): Promise<number> {
+    const now = this.now().getTime();
+    const tokens = (await this.store.list())
+      .filter((d) => d.plans.some((p) => p.line === line && Date.parse(p.normalWakeAt) - now <= this.windowMs && now - Date.parse(p.normalWakeAt) <= this.pruneAfterMs))
+      .map((d) => d.apnsToken);
+    if (!tokens.length) return 0;
+    const status = (await this.aggregator.getAll()).lines.find((s) => s.line === line);
+    if (!status) return 0;
+    let sent = 0;
+    for (const token of tokens) {
+      const payload = silentPayload(line, status.kind, status.delayMinutes);
+      payload.shinkansleep.signal = signal;
+      const res = await this.pusher.send(token, payload);
+      if (res.ok) sent++;
+      else if (res.unregistered) {
+        await this.store.remove(token);
+        this.forget(token);
+      }
+    }
+    if (sent) this.logger.log(`[push] ${line}: early-trouble signal sent to ${sent} device(s)`);
+    return sent;
+  }
+
   private forget(token: string): void {
     for (const k of this.lastSent.keys()) if (k.startsWith(`${token}|`)) this.lastSent.delete(k);
   }

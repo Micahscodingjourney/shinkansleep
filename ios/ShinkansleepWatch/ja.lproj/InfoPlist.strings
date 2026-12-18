@@ -1,0 +1,4 @@
+/* Japanese usage descriptions for the watch app (Info.plist keys). */
+"NSHealthShareUsageDescription" = "手首で起こす機能は、起床ウインドウのあいだ心拍数と睡眠を読み取り、眠りが浅いときに振動で起こします。データはお使いのデバイスの中だけで扱います。";
+"NSHealthUpdateUsageDescription" = "ShinkansleepはAppleヘルスケアに書き込みません。手首で起こす機能は、起床ウインドウのあいだ心拍数と睡眠を読み取るだけです。";
+"NSMotionUsageDescription" = "手首で起こす機能は、起床ウインドウのあいだApple Watchのモーションセンサーを使い、眠りが浅いタイミングを見つけます。";

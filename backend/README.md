@@ -43,6 +43,8 @@ curl localhost:8787/v1/status/tohoku
 | `SUPPORT_EMAIL` | — | Contact address shown on `/privacy` and `/support` (the App Store listing links there) |
 | `DATABASE_URL` | – | Postgres connection string (e.g. Neon/Supabase free tier, include `?sslmode=require`). Enables durable delay history + crowd reports; migrations run at startup. If unset or unreachable the server logs it and keeps history in memory. |
 | `HISTORY_INTERVAL_MS` | `300000` | Delay-history recorder pass interval (min `60000`) |
+| `POSITIONS_INTERVAL_MS` | `60000` | ODPT train-position poll for the early trouble detector (min `20000`; `0` = no polling, `/v1/positions` still fetches on demand) |
+| `POSITIONS_RETENTION_DAYS` | `7` | Days of `train_positions` kept in Postgres (pruned hourly; 1-90) |
 | `HISTORY_LINE_HEARTBEAT_MS` | `0` | `0`: store all 49 lines every pass. Set e.g. `3600000` to store line rows only on change plus an hourly heartbeat (saves database space) |
 | `HISTORY_FILE` | – | Without a database: also append history to this JSONL file and reload it on start (dev only; Render's disk is ephemeral). Unset → memory only (bounded ring buffer, 50 000 rows per table). |
 | `HISTORY_EXPORT_TOKEN` | – | Bearer token (at least 32 characters) for `GET /v1/history/export` (NDJSON for model training). Unset → the endpoint answers 404. |
@@ -52,6 +54,7 @@ curl localhost:8787/v1/status/tohoku
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` | Model for the analyst. Opus/Sonnet/Fable models get the server-side refusal fallback. |
 | `AI_MAX_CALLS_PER_HOUR` | `30` | Claude analyses per hour across all lines (token bucket); `0` disables Claude calls. |
 | `ML_TRAIN_DAYS` | `120` | Days of history per nightly retrain (14-366). Training is bounded to 60 000 rows. |
+| `OPEN_METEO_API_KEY` | – | Wave 2 (risk): commercial Open-Meteo key. Set → the suspension-risk forecasts (`/v1/risk`) use `customer-api.open-meteo.com`; unset → the free, non-commercial `api.open-meteo.com`. See docs/API.md, licences. |
 
 If any of `APNS_KEY_ID`/`APNS_TEAM_ID`/`APNS_KEY_P8` is missing the server uses the
 **DryRunPusher**, which logs pushes instead of sending them.

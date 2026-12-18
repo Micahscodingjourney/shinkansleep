@@ -1,0 +1,57 @@
+[
+  {
+    "_id": "6762a1f0c0ffee0000000003",
+    "code": 551,
+    "id": "6762a1f0c0ffee0000000003",
+    "time": "2026/12/18 05:16:02.100",
+    "issue": { "correct": "None", "source": "気象庁", "time": "2026/12/18 05:15:00", "type": "DetailScale" },
+    "earthquake": {
+      "domesticTsunami": "None",
+      "foreignTsunami": "Unknown",
+      "hypocenter": { "depth": 60, "latitude": 35.6, "longitude": 140.1, "magnitude": 5.1, "name": "千葉県北西部" },
+      "maxScale": 45,
+      "time": "2026/12/18 05:12:00"
+    },
+    "points": [
+      { "addr": "千葉中央区", "isArea": false, "pref": "千葉県", "scale": 45 },
+      { "addr": "東京江東区", "isArea": false, "pref": "東京都", "scale": 40 },
+      { "addr": "川崎川崎区", "isArea": false, "pref": "神奈川県", "scale": 30 },
+      { "addr": "さいたま浦和区", "isArea": false, "pref": "埼玉県", "scale": 30 }
+    ]
+  },
+  {
+    "_id": "6762a1f0c0ffee0000000002",
+    "code": 551,
+    "id": "6762a1f0c0ffee0000000002",
+    "time": "2026/12/18 05:13:40.500",
+    "issue": { "correct": "None", "source": "気象庁", "time": "2026/12/18 05:13:00", "type": "ScalePrompt" },
+    "earthquake": {
+      "domesticTsunami": "Checking",
+      "foreignTsunami": "Unknown",
+      "hypocenter": { "depth": -1, "latitude": -200, "longitude": -200, "magnitude": -1, "name": "" },
+      "maxScale": 45,
+      "time": "2026/12/18 05:12:00"
+    },
+    "points": [
+      { "addr": "千葉県北西部", "isArea": true, "pref": "千葉県", "scale": 45 },
+      { "addr": "東京都２３区", "isArea": true, "pref": "東京都", "scale": 40 }
+    ]
+  },
+  {
+    "_id": "6762a1f0c0ffee0000000001",
+    "code": 551,
+    "id": "6762a1f0c0ffee0000000001",
+    "time": "2026/12/17 23:02:10.000",
+    "issue": { "correct": "None", "source": "気象庁", "time": "2026/12/17 23:01:00", "type": "DetailScale" },
+    "earthquake": {
+      "domesticTsunami": "None",
+      "foreignTsunami": "Unknown",
+      "hypocenter": { "depth": 10, "latitude": 37.4, "longitude": 137.2, "magnitude": 4.2, "name": "石川県能登地方" },
+      "maxScale": 30,
+      "time": "2026/12/17 22:58:00"
+    },
+    "points": [ { "addr": "輪島市", "isArea": false, "pref": "石川県", "scale": 30 } ]
+  },
+  { "code": 551, "time": "garbage", "earthquake": { "time": "not a time" } },
+  "not an object"
+]

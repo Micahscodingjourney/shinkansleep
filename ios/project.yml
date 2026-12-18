@@ -208,6 +208,8 @@ targets:
       - path: Shinkansleep/Animations/LiveryStyle.swift
       - path: Shinkansleep/Animations/ShinkansenView.swift
       - path: Shinkansleep/Animations/SplitFlapDisplay.swift
+      # Wave 2 (jp): Japanese strings for the watch app.
+      - path: Shinkansleep/Resources/Localizable.xcstrings
     dependencies:
       # Complications and Smart Stack widgets. Embedded in the watch app's PlugIns/.
       - target: ShinkansleepWatchWidgets
@@ -262,6 +264,8 @@ targets:
           - ShinkansleepWatchWidgets.entitlements
       - path: Shinkansleep/Core
       - path: Shinkansleep/Shared/SharedSnapshotStore.swift
+      # Wave 2 (jp): Japanese strings for the complications.
+      - path: Shinkansleep/Resources/Localizable.xcstrings
     dependencies:
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework

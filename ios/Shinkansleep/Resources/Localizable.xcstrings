@@ -11,12 +11,32 @@
         }
       }
     },
+    "%@ from %@ at %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ %3$@発 %1$@"
+          }
+        }
+      }
+    },
     "%@ is suspended — alarm stays at your normal time. Check your route.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%@は運転見合わせ中です。アラームはいつもの時刻のままです。経路を確認してください。"
+          }
+        }
+      }
+    },
+    "%@ on time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "間に合う確率 %@"
           }
         }
       }
@@ -31,12 +51,32 @@
         }
       }
     },
+    "%@ picked": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を選択しました"
+          }
+        }
+      }
+    },
     "%@, %lld minutes": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@、%2$lld分"
+          }
+        }
+      }
+    },
+    "%@, not on Japanese public holidays.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@（祝日を除く）"
           }
         }
       }
@@ -61,12 +101,42 @@
         }
       }
     },
+    "%lld away": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと%lld駅"
+          }
+        }
+      }
+    },
+    "%lld h %lld min until you need to leave": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出発まであと%1$lld時間%2$lld分"
+          }
+        }
+      }
+    },
     "%lld min": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld分"
+          }
+        }
+      }
+    },
+    "%lld min delay on %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@で%1$lld分の遅れ"
           }
         }
       }
@@ -81,6 +151,76 @@
         }
       }
     },
+    "%lld min until you need to leave": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出発まであと%lld分"
+          }
+        }
+      }
+    },
+    "%lld min walk to %@. Times from the official timetable, adjusted for live delays.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@まで徒歩%1$lld分。時刻は公式の時刻表に、リアルタイムの遅れを反映しています。"
+          }
+        }
+      }
+    },
+    "%lld min 😴": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分 😴"
+          }
+        }
+      }
+    },
+    "%lld minutes": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分"
+          }
+        }
+      }
+    },
+    "%lld minutes late": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分遅れ"
+          }
+        }
+      }
+    },
+    "%lld percent chance of suspension": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運転見合わせの確率 %lldパーセント"
+          }
+        }
+      }
+    },
+    "%lld percent of the way": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldパーセント進みました"
+          }
+        }
+      }
+    },
     "%lld percent to wake-up": {
       "localizations": {
         "ja": {
@@ -91,12 +231,32 @@
         }
       }
     },
+    "%lld stops on the way": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "途中停車%lld駅"
+          }
+        }
+      }
+    },
     "%lld trains": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld本"
+          }
+        }
+      }
+    },
+    "%lld trains here": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここに列車%lld本"
           }
         }
       }
@@ -121,6 +281,16 @@
         }
       }
     },
+    "+%lld sleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld分睡眠"
+          }
+        }
+      }
+    },
     "+20 min sleep 😴": {
       "localizations": {
         "ja": {
@@ -141,6 +311,26 @@
         }
       }
     },
+    "1 minute late": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1分遅れ"
+          }
+        }
+      }
+    },
+    "1 train here": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここに列車1本"
+          }
+        }
+      }
+    },
     "10-Hour Sleep Bank": {
       "localizations": {
         "ja": {
@@ -151,12 +341,32 @@
         }
       }
     },
+    "ALARM": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラーム"
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "このアプリについて"
+          }
+        }
+      }
+    },
+    "Add a change of train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗り換えを追加"
           }
         }
       }
@@ -181,6 +391,36 @@
         }
       }
     },
+    "Add the station you get on at.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗車駅を入力してください。"
+          }
+        }
+      }
+    },
+    "Add where you get on and where you're going.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗車駅と行き先を入力してください。"
+          }
+        }
+      }
+    },
+    "Add where you're going to save this train.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存するには行き先を入力してください。"
+          }
+        }
+      }
+    },
     "Add your train (Shinkansen, JR or subway) and we'll wake you at the right time — a little later when it's running late.": {
       "localizations": {
         "ja": {
@@ -197,6 +437,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "電車を登録して、遅れた朝はもう少し眠りましょう。"
+          }
+        }
+      }
+    },
+    "Add your train in Shinkansleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepで列車を追加"
+          }
+        }
+      }
+    },
+    "Add your train on iPhone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneで列車を追加してください。"
+          }
+        }
+      }
+    },
+    "Add your train on your iPhone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneで列車を追加してください。"
+          }
+        }
+      }
+    },
+    "Alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラーム"
+          }
+        }
+      }
+    },
+    "Alarm %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラーム %@"
+          }
+        }
+      }
+    },
+    "Alarm ID": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームID"
           }
         }
       }
@@ -231,6 +531,16 @@
         }
       }
     },
+    "Alarm set to %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームを%@にしました。"
+          }
+        }
+      }
+    },
     "Alarm sound": {
       "localizations": {
         "ja": {
@@ -261,12 +571,32 @@
         }
       }
     },
+    "All trains (%lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての列車（%lld）"
+          }
+        }
+      }
+    },
     "Allow": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "許可"
+          }
+        }
+      }
+    },
+    "Allow Shinkansleep to set alarms in Settings to take a nap.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひと眠りするには、設定でShinkansleepのアラームを許可してください。"
           }
         }
       }
@@ -311,6 +641,16 @@
         }
       }
     },
+    "Almost at %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まもなく%@"
+          }
+        }
+      }
+    },
     "Always": {
       "localizations": {
         "ja": {
@@ -347,6 +687,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple Watch"
+          }
+        }
+      }
+    },
+    "Arrive": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到着"
+          }
+        }
+      }
+    },
+    "Arrive by": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到着時刻を指定"
+          }
+        }
+      }
+    },
+    "Arrived": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到着しました"
+          }
+        }
+      }
+    },
+    "Arrives %@ · %lld min late": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@着 · %lld分遅れ"
+          }
+        }
+      }
+    },
+    "Arrives at %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@着"
+          }
+        }
+      }
+    },
+    "Arriving": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まもなく到着"
           }
         }
       }
@@ -391,12 +791,42 @@
         }
       }
     },
+    "Ask about your train or alarm. Changes need your confirmation.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車やアラームについて質問します。変更には確認が必要です。"
+          }
+        }
+      }
+    },
+    "Asks before moving your alarm earlier": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームを早める前に確認します"
+          }
+        }
+      }
+    },
     "Asks for permission": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "許可を求めます"
+          }
+        }
+      }
+    },
+    "At a station": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停車中"
           }
         }
       }
@@ -441,6 +871,16 @@
         }
       }
     },
+    "Back to %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@へ戻る"
+          }
+        }
+      }
+    },
     "Backend URL": {
       "localizations": {
         "ja": {
@@ -477,6 +917,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "睡眠を10時間貯めよう。"
+          }
+        }
+      }
+    },
+    "Be on the platform by %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@までにホームへ"
+          }
+        }
+      }
+    },
+    "Bedside": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ベッドサイド"
           }
         }
       }
@@ -561,12 +1021,32 @@
         }
       }
     },
+    "Calm interface": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "落ち着いた表示"
+          }
+        }
+      }
+    },
     "Can't reach the delay server — alarms stay at your normal time.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "遅延サーバーに接続できません。アラームはいつもの時刻のままです。"
+          }
+        }
+      }
+    },
+    "Can't reach the train map right now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いま列車マップにつながりません"
           }
         }
       }
@@ -581,12 +1061,32 @@
         }
       }
     },
+    "Car": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "号車"
+          }
+        }
+      }
+    },
     "Car %lld": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld号車"
+          }
+        }
+      }
+    },
+    "Car choice": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "車両の選び方"
           }
         }
       }
@@ -607,6 +1107,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "ひとつのプランで、一度も乗り遅れずに20回乗ろう。"
+          }
+        }
+      }
+    },
+    "Change %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗り換え%lld"
+          }
+        }
+      }
+    },
+    "Change at": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗換駅"
+          }
+        }
+      }
+    },
+    "Change at, e.g. Tokyo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗換駅（例: 東京）"
+          }
+        }
+      }
+    },
+    "Changes and arrival": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗り換えと到着"
           }
         }
       }
@@ -751,6 +1291,36 @@
         }
       }
     },
+    "Couldn't send the report.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "報告を送れませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn't set the nap alarm.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひと眠りのアラームを設定できませんでした。"
+          }
+        }
+      }
+    },
+    "Cruising": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "走行中"
+          }
+        }
+      }
+    },
     "Current streak": {
       "localizations": {
         "ja": {
@@ -771,12 +1341,32 @@
         }
       }
     },
+    "DEPARTS": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発車"
+          }
+        }
+      }
+    },
     "Day": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "昼"
+          }
+        }
+      }
+    },
+    "Delay": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅れ"
           }
         }
       }
@@ -847,6 +1437,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "遅延"
+          }
+        }
+      }
+    },
+    "Delays mean the later train may miss its connection. Take the %@ from %@: leave by %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅れのため、後の電車では乗り継げないかもしれません。%2$@ %1$@発に乗れるよう、%3$@までに出発してください。"
+          }
+        }
+      }
+    },
+    "Delays moved your last connection earlier (it was %@).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遅れのため、乗り継げる最終が早まりました（もとは%@）。"
           }
         }
       }
@@ -941,6 +1551,16 @@
         }
       }
     },
+    "Departure station, e.g. Sendai": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗車駅（例: 仙台）"
+          }
+        }
+      }
+    },
     "Detector": {
       "localizations": {
         "ja": {
@@ -991,6 +1611,16 @@
         }
       }
     },
+    "Each change of train needs a station and a line.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗り換えごとに駅と路線を入力してください。"
+          }
+        }
+      }
+    },
     "Each operator decides which delays get a certificate and how long it stays online. Save or screenshot it today.": {
       "localizations": {
         "ja": {
@@ -1027,6 +1657,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "編集"
+          }
+        }
+      }
+    },
+    "Edit train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車を編集"
+          }
+        }
+      }
+    },
+    "End nap": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひと眠りを終了"
+          }
+        }
+      }
+    },
+    "End the nap and cancel its alarm?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひと眠りを終了してアラームを取り消しますか？"
+          }
+        }
+      }
+    },
+    "Evening plans never set a wake-up alarm. From 21:00 we watch tonight's last train from your station to where you're going, with live delays, and tell you when to leave. Wake-up and extra sleep below are not used.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜のプランでは起床アラームは鳴りません。21:00から、あなたの駅から行き先までの今夜の終電をリアルタイムの遅れとあわせて見守り、出発のタイミングをお知らせします。下の起床時刻と追加の睡眠は使いません。"
           }
         }
       }
@@ -1081,12 +1751,52 @@
         }
       }
     },
+    "Fast exit": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出口優先"
+          }
+        }
+      }
+    },
+    "Fetches the latest Shinkansen delay information and updates your alarm and widgets.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新幹線の最新の遅延情報を取得し、アラームとウィジェットを更新します。"
+          }
+        }
+      }
+    },
+    "Finding trains…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車を探しています…"
+          }
+        }
+      }
+    },
     "First Delay Nap": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "はじめての遅延ねぼう"
+          }
+        }
+      }
+    },
+    "First train ride": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の列車の乗車時間"
           }
         }
       }
@@ -1141,6 +1851,26 @@
         }
       }
     },
+    "From": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗車駅"
+          }
+        }
+      }
+    },
+    "From JMA warnings, Open-Meteo forecasts and P2P quake reports; not an official announcement. This card can only make your alarm earlier, never later.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "気象庁の警報、Open-Meteoの予報、P2P地震情報をもとにしています。公式発表ではありません。このカードはアラームを早めるだけで、遅らせることはありません。"
+          }
+        }
+      }
+    },
     "From bedtime to the platform: alarm, delay and when to leave, in a Live Activity and the Dynamic Island.": {
       "localizations": {
         "ja": {
@@ -1181,6 +1911,76 @@
         }
       }
     },
+    "Getting ready = from alarm to standing on the platform. Wake-up follows: departure minus getting ready.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身支度 = アラームからホームに立つまでの時間。起きる時刻は「発車時刻 − 身支度」で決まります。"
+          }
+        }
+      }
+    },
+    "Getting ready = from alarm to standing on the platform. You set your own wake-up time.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身支度 = アラームからホームに立つまでの時間。起きる時刻は自分で決めています。"
+          }
+        }
+      }
+    },
+    "Going to": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行き先"
+          }
+        }
+      }
+    },
+    "Going to, e.g. Tokyo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行き先（例: 東京）"
+          }
+        }
+      }
+    },
+    "Good morning": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おはようございます"
+          }
+        }
+      }
+    },
+    "Good morning! Almost at %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おはようございます！まもなく%@です。"
+          }
+        }
+      }
+    },
+    "Got a seat": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "座れた"
+          }
+        }
+      }
+    },
     "Groggy": {
       "localizations": {
         "ja": {
@@ -1197,6 +1997,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "港のあかり"
+          }
+        }
+      }
+    },
+    "Heading to the station": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駅へ移動中"
+          }
+        }
+      }
+    },
+    "Hear your train, alarm and day in a few sentences.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車、アラーム、今日の予定を短く読み上げます。"
+          }
+        }
+      }
+    },
+    "Here": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この駅"
+          }
+        }
+      }
+    },
+    "High chance the %@ line is suspended by %@ (gusts %lld m/s).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@までに%1$@が運転見合わせになる可能性が高いです（最大瞬間風速%3$lld m/s）。"
+          }
+        }
+      }
+    },
+    "High chance the %@ line is suspended by %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@までに%1$@が運転見合わせになる可能性が高いです。"
           }
         }
       }
@@ -1231,6 +2081,16 @@
         }
       }
     },
+    "How was the ride?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗ってみてどうでしたか？"
+          }
+        }
+      }
+    },
     "I'm late": {
       "localizations": {
         "ja": {
@@ -1247,6 +2107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ホームに着いた"
+          }
+        }
+      }
+    },
+    "I'm up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起きた"
           }
         }
       }
@@ -1301,6 +2171,26 @@
         }
       }
     },
+    "Is my Shinkansen running?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新幹線は動いてる？"
+          }
+        }
+      }
+    },
+    "It's your last train home tonight.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜の帰りの終電です。"
+          }
+        }
+      }
+    },
     "Its alarm is removed too.": {
       "localizations": {
         "ja": {
@@ -1311,12 +2201,62 @@
         }
       }
     },
+    "JR": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JR"
+          }
+        }
+      }
+    },
+    "JR Tokyo area": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JR東京近郊"
+          }
+        }
+      }
+    },
+    "Journey": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移動"
+          }
+        }
+      }
+    },
     "Journey on the Lock Screen": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "ロック画面に旅を表示"
+          }
+        }
+      }
+    },
+    "Keep Shinkansleep calm during Sleep Focus. Your alarm still rings.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠集中モード中はShinkansleepを控えめにします。アラームはいつもどおり鳴ります。"
+          }
+        }
+      }
+    },
+    "Keeps your iPhone's motion sensor listening while you sleep, so plug in if the ride is long. Your motion data stays on this iPhone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "眠っているあいだもiPhoneのモーションセンサーを使い続けます。長い乗車なら充電しておきましょう。モーションデータはこのiPhoneの外に出ません。"
           }
         }
       }
@@ -1341,6 +2281,16 @@
         }
       }
     },
+    "Kind of trip": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランの種類"
+          }
+        }
+      }
+    },
     "Kitsune Red": {
       "localizations": {
         "ja": {
@@ -1361,12 +2311,52 @@
         }
       }
     },
+    "Last train home": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終電で帰宅"
+          }
+        }
+      }
+    },
+    "Last train tonight %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜の終電は%@"
+          }
+        }
+      }
+    },
+    "Last train tonight %@, leave by %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜の終電は%1$@、%2$@までに出発"
+          }
+        }
+      }
+    },
     "Last update": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "最終更新"
+          }
+        }
+      }
+    },
+    "Last update %@ · open the app to refresh": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最終更新 %@ · アプリを開いて更新"
           }
         }
       }
@@ -1387,6 +2377,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld晩分を学習済み"
+          }
+        }
+      }
+    },
+    "Leave %lld min earlier?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分早く出発しますか？"
+          }
+        }
+      }
+    },
+    "Leave by %@ to catch it at %@ and get home to %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@までに出発すれば、%2$@から%3$@まで帰れます。"
+          }
+        }
+      }
+    },
+    "Leave earlier?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早めに出発しますか？"
+          }
+        }
+      }
+    },
+    "Leave home": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "家を出る"
+          }
+        }
+      }
+    },
+    "Leave now for the %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今すぐ出発して%@発へ"
+          }
+        }
+      }
+    },
+    "Leave now for the %@ from %@, your last train to %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今すぐ出発を。%2$@ %1$@発が%3$@までの終電です。"
           }
         }
       }
@@ -1421,6 +2471,26 @@
         }
       }
     },
+    "Line board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運行状況ボード"
+          }
+        }
+      }
+    },
+    "Line map": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路線マップ"
+          }
+        }
+      }
+    },
     "Line status": {
       "localizations": {
         "ja": {
@@ -1437,6 +2507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "運転見合わせ中です。"
+          }
+        }
+      }
+    },
+    "Live": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブ"
           }
         }
       }
@@ -1461,6 +2541,36 @@
         }
       }
     },
+    "Live map": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブマップ"
+          }
+        }
+      }
+    },
+    "Live map of the %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のライブマップ"
+          }
+        }
+      }
+    },
+    "Live positions aren't available for this line yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この路線のリアルタイム位置はまだ見られません"
+          }
+        }
+      }
+    },
     "Live status": {
       "localizations": {
         "ja": {
@@ -1471,12 +2581,32 @@
         }
       }
     },
+    "Live status of your train lines and your next alarm.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路線の運行状況と次のアラーム。"
+          }
+        }
+      }
+    },
     "Loading": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "読み込み中"
+          }
+        }
+      }
+    },
+    "Loading train positions": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車の位置を読み込み中"
           }
         }
       }
@@ -1591,6 +2721,16 @@
         }
       }
     },
+    "Morning alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝のアラーム"
+          }
+        }
+      }
+    },
     "Morning briefing": {
       "localizations": {
         "ja": {
@@ -1607,6 +2747,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "朝の移動"
+          }
+        }
+      }
+    },
+    "Morning or evening": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝・夜"
+          }
+        }
+      }
+    },
+    "Morning plans wake you before your train, a little later when it runs late.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝のプランは電車の前に起こします。遅れているときは少し遅めに。"
           }
         }
       }
@@ -1691,6 +2851,46 @@
         }
       }
     },
+    "Name (optional)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前（任意）"
+          }
+        }
+      }
+    },
+    "Nap until %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@までひと眠り"
+          }
+        }
+      }
+    },
+    "Napping to %@ · %lld stops left": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@までひと眠り · 残り%lld駅"
+          }
+        }
+      }
+    },
+    "Need to be there": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "着いていたい時刻"
+          }
+        }
+      }
+    },
     "Needs %lld nights of sleep stages from Apple Watch in Health.": {
       "localizations": {
         "ja": {
@@ -1721,6 +2921,16 @@
         }
       }
     },
+    "New train": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい列車"
+          }
+        }
+      }
+    },
     "Next": {
       "localizations": {
         "ja": {
@@ -1741,12 +2951,42 @@
         }
       }
     },
+    "Next stop": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の駅"
+          }
+        }
+      }
+    },
     "Next year": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "次の年"
+          }
+        }
+      }
+    },
+    "Next: %@ · arrives %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次は%@ · %@着"
+          }
+        }
+      }
+    },
+    "Nice nap spot! Thanks, your report helps tomorrow's odds.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いい仮眠スポットですね！報告ありがとう。明日の確率に役立てます。"
           }
         }
       }
@@ -1767,6 +3007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "学習した夜"
+          }
+        }
+      }
+    },
+    "No alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームなし"
           }
         }
       }
@@ -1811,6 +3061,16 @@
         }
       }
     },
+    "No motion sensor: the alarm follows the timetable and live delays.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モーションセンサーなし: アラームは時刻表と運行情報に合わせます。"
+          }
+        }
+      }
+    },
     "No paired Apple Watch found.": {
       "localizations": {
         "ja": {
@@ -1841,12 +3101,42 @@
         }
       }
     },
+    "No train home tonight": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜は帰りの電車がありません"
+          }
+        }
+      }
+    },
+    "No trains on the line right now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いまこの路線を走る列車はありません"
+          }
+        }
+      }
+    },
     "No trains yet": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "まだ列車がありません"
+          }
+        }
+      }
+    },
+    "Non-stop": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノンストップ"
           }
         }
       }
@@ -1897,6 +3187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "未許可"
+          }
+        }
+      }
+    },
+    "Not an official announcement": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公式発表ではありません"
           }
         }
       }
@@ -1971,6 +3271,16 @@
         }
       }
     },
+    "Not sure": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "わからない"
+          }
+        }
+      }
+    },
     "Notice": {
       "localizations": {
         "ja": {
@@ -2021,12 +3331,42 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "ON TIME": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "間に合う確率"
+          }
+        }
+      }
+    },
     "Off": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "オフ"
+          }
+        }
+      }
+    },
+    "Off %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はオフ"
           }
         }
       }
@@ -2071,6 +3411,16 @@
         }
       }
     },
+    "On board": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗車中"
+          }
+        }
+      }
+    },
     "On now": {
       "localizations": {
         "ja": {
@@ -2081,12 +3431,32 @@
         }
       }
     },
+    "On schedule": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予定どおり"
+          }
+        }
+      }
+    },
     "On the %@? Tell other riders.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%@に乗っていますか？ほかの乗客に教えてください。"
+          }
+        }
+      }
+    },
+    "On the platform": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームに到着"
           }
         }
       }
@@ -2111,12 +3481,42 @@
         }
       }
     },
+    "One tap makes tomorrow's seat odds better for everyone on this line.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ワンタップで、この路線のみんなの明日の座れる確率がもっと正確になります。"
+          }
+        }
+      }
+    },
     "Only on this iPhone. Your buddies don't see that you follow them.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "このiPhoneの中だけの機能です。フォローしていることは相手に伝わりません。"
+          }
+        }
+      }
+    },
+    "Open Shinkansleep": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepを開く"
+          }
+        }
+      }
+    },
+    "Open Shinkansleep on your iPhone to sync your alarm.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneでShinkansleepを開いてアラームを同期してください。"
           }
         }
       }
@@ -2131,12 +3531,42 @@
         }
       }
     },
+    "Open Shinkansleep to add your train.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepを開いて列車を追加してください。"
+          }
+        }
+      }
+    },
     "Open app": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "アプリを開く"
+          }
+        }
+      }
+    },
+    "Open train status": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運行状況を開く"
+          }
+        }
+      }
+    },
+    "Opens Shinkansleep on your line status.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepを開いて路線の運行状況を表示します。"
           }
         }
       }
@@ -2151,12 +3581,32 @@
         }
       }
     },
+    "Opens the live map of this line.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この路線のライブマップを開きます。"
+          }
+        }
+      }
+    },
     "Opens your Year in Sleep, badges and trains": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "睡眠ふりかえり、バッジ、列車コレクションを開きます"
+          }
+        }
+      }
+    },
+    "Optional. We use these to tell you the odds of making every change in time. Only your first train can move the alarm.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意です。すべての乗り換えに間に合う確率の計算に使います。アラームを動かすのは最初の列車だけです。"
           }
         }
       }
@@ -2181,6 +3631,26 @@
         }
       }
     },
+    "Other line": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの路線"
+          }
+        }
+      }
+    },
+    "Out of date": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "情報が古い"
+          }
+        }
+      }
+    },
     "Permissions": {
       "localizations": {
         "ja": {
@@ -2201,6 +3671,16 @@
         }
       }
     },
+    "Pick the line of the first train you board.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初に乗る列車の路線を選んでください。"
+          }
+        }
+      }
+    },
     "Pick your line, departure and normal wake-up. We'll handle the rest.": {
       "localizations": {
         "ja": {
@@ -2217,6 +3697,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "上で駅を選ぶと、路線を提案します。"
+          }
+        }
+      }
+    },
+    "Pick your stations above and we'll suggest the line, or pick the line of the first train you board.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上で駅を選ぶと路線を提案します。最初に乗る列車の路線を選んでもかまいません。"
+          }
+        }
+      }
+    },
+    "Pick your stop": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "降りる駅を選択"
           }
         }
       }
@@ -2251,6 +3751,16 @@
         }
       }
     },
+    "Play my morning briefing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝のブリーフィングを再生"
+          }
+        }
+      }
+    },
     "Play preview": {
       "localizations": {
         "ja": {
@@ -2281,6 +3791,16 @@
         }
       }
     },
+    "Positions come from operators' open data (ODPT) and refresh about every 30 seconds. Information only: your alarm follows the official status.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置は事業者のオープンデータ（ODPT）から取得し、約30秒ごとに更新します。参考情報です。アラームは公式の運行情報に従います。"
+          }
+        }
+      }
+    },
     "Pretend every train is %lld min late.": {
       "localizations": {
         "ja": {
@@ -2307,6 +3827,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "前の年"
+          }
+        }
+      }
+    },
+    "Private": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私鉄"
+          }
+        }
+      }
+    },
+    "Pulling away": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発車中"
+          }
+        }
+      }
+    },
+    "Question": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問"
+          }
+        }
+      }
+    },
+    "Quiet non-essential notifications": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重要でない通知を控える"
           }
         }
       }
@@ -2361,6 +3921,26 @@
         }
       }
     },
+    "Refresh": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        }
+      }
+    },
+    "Refresh train status": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運行状況を更新"
+          }
+        }
+      }
+    },
     "Refreshed": {
       "localizations": {
         "ja": {
@@ -2387,6 +3967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "登録済み"
+          }
+        }
+      }
+    },
+    "Remove change %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗り換え%lldを削除"
           }
         }
       }
@@ -2441,6 +4031,16 @@
         }
       }
     },
+    "Restored your alarm.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームを元に戻しました。"
+          }
+        }
+      }
+    },
     "Ride": {
       "localizations": {
         "ja": {
@@ -2461,12 +4061,42 @@
         }
       }
     },
+    "Riders' reports helped": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗客の報告を反映"
+          }
+        }
+      }
+    },
     "Ringing at %@ · +%lld min 😴": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%@に鳴ります · +%lld分 😴"
+          }
+        }
+      }
+    },
+    "Running %lld min ahead": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分早く走行中"
+          }
+        }
+      }
+    },
+    "Running about %lld min late": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約%lld分遅れています"
           }
         }
       }
@@ -2551,12 +4181,32 @@
         }
       }
     },
+    "Seat planner": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "座席プランナー"
+          }
+        }
+      }
+    },
     "Section": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "セクション"
+          }
+        }
+      }
+    },
+    "See the live map": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブマップを見る"
           }
         }
       }
@@ -2581,12 +4231,32 @@
         }
       }
     },
+    "Service": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種別"
+          }
+        }
+      }
+    },
     "Set": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "設定済み"
+          }
+        }
+      }
+    },
+    "Set alarm to %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームを%@にする"
           }
         }
       }
@@ -2617,6 +4287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "最初の列車を設定しよう"
+          }
+        }
+      }
+    },
+    "Sets a one-time wake time for your next alarm, never later than is safe for your train.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のアラームを一度だけ別の時刻にします。列車に間に合わなくなるほど遅くはしません。"
           }
         }
       }
@@ -2671,6 +4351,16 @@
         }
       }
     },
+    "Shinkansen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新幹線"
+          }
+        }
+      }
+    },
     "Shinkansleep": {
       "localizations": {
         "ja": {
@@ -2691,6 +4381,16 @@
         }
       }
     },
+    "Shinkansleep isn't ready yet.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shinkansleepの準備がまだできていません。"
+          }
+        }
+      }
+    },
     "Shinkansleep only ever moves your alarm *later* on a confirmed delay. No data, old data or a suspended line means your normal time.": {
       "localizations": {
         "ja": {
@@ -2707,6 +4407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shinkansleepは新幹線・JR・東京の地下鉄に合わせてアラームをセットします。遅れが確定するとアラームを遅らせますが、列車に間に合わなくなる時刻を過ぎることはありません。"
+          }
+        }
+      }
+    },
+    "Shinkansleep while sleeping": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠中のShinkansleep"
           }
         }
       }
@@ -2771,6 +4481,36 @@
         }
       }
     },
+    "Skip my next alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のアラームをスキップ"
+          }
+        }
+      }
+    },
+    "Skip public holidays": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "祝日は鳴らさない"
+          }
+        }
+      }
+    },
+    "Skips your next Shinkansleep alarm after you confirm.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認のあと、次のShinkansleepのアラームをスキップします。"
+          }
+        }
+      }
+    },
     "Sleep": {
       "localizations": {
         "ja": {
@@ -2827,6 +4567,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "雪の遅れでゆっくり眠って、それでも列車に乗ろう。"
+          }
+        }
+      }
+    },
+    "Sleep picks the car where you're most likely to get a seat. Fast exit picks the car that stops by the exit, even if you might stand. Seat odds come from station surveys and riders' reports.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「睡眠」は一番座りやすい車両を、「出口優先」は立つことになっても出口のそばに止まる車両を選びます。座れる確率は駅の調査と乗客の報告から出しています。"
+          }
+        }
+      }
+    },
+    "Sleeping": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠中"
+          }
+        }
+      }
+    },
+    "Slowing down": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "減速中"
           }
         }
       }
@@ -2971,12 +4741,52 @@
         }
       }
     },
+    "Some chance the %@ line is suspended by %@ (gusts %lld m/s).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@までに%1$@が運転見合わせになる可能性があります（最大瞬間風速%3$lld m/s）。"
+          }
+        }
+      }
+    },
+    "Some chance the %@ line is suspended by %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@までに%1$@が運転見合わせになる可能性があります。"
+          }
+        }
+      }
+    },
     "Spoken when you open the app after your alarm. Follows the silent switch.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "アラームの後にアプリを開くと読み上げます。消音スイッチに従います。"
+          }
+        }
+      }
+    },
+    "Spotted by our detector from live train positions (%@ confident). Your alarm follows the official status only.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアルタイムの列車位置から検知しました（確度%@）。アラームは公式の運行情報だけに従います。"
+          }
+        }
+      }
+    },
+    "Standing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立っていた"
           }
         }
       }
@@ -3041,12 +4851,42 @@
         }
       }
     },
+    "Stops at every station": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各駅に停車"
+          }
+        }
+      }
+    },
+    "Stops left": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残りの駅"
+          }
+        }
+      }
+    },
     "Style": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "スタイル"
+          }
+        }
+      }
+    },
+    "Subway": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地下鉄"
           }
         }
       }
@@ -3067,6 +4907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "運転見合わせ"
+          }
+        }
+      }
+    },
+    "Suspension risk": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運転見合わせのリスク"
           }
         }
       }
@@ -3121,6 +4971,46 @@
         }
       }
     },
+    "Thanks for the report. We'll steer you to a better car.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "報告ありがとうございます。もっと座りやすい車両をご案内します。"
+          }
+        }
+      }
+    },
+    "That change is no longer possible.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その変更はもうできません。"
+          }
+        }
+      }
+    },
+    "That was the last train tonight. Check a taxi or a night bus.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜の終電は終わりました。タクシーや深夜バスを確認してください。"
+          }
+        }
+      }
+    },
+    "The %@ has left": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@発は出発しました"
+          }
+        }
+      }
+    },
     "The Live Activity starts the night before, once the alarm is within 10 hours or after your bedtime. iOS ends Live Activities after 8 hours; opening the app starts a fresh one. Add the Line board and alarm widgets from your Home and Lock Screen, and the Next train control from Control Center or the Action button.": {
       "localizations": {
         "ja": {
@@ -3131,12 +5021,152 @@
         }
       }
     },
+    "The car you rode in": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗った車両"
+          }
+        }
+      }
+    },
+    "The forecast chance of a delay on your line (advice only).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の路線が遅れる確率の予測（参考情報）。"
+          }
+        }
+      }
+    },
+    "The last train has left, or a suspension leaves no way through. Check a taxi or a night bus.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終電が出たか、運転見合わせで帰れるルートがありません。タクシーや深夜バスを確認してください。"
+          }
+        }
+      }
+    },
+    "The latest status of your line or another train line.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の路線やほかの路線の最新の運行状況。"
+          }
+        }
+      }
+    },
+    "The other way round": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反対回り"
+          }
+        }
+      }
+    },
+    "The train already left": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでに発車している"
+          }
+        }
+      }
+    },
+    "The train is": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車の状態"
+          }
+        }
+      }
+    },
+    "These positions may be out of date. We'll keep trying.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置が古いかもしれません。更新を続けます。"
+          }
+        }
+      }
+    },
+    "This morning's journey": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今朝の移動"
+          }
+        }
+      }
+    },
+    "This way round": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こちら回り"
+          }
+        }
+      }
+    },
     "Ticket scan": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "きっぷの読み取り"
+          }
+        }
+      }
+    },
+    "Time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時刻"
+          }
+        }
+      }
+    },
+    "Time to change": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乗り換え時間"
+          }
+        }
+      }
+    },
+    "Time to head for the station 🚶": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駅に向かう時間です 🚶"
+          }
+        }
+      }
+    },
+    "Time to wake up, stretch and grab your bag.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起きて、伸びをして、荷物をまとめる時間です。"
           }
         }
       }
@@ -3171,6 +5201,36 @@
         }
       }
     },
+    "Toggle tomorrow's alarm": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明日のアラームを切り替え"
+          }
+        }
+      }
+    },
+    "Tokyo Metro & Toei": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "東京メトロ・都営"
+          }
+        }
+      }
+    },
+    "Tomorrow off": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明日はオフ"
+          }
+        }
+      }
+    },
     "Tomorrow's outlook": {
       "localizations": {
         "ja": {
@@ -3181,12 +5241,82 @@
         }
       }
     },
+    "Towards %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@方面"
+          }
+        }
+      }
+    },
     "Train": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "列車"
+          }
+        }
+      }
+    },
+    "Train %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車 %@"
+          }
+        }
+      }
+    },
+    "Train %lld percent of the way to %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@まで%1$lldパーセント進みました"
+          }
+        }
+      }
+    },
+    "Train departs": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発車"
+          }
+        }
+      }
+    },
+    "Train looks %lld min slow, alarm kept early": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車が%lld分遅れているようですが、アラームは早めのままです"
+          }
+        }
+      }
+    },
+    "Train nap": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電車でひと眠り"
+          }
+        }
+      }
+    },
+    "Train nap, running": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電車でひと眠り（実行中）"
           }
         }
       }
@@ -3231,6 +5361,16 @@
         }
       }
     },
+    "Trains appear here as soon as the operator reports them.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "事業者から情報が届きしだい、ここに列車が表示されます。"
+          }
+        }
+      }
+    },
     "Turn alarm off": {
       "localizations": {
         "ja": {
@@ -3247,6 +5387,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "アラームをオンにする"
+          }
+        }
+      }
+    },
+    "Turn on if the train pulled out of %@ a moment ago.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@をついさっき発車した場合はオンにしてください。"
+          }
+        }
+      }
+    },
+    "Turns your next Shinkansleep alarm off for that day, or back on.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のShinkansleepのアラームをその日だけオフにするか、オンに戻します。"
           }
         }
       }
@@ -3287,6 +5447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "利用できません"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻す"
           }
         }
       }
@@ -3341,6 +5511,46 @@
         }
       }
     },
+    "Unofficial": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非公式"
+          }
+        }
+      }
+    },
+    "Unofficial: no train has passed for %lld min %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非公式：%2$@を%1$lld分間列車が通っていません"
+          }
+        }
+      }
+    },
+    "Unofficial: something looks unusual %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非公式：%@でいつもと違う動きがあります"
+          }
+        }
+      }
+    },
+    "Unofficial: trains haven't moved for %lld min %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非公式：%2$@で列車が%1$lld分動いていません"
+          }
+        }
+      }
+    },
     "Unreachable": {
       "localizations": {
         "ja": {
@@ -3367,6 +5577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "現在地で自宅を更新"
+          }
+        }
+      }
+    },
+    "Updated %@ ago": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@前に更新"
           }
         }
       }
@@ -3481,12 +5701,92 @@
         }
       }
     },
+    "Waiting between stations": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駅間で停車中"
+          }
+        }
+      }
+    },
+    "Waiting between stations · arrives %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駅間で停車中 · %@着"
+          }
+        }
+      }
+    },
+    "Wake %lld min before departure": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発車の%lld分前に起きる"
+          }
+        }
+      }
+    },
+    "Wake me %lld min before": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分前に起こす"
+          }
+        }
+      }
+    },
+    "Wake me at %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に起こして"
+          }
+        }
+      }
+    },
+    "Wake me at a different time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の時刻に起こして"
+          }
+        }
+      }
+    },
+    "Wake me for": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "降りる駅"
+          }
+        }
+      }
+    },
     "Wake on my wrist": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "手首で起こす"
+          }
+        }
+      }
+    },
+    "Wake up! %@ in %lld min": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起きて！あと%2$lld分で%1$@です"
           }
         }
       }
@@ -3531,6 +5831,26 @@
         }
       }
     },
+    "Waking soon": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まもなく起床"
+          }
+        }
+      }
+    },
+    "Walk to the station": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駅まで徒歩"
+          }
+        }
+      }
+    },
     "We only move your alarm later on a confirmed delay of 10 min or more, and never past the time you'd need to still catch it.": {
       "localizations": {
         "ja": {
@@ -3547,6 +5867,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "あなたの路線を見守ります。列車カードをスワイプすると、ちょっとしたお楽しみも。"
+          }
+        }
+      }
+    },
+    "We'll try again every 30 seconds while this screen is open.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この画面を開いている間、30秒ごとに再試行します。"
           }
         }
       }
@@ -3601,12 +5931,52 @@
         }
       }
     },
+    "When is my alarm?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームは何時？"
+          }
+        }
+      }
+    },
     "When it's late": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "遅れたとき"
+          }
+        }
+      }
+    },
+    "Which car?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何号車？"
+          }
+        }
+      }
+    },
+    "Which line?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの路線？"
+          }
+        }
+      }
+    },
+    "Which train?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの列車？"
           }
         }
       }
@@ -3631,12 +6001,72 @@
         }
       }
     },
+    "Will my train be late?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列車は遅れそう？"
+          }
+        }
+      }
+    },
+    "With %lld min to get ready you'd miss this train. Wake earlier or shorten prep.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身支度が%lld分だとこの列車に間に合いません。起きる時刻を早めるか、身支度の時間を短くしてください。"
+          }
+        }
+      }
+    },
     "Year in Sleep %@": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%@年の睡眠ふりかえり"
+          }
+        }
+      }
+    },
+    "Yokohama ⇄ Tokyo private lines": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横浜⇄東京の私鉄"
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなた"
+          }
+        }
+      }
+    },
+    "You can report again in %lld min.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと%lld分でまた報告できます。"
+          }
+        }
+      }
+    },
+    "You can still see its stations. Your alarm follows the official status as always.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "駅の一覧は見られます。アラームはいつもどおり公式の運行情報に従います。"
           }
         }
       }
@@ -3701,6 +6131,16 @@
         }
       }
     },
+    "Your alarm already rings earlier.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アラームはすでにそれより早く鳴ります。"
+          }
+        }
+      }
+    },
     "Your alarm follows the official status only.": {
       "localizations": {
         "ja": {
@@ -3711,12 +6151,122 @@
         }
       }
     },
+    "Your alarm in calm night colours, for StandBy.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "落ち着いた夜の色でアラームを表示します。スタンバイ向け。"
+          }
+        }
+      }
+    },
+    "Your alarm rings at %@ this once. You can undo this.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今回だけ%@にアラームが鳴ります。あとで元に戻せます。"
+          }
+        }
+      }
+    },
     "Your home stays on this iPhone. Geofences need “Always” access to work while the app is closed.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "自宅の位置はこのiPhoneの中だけに保存されます。アプリを閉じている間もジオフェンスを使うには「常に」の許可が必要です。"
+          }
+        }
+      }
+    },
+    "Your last train changed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終電が変わりました"
+          }
+        }
+      }
+    },
+    "Your lines and alarm show up here.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路線とアラームがここに表示されます。"
+          }
+        }
+      }
+    },
+    "Your morning alarm is not changed by a nap.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝のアラームはひと眠りの影響を受けません。"
+          }
+        }
+      }
+    },
+    "Your nap alarm rings in a minute.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1分後にひと眠りのアラームが鳴ります。"
+          }
+        }
+      }
+    },
+    "Your next Shinkansleep alarm and your line's status.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のShinkansleepのアラームと路線の運行状況。"
+          }
+        }
+      }
+    },
+    "Your next alarm and why it rings then.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のアラームと、その時刻に鳴る理由。"
+          }
+        }
+      }
+    },
+    "Your next departure and its delay. Opens Shinkansleep.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の発車時刻と遅れ。Shinkansleepを開きます。"
+          }
+        }
+      }
+    },
+    "Your next train is ^[%lld station](inflect: true) away": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の電車はあと%lld駅です"
+          }
+        }
+      }
+    },
+    "Your next train is at your station": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の電車はあなたの駅にいます"
           }
         }
       }
@@ -3741,12 +6291,42 @@
         }
       }
     },
+    "Your train is ^[%lld station](inflect: true) away": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電車はあと%lld駅です"
+          }
+        }
+      }
+    },
+    "Your train is at your station": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電車があなたの駅に着いています"
+          }
+        }
+      }
+    },
     "Your train is late?\nSleep in. 😴": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "列車が遅れてる？\nもう少し眠ろう。😴"
+          }
+        }
+      }
+    },
+    "Your train leaves soon": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まもなく発車します"
           }
         }
       }
@@ -3771,12 +6351,132 @@
         }
       }
     },
+    "at %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に停車中"
+          }
+        }
+      }
+    },
+    "between %@ and %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@〜%2$@間"
+          }
+        }
+      }
+    },
+    "min to departure": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分後に発車"
+          }
+        }
+      }
+    },
+    "near %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@付近"
+          }
+        }
+      }
+    },
     "of extra sleep over %lld mornings": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld回の朝で増えた睡眠"
+          }
+        }
+      }
+    },
+    "on time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定刻"
+          }
+        }
+      }
+    },
+    "towards %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@方面"
+          }
+        }
+      }
+    },
+    "unofficial trouble signal nearby": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近くで非公式の異常シグナル"
+          }
+        }
+      }
+    },
+    "your next train, %lld stations away": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の電車、あと%lld駅"
+          }
+        }
+      }
+    },
+    "your next train, 1 station away": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の電車、あと1駅"
+          }
+        }
+      }
+    },
+    "your next train, at your station": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の電車、あなたの駅に停車中"
+          }
+        }
+      }
+    },
+    "your station": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの駅"
+          }
+        }
+      }
+    },
+    "· change to %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· %@へ乗り換え"
           }
         }
       }

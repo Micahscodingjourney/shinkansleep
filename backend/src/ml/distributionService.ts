@@ -21,6 +21,7 @@ import { EMPIRICAL_VERSION, EmpiricalPrior, loadOrBuildEmpirical } from "./empir
 import { MAX_GAP_MIN } from "./labels.js";
 import { HOUR_MS, MIN_MS } from "./time.js";
 import type { DelayForecast, HistoryReader } from "./types.js";
+import type { FoundationSource } from "./foundation/types.js"; // Wave 2 (forecast)
 
 /** `GET /v1/delay-distribution` body (docs/API.md; decoded by the app's DistributionStore). */
 export interface DelayDistributionResponse {
@@ -128,9 +129,25 @@ export class DelayDistributionService {
     this.prior = prior;
   }
 
+  // Wave 2 (forecast): commuter lines use the foundation-model forecast (ml/foundation) where it beat the empirical
+  // prior on the rolling backtest gate; get() still recalibrates it with ACI. Set by server.ts.
+  foundation: FoundationSource | null = null;
+  empiricalPrior(): EmpiricalPrior {
+    return this.prior;
+  }
+
   /** The forecast before conformal recalibration and live conditioning. */
   async base(line: LineId, at: Date): Promise<{ probs: number[]; source: "model" | "prior"; modelVersion: string }> {
     const empirical = this.prior.distribution(line, at);
+    if (!isShinkansenLine(line) && this.foundation) {
+      // Wave 2 (forecast)
+      try {
+        const f = this.foundation.bins(line, at, empirical);
+        if (f) return { probs: f.probs, source: "model", modelVersion: f.modelVersion };
+      } catch (err) {
+        this.deps.logger?.warn(`[ml] foundation forecast failed for ${line}, using the empirical prior: ${(err as Error)?.message ?? err}`);
+      }
+    }
     if (isShinkansenLine(line) && this.deps.predictor) {
       try {
         const f = await this.deps.predictor.forecast(line, at);

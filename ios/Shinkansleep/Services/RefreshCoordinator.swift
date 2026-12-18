@@ -174,7 +174,8 @@ final class RefreshCoordinator {
     /// Decides and (re)schedules alarms for every plan.
     private func applyPlans(now: Date) async {
         alarms.pruneFinished()
-        let enabled = planStore.enabledPlans
+        // Wave 2 (evening): evening plans never get a wake alarm (any old one is cancelled below).
+        let enabled = EveningPlanner.wakeAlarmPlans(planStore.enabledPlans)
         alarms.cancelAll(except: Set(enabled.map(\.id)))
 
         var newDecisions: [UUID: WakeDecision] = [:]

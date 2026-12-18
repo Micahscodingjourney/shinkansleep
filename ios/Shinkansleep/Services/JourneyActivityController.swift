@@ -74,7 +74,9 @@ final class JourneyActivityController {
         let odds = JourneyOddsMonitor.shared.liveOdds(for: input.plan.id,
                                                       onDayOf: WakePlanner.normalWake(for: input.decision),
                                                       now: now, calendar: calendar)
-        let state = Self.contentState(input: input, snapshot: snapshot, now: now, calendar: calendar, odds: odds)
+        var state = Self.contentState(input: input, snapshot: snapshot, now: now, calendar: calendar, odds: odds)
+        // Wave 2 (networkui): "N stations away" from live positions (information only; fails soft to nil).
+        state.stationsAway = await PositionsClient.shared.stationsAway(for: input.plan, phase: snapshot.phase, now: now)
 
         if now >= end {
             await JourneyActivityBridge.endAll(except: nil, final: state)
@@ -110,17 +112,17 @@ final class JourneyActivityController {
             : nil
         let nextText: String
         if let next = snapshot.nextMilestone {
-            nextText = "\(next.title) \(SmartWakeWindow.clock(next.at, calendar))"
+            nextText = "\(AppLanguage.localized(next.title)) \(SmartWakeWindow.clock(next.at, calendar))"
         } else {
-            nextText = "Arrived"
+            nextText = String(localized: "Arrived")
         }
         let platformHint: String?
         switch snapshot.phase {
         case .walkingToStation, .gettingReady:
             let platform = snapshot.milestones.first { $0.phase == .onPlatform }?.at
-            platformHint = platform.map { "Be on the platform by \(SmartWakeWindow.clock($0, calendar))" }
+            platformHint = platform.map { String(localized: "Be on the platform by \(SmartWakeWindow.clock($0, calendar))") }
         case .onPlatform:
-            platformHint = kind == .delayed && delay > 0 ? "Running about \(delay) min late" : "Your train leaves soon"
+            platformHint = kind == .delayed && delay > 0 ? String(localized: "Running about \(delay) min late") : String(localized: "Your train leaves soon")
         default:
             platformHint = input.status?.message
         }
