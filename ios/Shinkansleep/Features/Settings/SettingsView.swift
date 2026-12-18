@@ -67,6 +67,8 @@ struct SettingsView: View {
             // Wave 2 (seats): sleep vs fast-exit car choice.
             SeatSettingsSection()
             JapanTimeSettingsSection()
+            // Wave 3 (visitor): visitor mode, rail pass, English first, offline pack.
+            VisitorSettingsSection()
 
             Section {
                 Button {

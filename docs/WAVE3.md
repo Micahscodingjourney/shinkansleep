@@ -87,6 +87,17 @@ with Swift Testing. Backend: vitest + `npm run eval`; nothing heavy on Render (5
   trips, and certificate links; the app works offline with a clear "Offline, last updated …" state.
 - `backend/src/visitor/`: `GET /v1/visitor/pack?lines=` → a compact JSON bundle for the offline pack.
 - Visitor home: "Tokyo → Kyoto" quick trip using wave 1 odds + nap alarm, explained in plain English.
+- As built (visitor PR): settings are `VisitorSettings { isOn, pass: none|ordinary|green, englishFirst }`
+  (UserDefaults `visitor.settings`, Bool mirror `visitor.forcesEnglish` read by `AppLanguage.isJapanese`; the
+  root view sets an English `\.locale`). Romaji = catalog English names with macrons folded ("Shin-Osaka"),
+  kanji beside them. Pack JSON: `{ version:1, catalogVersion, generatedAt, lines:[{id, name, nameJa, kind,
+  operators, stations}], stations:{slug:[en, ja]}, operators:{id:{name, url, urlEn, kind}} }`, `ETag` + 304,
+  generated from the Swift catalog (`backend/src/visitor/genCatalog.ts`, drift test). No live status in the
+  pack; last trains for saved trips come from `/v1/last-train` and are stored with it on the device
+  (Application Support, ≤ 12 trips). The quick trip suggests the Hikari to pass holders (Nozomi otherwise);
+  odds = `ConnectionOdds` P(arrive ≤ 10 min late), a fresh confirmed delay wins for departures within 1 h;
+  the nap hand-off pre-fills the nap sheet with the fastest-service stop list (the early-safe count) and the
+  user starts it. Details: `docs/API.md`, `docs/AI.md` row Q.
 
 ## 6. `report`: commute report and 定期 advice (R)
 

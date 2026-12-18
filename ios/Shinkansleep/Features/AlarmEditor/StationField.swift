@@ -246,6 +246,9 @@ struct LineSuggestionCard: View {
                     .foregroundStyle(Theme.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
 
+                // Wave 3 (visitor): "Covered by your pass" / "Extra ticket needed" (visitor mode with a pass).
+                JRPassBadge(line: top.line)
+
                 if let note = top.note {
                     Label(note, systemImage: "moon.zzz.fill")
                         .font(.system(.footnote, design: .rounded))

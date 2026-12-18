@@ -29,6 +29,9 @@ struct OnboardingView: View {
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
 
+            // Wave 3 (visitor): "I'm visiting Japan" switch on the first page.
+            if page == 0 { VisitorOnboardingToggle().padding(.horizontal, 24).padding(.bottom, 12) }
+
             Button {
                 next()
             } label: {

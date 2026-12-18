@@ -740,6 +740,52 @@ when no loaded timetable serves `from` or `to` (no key, feed down, station outsi
 railways); `404 {"error":"no_connection"}` when the last train has left or a suspension leaves no way.
 Fails soft: a failing ODPT feed never makes the request fail.
 
+## `GET /v1/visitor/pack?lines=` (wave 3, visitor)
+
+The offline pack for visitor mode: a compact, static bundle the app downloads once (e.g. on hotel
+wifi) and keeps on the device, so stations, line stops and certificate links work without data.
+`lines` (optional): comma-separated line ids; missing or empty → all 49 lines. Duplicates are ignored;
+lines come back in `LINES` order. Only line ids go to the server.
+
+Source: generated from the app's own `StationCatalog.swift` and line names in `Models.swift`
+(`backend/src/visitor/catalog.ts`, regenerate with `npx tsx src/visitor/genCatalog.ts`; a test fails
+when they drift apart), and the certificate pages of `DelayCertificates.swift`. No live data: a status
+in an offline pack would go stale and look current, so the app keeps using `/v1/status` for that.
+Last-train answers for saved trips are fetched by the app from `/v1/last-train` and stored next to the pack.
+
+→ `200`, `Cache-Control: public, max-age=86400`, `ETag` (changes with the catalog and the set of lines;
+`If-None-Match` → `304`). About 31 KB for all 49 lines.
+```json
+{ "version": 1,
+  "catalogVersion": "a1e46e7f52da",
+  "generatedAt": "2026-12-18T04:27:58.768Z",
+  "lines": [
+    { "id": "tokaido", "name": "Tōkaidō", "nameJa": "東海道", "kind": "shinkansen", "operators": ["jrCentral"],
+      "stations": ["tokyo", "shinagawa", "shin-yokohama", "odawara", "…", "kyoto", "shin-osaka"] },
+    { "id": "tokyoMonorail", "name": "Tokyo Monorail", "nameJa": "東京モノレール", "kind": "jr",
+      "operators": ["tokyoMonorail"], "stations": ["hamamatsucho", "tennozu-isle", "haneda-airport-t3", "haneda-airport-t1-t2"] }
+  ],
+  "stations": { "tokyo": ["Tokyo", "東京"], "kyoto": ["Kyōto", "京都"], "…": ["…", "…"] },
+  "operators": {
+    "jrCentral": { "name": "JR Central", "url": "https://traininfo.jr-central.co.jp/shinkansen/sp/ja/index.html",
+                   "urlEn": "https://traininfo.jr-central.co.jp/shinkansen/sp/en/index.html", "kind": "status" },
+    "tokyoMonorail": { "name": "Tokyo Monorail", "url": "https://www.tokyo-monorail.co.jp/", "urlEn": null, "kind": "status" } } }
+```
+- `version`: pack format (1). The app rejects other versions and keeps its old pack.
+- `catalogVersion`: hash of the whole catalog (all lines); the app re-downloads when it changes or the
+  pack is older than 7 days.
+- `lines[].name` / `nameJa`: short names (`ShinkansenLine.englishName` / `japaneseName`; the app adds
+  "Shinkansen"/"Line"). `kind`: `shinkansen | jr | subway | private` (the Tokyo Monorail is `jr`).
+  `stations`: station slugs in line order, through-running stops first (Komachi: `tokyo, ueno, omiya,
+  sendai, morioka, …`). Clients skip line ids they don't know.
+- `stations`: slug → `[English with macrons, Japanese]`, only stations of the returned lines. The app
+  shows romaji without macrons ("Shin-Osaka"), as on most station signs.
+- `operators`: only those of the returned lines; `kind` `certificate` (a web delay certificate) or
+  `status` (status page; get the certificate at the station).
+
+Errors: `400 {"error":"unknown_line","line":"<id>"}` for an id the server doesn't know.
+JR Pass coverage is not in the pack: the app's `Core/JRPass.swift` decides it on the device.
+
 ## `GET|POST /v1/cron/tick`
 
 Runs one history recording pass now (and wakes a sleeping free instance). `Authorization: Bearer

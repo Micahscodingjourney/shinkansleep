@@ -35,6 +35,8 @@ struct RootView: View {
         }
         .tint(Theme.blue)
         .fontDesign(.rounded)
+        // Wave 3 (visitor): English first in visitor mode.
+        .visitorLocale()
         // The train the user picked in "My trains" (locked picks fall back to the classic look).
         .shinkansenLivery(experience.resolvedLivery(selectedID: services.settings.liveryID).style)
         // Sleep Focus filter "Calm interface": no haptics, no decorative motion.
