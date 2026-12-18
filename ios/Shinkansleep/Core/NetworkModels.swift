@@ -232,7 +232,7 @@ enum NetworkWire {
         decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()
             let text = try container.decode(String.self)
-            if let date = parseDate(text) { return date }
+            if let date = NetworkWire.parseDate(text) { return date }
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Expected ISO-8601 date, got \(text)")
         }
         return decoder
