@@ -1,4 +1,6 @@
 name: Booking prototype
+permissions:
+  contents: read
 on:
   pull_request:
     paths: ['prototypes/booking/**', '.github/workflows/booking-prototype.yml']
