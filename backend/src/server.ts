@@ -87,6 +87,9 @@ const app = createApp({
   forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions },
   ai: { disruptions, crowd },
 });
+// Wave 2 (risk): GET /v1/risk/:line (weather and quake suspension risk), fit + conformal tracking in the background.
+const { registerRiskRoutes, startRisk } = await import("./risk/index.js");
+registerRiskRoutes(app, { risk: startRisk({ history: storage.history, kv: storage.kv, trainDays: cfg.mlTrainDays }).risk, now: () => new Date(), adminToken: cfg.adminToken });
 
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {
   console.log(

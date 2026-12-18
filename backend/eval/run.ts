@@ -521,6 +521,8 @@ async function main() {
     report.retrieval = await evalRetrieval();
     report.crowd = evalCrowd();
     report.grounding = evalGrounding();
+    // Wave 2 (risk): suspension-risk fit, golden scenarios, label-conditional ACI, parser fixtures.
+    report.risk = (await import("./risk.js")).evalRisk(gate, table);
   }
   report.gates = gates;
   console.log(`\n## Gates\n`);
