@@ -49,7 +49,7 @@ struct VisitorSettings: Codable, Sendable, Equatable {
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         isOn = (try? c.decodeIfPresent(Bool.self, forKey: .isOn)) ?? false
-        pass = ((try? c.decodeIfPresent(String.self, forKey: .pass)) ?? nil).flatMap(JRPassKind.init(rawValue:)) ?? .none
+        pass = (try? c.decodeIfPresent(String.self, forKey: .pass)).flatMap(JRPassKind.init(rawValue:)) ?? JRPassKind.none
         englishFirst = (try? c.decodeIfPresent(Bool.self, forKey: .englishFirst)) ?? true
     }
 

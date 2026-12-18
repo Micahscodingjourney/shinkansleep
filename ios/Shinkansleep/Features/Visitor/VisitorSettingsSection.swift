@@ -72,7 +72,8 @@ struct OfflinePackRow: View {
                     .font(.system(.footnote, design: .rounded))
                     .foregroundStyle(Theme.amber)
             }
-            Button(visitor.pack == nil ? "Download offline pack" : "Update offline pack", systemImage: "arrow.down.to.line") {
+            Button(visitor.pack == nil ? LocalizedStringKey("Download offline pack") : LocalizedStringKey("Update offline pack"),
+                   systemImage: "arrow.down.to.line") {
                 Task {
                     await visitor.downloadPack(baseURL: services.settings.backendURL, plans: services.planStore.plans)
                 }

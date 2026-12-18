@@ -43,10 +43,10 @@ private func connection(from: String = "shibuya", to: String = "asakusa", consis
 }
 
 struct OfflinePackTests {
-    private func pack() throws -> VisitorPack { try OfflinePack.decodePack(Data(packJSON.utf8)) }
+    private func loadPack() throws -> VisitorPack { try OfflinePack.decodePack(Data(packJSON.utf8)) }
 
     @Test func decodesTheServerPack() throws {
-        let pack = try pack()
+        let pack = try loadPack()
         #expect(pack.version == 1)
         #expect(pack.catalogVersion == "a1e46e7f52da")
         #expect(pack.generatedAt == date("2026-12-18T04:27:58.768Z"))
@@ -63,7 +63,7 @@ struct OfflinePackTests {
     }
 
     @Test func lookups() throws {
-        let offline = OfflinePack(pack: try pack(), downloadedAt: date("2026-12-18T05:00:00Z"))
+        let offline = OfflinePack(pack: try loadPack(), downloadedAt: date("2026-12-18T05:00:00Z"))
         #expect(offline.lines == [.tokaido, .tokyoMonorail])
         #expect(offline.stations(on: .tokaido).last == "shin-osaka")
         #expect(offline.stations(on: .tohoku).isEmpty)
@@ -75,7 +75,7 @@ struct OfflinePackTests {
     }
 
     @Test func certificateLinksPreferEnglish() throws {
-        let offline = OfflinePack(pack: try pack(), downloadedAt: .now)
+        let offline = OfflinePack(pack: try loadPack(), downloadedAt: .now)
         let tokaido = offline.certificateLinks(for: .tokaido)
         #expect(tokaido.count == 1)
         #expect(tokaido[0].url.absoluteString == "https://traininfo.jr-central.co.jp/shinkansen/sp/en/index.html")
@@ -85,7 +85,7 @@ struct OfflinePackTests {
     }
 
     @Test func savesLastTrainsNewestFirstAndIgnoresBadChains() throws {
-        var offline = OfflinePack(pack: try pack(), downloadedAt: .now)
+        var offline = OfflinePack(pack: try loadPack(), downloadedAt: .now)
         let fetched = date("2026-12-18T12:00:00Z")
         offline.save(SavedLastTrain(from: "shibuya", to: "asakusa", connection: connection(), fetchedAt: fetched))
         #expect(offline.lastTrain(from: "shibuya", to: "asakusa")?.connection.legs.first?.trainNumber == "B2350")
@@ -107,7 +107,7 @@ struct OfflinePackTests {
     }
 
     @Test func archiveRoundTrips() throws {
-        var offline = OfflinePack(pack: try pack(), downloadedAt: date("2026-12-18T05:00:00Z"))
+        var offline = OfflinePack(pack: try loadPack(), downloadedAt: date("2026-12-18T05:00:00Z"))
         offline.save(SavedLastTrain(from: "shibuya", to: "asakusa", connection: connection(),
                                     fetchedAt: date("2026-12-18T12:00:00Z")))
         let data = try offline.encoded()
@@ -123,7 +123,7 @@ struct OfflinePackTests {
 
     @Test func refreshPolicy() throws {
         let downloaded = date("2026-12-18T05:00:00Z")
-        let offline = OfflinePack(pack: try pack(), downloadedAt: downloaded)
+        let offline = OfflinePack(pack: try loadPack(), downloadedAt: downloaded)
         #expect(!offline.needsRefresh(now: downloaded.addingTimeInterval(86_400)))
         #expect(offline.needsRefresh(now: downloaded.addingTimeInterval(8 * 86_400)))
         #expect(offline.needsRefresh(now: downloaded, serverCatalogVersion: "something-else"))
@@ -133,7 +133,7 @@ struct OfflinePackTests {
     @Test func offlineState() throws {
         let downloaded = date("2026-12-18T05:00:00Z")
         let status = date("2026-12-18T09:00:00Z")
-        let offline = OfflinePack(pack: try pack(), downloadedAt: downloaded)
+        let offline = OfflinePack(pack: try loadPack(), downloadedAt: downloaded)
         #expect(OfflineState.make(isOnline: true, pack: offline, lastStatusAt: status) == .online(packUpdated: downloaded))
         #expect(OfflineState.make(isOnline: true, pack: nil, lastStatusAt: nil) == .online(packUpdated: nil))
         #expect(OfflineState.make(isOnline: false, pack: offline, lastStatusAt: status) == .offline(lastUpdated: status))

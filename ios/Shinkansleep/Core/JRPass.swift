@@ -139,8 +139,8 @@ enum JRPass {
             return PassCheck(line: line, service: service, verdict: .notCovered, why: why)
         }
         guard let service = canonicalService(service) else {
-            let advice = advice(for: line)
-            return PassCheck(line: line, service: nil, verdict: advice.verdict, why: advice.summary)
+            let lineAdvice = Self.advice(for: line)
+            return PassCheck(line: line, service: nil, verdict: lineAdvice.verdict, why: lineAdvice.summary)
         }
         if supplementServices.contains(service) {
             return PassCheck(line: line, service: service, verdict: .extraTicket,
@@ -157,9 +157,9 @@ enum JRPass {
     /// What a pass holder should know about `line`.
     static func advice(for line: ShinkansenLine) -> PassLineAdvice {
         guard isCoveredOperator(line) else {
-            let check = check(line: line, service: "")
+            let notCovered = Self.check(line: line, service: "")
             return PassLineAdvice(line: line, verdict: .notCovered, coveredServices: [], extraTicketServices: [],
-                                  reserveSeatServices: [], summary: check.why)
+                                  reserveSeatServices: [], summary: notCovered.why)
         }
         let services = LineSuggester.typicalTrains(for: line)
         guard !services.isEmpty else {

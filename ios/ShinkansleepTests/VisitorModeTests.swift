@@ -42,7 +42,7 @@ struct VisitorModeTests {
         let data = Data(#"{"isOn":true,"pass":"rainbow"}"#.utf8)
         let settings = try JSONDecoder().decode(VisitorSettings.self, from: data)
         #expect(settings.isOn)
-        #expect(settings.pass == .none)
+        #expect(settings.pass == JRPassKind.none)
         #expect(settings.englishFirst)
     }
 
