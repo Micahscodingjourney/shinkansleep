@@ -94,6 +94,9 @@ struct AlarmEditorView: View {
                 }
             }
 
+            // Wave 2 (evening): morning alarm or last train home (evening plans never set a wake alarm).
+            EveningPlanSection(plan: $draft)
+
             Section {
                 if !lineSuggestions.isEmpty {
                     LineSuggestionCard(suggestions: lineSuggestions, selection: selectedLine) { line in

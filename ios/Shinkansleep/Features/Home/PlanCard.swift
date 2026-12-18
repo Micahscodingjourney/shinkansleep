@@ -49,7 +49,12 @@ struct PlanCard: View {
                     .foregroundStyle(Theme.ink)
                     .lineLimit(large ? 4 : 2)
                 row {
-                    Label(WakeSchedule.label(for: plan.normalWakeTime), systemImage: "alarm.fill")
+                    // Wave 2 (evening): evening plans have no wake alarm.
+                    if plan.isEvening {
+                        Label("Last train home", systemImage: "moon.stars.fill")
+                    } else {
+                        Label(WakeSchedule.label(for: plan.normalWakeTime), systemImage: "alarm.fill")
+                    }
                     Label("\(plan.routeLabel) \(WakeSchedule.label(for: plan.departureTime))",
                           systemImage: "tram.fill")
                 }
