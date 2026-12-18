@@ -9,6 +9,7 @@ import { clientIp, withTimeout } from "./http/auth.js";
 import { TokenBucketLimiter } from "./reports/rateLimit.js";
 import { type AiRouteDeps, registerAiRoutes } from "./ai/routes.js";
 import { type ForecastRouteDeps, registerForecastRoutes } from "./ml/routes.js";
+import { FOUNDATION_MAX_BODY_BYTES, FOUNDATION_UPLOAD_PATH } from "./ml/foundation/types.js"; // Wave 2 (forecast)
 import { registerReportRoutes } from "./reports/routes.js";
 import type { ReportService } from "./reports/service.js";
 import type { ReportSummary } from "./reports/summary.js";
@@ -106,7 +107,10 @@ export function createApp({ aggregator, store, now = () => new Date(), supportEm
   );
   // The iOS app does not need CORS; browsers may only read public data, never write or use admin routes.
   app.use("/v1/*", cors({ origin: "*", allowMethods: ["GET", "HEAD"], credentials: false }));
-  app.use("*", bodyLimit({ maxSize: lim.maxBodyBytes, onError: (c) => c.json({ error: "body_too_large" }, 413) }));
+  // Wave 2 (forecast): the admin foundation-forecast upload (token checked before its body is read) may be up to 2 MB.
+  const uploadLimit = bodyLimit({ maxSize: FOUNDATION_MAX_BODY_BYTES, onError: (c) => c.json({ error: "body_too_large" }, 413) });
+  const defaultLimit = bodyLimit({ maxSize: lim.maxBodyBytes, onError: (c) => c.json({ error: "body_too_large" }, 413) });
+  app.use("*", (c, next) => (c.req.method === "POST" && c.req.path === FOUNDATION_UPLOAD_PATH ? uploadLimit : defaultLimit)(c, next));
   // Per-IP budget on the whole API, so no single client can flood the database or the scrapers,
   // or try many bearer tokens against the cron/admin routes.
   app.use("/v1/*", async (c, next) => {

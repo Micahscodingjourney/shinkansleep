@@ -22,6 +22,7 @@ here are contracts. If you must change one, change this file in the same PR.
 | 10 | Clearance guarantee and recalibration (wave 1) | Conformal interval on censored incident durations (KM fallback); Adaptive Conformal Inference on the distributions' 90% upper tail | Server `ai/survival.ts`, `ml/conformal.ts` | KM median only |
 | 11 | Nap alarm before your stop (wave 1) | Log-space HMM over Core Motion (+GNSS when allowed) counting stops; ETA with adaptive conformal pad targeting 99% early enough | Device `Core/ArrivalHMM`, `NapPlanner` | Timetable alarm set at start |
 | J | Early trouble detection (wave 2) | ODPT train positions per line and direction: stalls against a robust per-segment dwell threshold (median + k·1.4826·MAD by JST hour band), headway gaps against a timetable-free running median, fused with crowd reports' reliability-weighted log-odds in a logistic combiner calibrated to a 1% base rate; emitted only at P ≥ 0.7 while the official status is normal | Server `backend/src/positions/`, `backend/src/anomaly/` | No signal (`signal: null`); positions alone still serve the map |
+| 14 | Forecasts for all 49 lines (wave 2, L) | Chronos-Bolt small zero-shot quantile forecasts of each commuter line's hourly delay series (nightly GitHub Actions job, CPU), turned into six-bin distributions at the observable edges; per-line rolling backtest gate (censored CRPS, Brier@15) against the empirical prior on 14 daily hindcasts; served through ACI | GitHub Actions `forecast/` + server `ml/foundation/` | Empirical prior (`empirical-v1`) per line |
 
 ## 1. Principles (apply to every feature)
 
@@ -1206,3 +1207,49 @@ the data; this list is the authoritative record.
 - Push: `PushScheduler.pushSignal` wakes devices with a plan on the line between 2 h before and 1 h after its
   normal wake time; the payload keeps the official `kind`/`delayMinutes` and adds `signal`. One push per new
   signal, at most one per line per 20 min.
+**Wave 2: foundation forecasts for the commuter lines (L, [`WAVE2.md`](WAVE2.md) §5)**
+- Pipeline: `.github/workflows/foundation-forecast.yml` (04:15 JST, after the retrain; also on dispatch, and its
+  pytest on PRs touching `forecast/`) runs `forecast/` (Python 3.11, CPU, pinned in `forecast/requirements.txt`,
+  CPU torch wheel). It reads `GET /v1/admin/history-export?lines=commuter` (35 days of 15-min bins), takes the
+  hourly max, runs the model, and posts `POST /v1/admin/foundation-forecast`. Nothing model-related runs on
+  Render; the server only validates, scores and stores (~60 KB in `kv_store` key `ml:foundation:v1`).
+- Model: **Chronos-Bolt small** (`amazon/chronos-bolt-small`, 48 M parameters; Ansari et al. 2024, TMLR) via
+  `chronos-forecasting==3.0.0`, chosen over TiRex because it is a plain PyTorch/transformers model that installs
+  from PyPI with the CPU torch wheel and needs no custom kernels; at 48 M parameters it is small for a CPU runner. Hourly steps keep the 36 h horizon inside Bolt's native 64 steps (no autoregressive roll-out);
+  contexts up to 2048 h, missing hours as NaN (Bolt masks them). Weights are cached by `actions/cache`; the
+  Hugging Face commit is recorded as `modelRevision` (pin with the `CHRONOS_REVISION` repository variable).
+  **Covariates:** Chronos-Bolt takes none, so weather is not used (the spec's "where supported"). Chronos-2 would
+  take covariates; it is a later swap behind the same interface (`forecast/shinkansleep_forecast/models.py`).
+- Quantity: the series is the *observed lower bound* of the worst delay per bin (normal 0, commuter "delayed"
+  without minutes 15, suspended 60). On commuter lines {L ≥ 15} = {Y ≥ 15}, so exceedances at the observable
+  edges (15, 30, 60) carry over to the served quantity. Quantiles → piecewise-linear CDF (F(0−) = 0); beyond the
+  top quantile (0.9) the model only says "≤ 10%", and the empirical prior's own tail is used, capped at 10%. Mass
+  below 15 and between edges is split with the prior's shape (the series cannot tell 3 from 12 minutes, so the
+  model may not either). The window [at − 5, at + 30] takes the max exceedance over the steps it overlaps.
+- Gate (`ml/foundation/gate.ts`), per line, recomputed on every upload: the job also posts **hindcasts**, the
+  model run from each of the last 14 daily origins with the context cut at the origin (24 h each; the model is
+  zero-shot, so these windows are out of sample). The server scores the hindcast steps against its own history
+  windows (the interval labels of `ml/distribution.ts`) and the current empirical prior on the same windows,
+  with the serving code path. Scores: censored CRPS (integrated Brier over thresholds 1-90 min; thresholds an
+  interval does not decide are scored by their expected Brier under the prior's conditional distribution inside
+  the interval, the same reference for both; simply dropping them penalised a "15-30 min" forecast on false
+  alarms but never rewarded it on hits) and Brier at 15 min (every commuter window decides it). Brier at 10 is
+  `null` on commuter lines: "normal" only says "below 15", and the few windows that decide 10 are all delayed
+  ones. The model serves a line only with ≥ 96 scored windows, ≥ 3 windows of 15+ min, a strictly lower CRPS and
+  a Brier@15 no higher than the prior's. The prior's counts include the hindcast windows (in-sample for the
+  prior), so the gate errs towards the prior. Synthetic check (vitest): an informative hindcast wins (CRPS
+  3.13 vs 3.71, Brier@15 0.031 vs 0.062 over 336 windows), a noisy one loses (CRPS 9.31 vs 2.97); end to end
+  with the seasonal stub model against a local server on 4 weeks of synthetic history, the prior kept all six
+  lines (the stub ignores working/off days, the prior does not).
+- Serving: `DelayDistributionService.base` asks the foundation set first for commuter lines; a gated line covered
+  by the live set returns `source: "model"`, `modelVersion: "foundation-<model>-<YYYY-MM-DD>"`, and `get()`
+  applies the same ACI recalibration and live conditioning as for the prior. ACI tracking (`track()`) goes through
+  `base()`, so the model's tail is under the same coverage feedback. Outside the 36 h, for lines that failed the
+  gate, or on any error: `empirical-v1`.
+- `/v1/forecast` for commuter lines: 200 with P(≥ 10/15/30) from the served distribution (`observable: false` for
+  10), Wilson intervals (n = scored windows for the model, cell windows + 20 for the prior), `drivers: []`; still
+  `404 unsupported_line` when the line has neither a covering foundation forecast nor any history.
+- Not done: no weather covariates; the hindcast sample is two weeks, so the gate is noisy for lines with few
+  incidents (the minimum-events rule keeps those on the prior). The weights could not be downloaded in the dev
+  container (Hugging Face is blocked there); the adapter is tested on a randomly initialised Chronos-Bolt and the
+  pipeline end to end with the stub model. The first real run is the workflow's.
