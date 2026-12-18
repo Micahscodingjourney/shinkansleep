@@ -7,7 +7,7 @@ your Mac and a hosting account). Do them in order: roughly 1 to 3 evenings, then
 ## Already done in code
 
 - **App icon**: `ios/Shinkansleep/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png` (1024 px, no transparency).
-- **Privacy manifest**: `ios/Shinkansleep/Resources/PrivacyInfo.xcprivacy` (UserDefaults reason `CA92.1`; push token and plan data, not linked, not tracking).
+- **Privacy manifests**: `ios/Shinkansleep/Resources/PrivacyInfo.xcprivacy` (UserDefaults reasons `CA92.1` and `1C8F.1` for the App Group; push token, plan data and rider reports, not linked, not tracking), plus one each in `ShinkansleepWidgets/`, `ShinkansleepWatch/` and `ShinkansleepWatchWidgets/` (UserDefaults only, nothing collected).
 - **Release backend URL**: Release builds read `SHINKANSLEEP_BACKEND_URL` from `ios/project.yml`. A build script **stops Release builds** until you replace `https://CHANGE-ME.example.com`. Debug still uses `http://localhost:8787`.
 - **Settings**: the backend URL field only shows in Debug builds. App Store users can't break their alarms with a wrong address. Demo delay stays: it's how a reviewer sees the feature.
 - **Privacy policy and support pages** are served by the backend at `/privacy` and `/support`. Set `SUPPORT_EMAIL` on the server to show a contact address.
@@ -51,7 +51,7 @@ Fill in:
 - **Category**: Utilities (secondary: Travel).
 - **Price**: Free. (Open-Meteo's free weather API is for non-commercial use. If you ever charge or add ads, buy an Open-Meteo plan or turn Live weather off.)
 - **Age rating**: answer "None" to everything. Expect 4+.
-- **App Privacy**: Data collection → Yes → *Identifiers → Device ID* and *Usage Data → Other usage data*. For both: App Functionality, **not** linked to the user, **not** used for tracking.
+- **App Privacy**: Data collection → Yes → *Identifiers → Device ID*, *Usage Data → Other usage data* and *User Content → Other user content* (rider reports). For all three: App Functionality, **not** linked to the user, **not** used for tracking.
 - **Privacy Policy URL**: `https://<your-host>/privacy`. **Support URL**: `https://<your-host>/support`.
 
 ### Listing text (paste and tweak)

@@ -7,7 +7,10 @@
   - Collected: the push token and, per enabled alarm, the Shinkansen line and normal wake time, sent to the
     delay server so it can wake the app on a delay. Not linked to the user's identity, used only for app
     functionality.
-  - Required-reason API: UserDefaults (CA92.1, data only read and written by this app).
+  - Collected: rider reports (line, kind, typed station, time) tied to a one-way hash of a random per-install
+    id; not linked to identity, deleted after at most 90 days (backend CROWD_REPORTS_RETENTION_DAYS).
+  - Required-reason API: UserDefaults (CA92.1, data only this app reads; 1C8F.1, the App Group
+    group.com.shinkansleep.app shared with the widgets and the watch app).
 -->
 <plist version="1.0">
 <dict>
@@ -41,6 +44,18 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
 	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
@@ -50,6 +65,7 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>
