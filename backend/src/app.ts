@@ -13,6 +13,7 @@ import { FOUNDATION_MAX_BODY_BYTES, FOUNDATION_UPLOAD_PATH } from "./ml/foundati
 import { registerReportRoutes } from "./reports/routes.js";
 import { registerLastTrainRoutes } from "./lasttrain/routes.js"; // Wave 2 (evening)
 import type { LastTrainService } from "./lasttrain/service.js"; // Wave 2 (evening)
+import { registerVisitorRoutes } from "./visitor/routes.js"; // Wave 3 (visitor)
 import type { ReportService } from "./reports/service.js";
 import type { ReportSummary } from "./reports/summary.js";
 import type { DeviceStore } from "./store/devices.js";
@@ -176,6 +177,7 @@ export function createApp({ aggregator, store, now = () => new Date(), supportEm
   if (forecast) registerForecastRoutes(app, { ...forecast, now });
   if (ai) registerAiRoutes(app, ai);
   if (lastTrain) registerLastTrainRoutes(app, { service: lastTrain, now }); // Wave 2 (evening)
+  registerVisitorRoutes(app, { now }); // Wave 3 (visitor): offline pack, static data
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((err, c) => {
