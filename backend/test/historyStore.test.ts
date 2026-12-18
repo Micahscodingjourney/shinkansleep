@@ -2,6 +2,7 @@ import { appendFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
+import { positionRetentionDays } from "../src/history/postgres.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PostgresHistoryStore } from "../src/history/postgres.js";
 import { type HistoryStore, MemoryHistoryStore } from "../src/history/store.js";
@@ -177,3 +178,13 @@ reportContract(
   },
   !PG_URL,
 );
+
+describe("positionRetentionDays", () => {
+  it("defaults to 7 and clamps to 1-90", () => {
+    expect(positionRetentionDays({})).toBe(7);
+    expect(positionRetentionDays({ POSITIONS_RETENTION_DAYS: "30" })).toBe(30);
+    expect(positionRetentionDays({ POSITIONS_RETENTION_DAYS: "500" })).toBe(90);
+    expect(positionRetentionDays({ POSITIONS_RETENTION_DAYS: "0" })).toBe(7);
+    expect(positionRetentionDays({ POSITIONS_RETENTION_DAYS: "x" })).toBe(7);
+  });
+});

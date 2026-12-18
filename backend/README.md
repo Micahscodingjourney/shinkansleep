@@ -44,6 +44,7 @@ curl localhost:8787/v1/status/tohoku
 | `DATABASE_URL` | – | Postgres connection string (e.g. Neon/Supabase free tier, include `?sslmode=require`). Enables durable delay history + crowd reports; migrations run at startup. If unset or unreachable the server logs it and keeps history in memory. |
 | `HISTORY_INTERVAL_MS` | `300000` | Delay-history recorder pass interval (min `60000`) |
 | `POSITIONS_INTERVAL_MS` | `60000` | ODPT train-position poll for the early trouble detector (min `20000`; `0` = no polling, `/v1/positions` still fetches on demand) |
+| `POSITIONS_RETENTION_DAYS` | `7` | Days of `train_positions` kept in Postgres (pruned hourly; 1-90) |
 | `HISTORY_LINE_HEARTBEAT_MS` | `0` | `0`: store all 49 lines every pass. Set e.g. `3600000` to store line rows only on change plus an hourly heartbeat (saves database space) |
 | `HISTORY_FILE` | – | Without a database: also append history to this JSONL file and reload it on start (dev only; Render's disk is ephemeral). Unset → memory only (bounded ring buffer, 50 000 rows per table). |
 | `HISTORY_EXPORT_TOKEN` | – | Bearer token (at least 32 characters) for `GET /v1/history/export` (NDJSON for model training). Unset → the endpoint answers 404. |

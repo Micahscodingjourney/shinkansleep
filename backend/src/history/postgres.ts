@@ -394,6 +394,24 @@ export class PostgresHistoryStore implements HistoryStore {
       rows,
       (r) => [r.observedAt, r.line, r.source, r.trainId, r.direction, r.fromStation, r.toStation, intOrNull(r.delayMinutes)],
     );
+    await this.prunePositions();
+  }
+
+  /**
+   * Retention for `train_positions` (roughly 100-200k rows a day): at most once an hour, delete rows older
+   * than POSITIONS_RETENTION_DAYS (default 7) so the free Postgres plan (1 GB) does not fill up. The
+   * anomaly detector keeps its own learned dwell state in kv_store, so old positions are not needed.
+   */
+  private lastPositionPrune = 0;
+  private async prunePositions(now = Date.now()): Promise<void> {
+    if (now - this.lastPositionPrune < 60 * 60_000) return;
+    this.lastPositionPrune = now;
+    const days = positionRetentionDays();
+    try {
+      await this.pool.query("DELETE FROM train_positions WHERE observed_at < $1", [new Date(now - days * 86_400_000).toISOString()]);
+    } catch (err) {
+      this.logger.error(`[postgres] train_positions prune failed: ${(err as Error).message}`);
+    }
   }
 
   private async query<T>(spec: TableSpec<T>, q: HistoryQuery): Promise<T[]> {
@@ -456,4 +474,10 @@ export class PostgresHistoryStore implements HistoryStore {
   async close(): Promise<void> {
     if (this.ownsPool) await this.pool.end();
   }
+}
+
+/** Days of train positions kept in Postgres (POSITIONS_RETENTION_DAYS, 1-90, default 7). */
+export function positionRetentionDays(env: Record<string, string | undefined> = process.env): number {
+  const n = Number(env.POSITIONS_RETENTION_DAYS);
+  return Number.isFinite(n) && n >= 1 ? Math.min(90, Math.floor(n)) : 7;
 }
