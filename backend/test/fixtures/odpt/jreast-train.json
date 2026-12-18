@@ -1,0 +1,40 @@
+[
+  {
+    "@type": "odpt:Train",
+    "dc:date": "2026-12-18T07:00:40+09:00",
+    "owl:sameAs": "odpt.Train:JR-East.Yamanote.0701G",
+    "odpt:operator": "odpt.Operator:JR-East",
+    "odpt:railway": "odpt.Railway:JR-East.Yamanote",
+    "odpt:railDirection": "odpt.RailDirection:InnerLoop",
+    "odpt:trainNumber": "0701G",
+    "odpt:fromStation": "odpt.Station:JR-East.Yamanote.Yurakucho",
+    "odpt:toStation": "odpt.Station:JR-East.Yamanote.Tokyo",
+    "odpt:destinationStation": ["odpt.Station:JR-East.Yamanote.Ikebukuro"],
+    "odpt:delay": 30
+  },
+  {
+    "@type": "odpt:Train",
+    "dc:date": "2026-12-18T07:00:40+09:00",
+    "owl:sameAs": "odpt.Train:JR-East.Yamanote.0650G",
+    "odpt:operator": "odpt.Operator:JR-East",
+    "odpt:railway": "odpt.Railway:JR-East.Yamanote",
+    "odpt:railDirection": "odpt.RailDirection:OuterLoop",
+    "odpt:trainNumber": "0650G",
+    "odpt:fromStation": "odpt.Station:JR-East.Yamanote.Shinagawa",
+    "odpt:toStation": null,
+    "odpt:destinationStation": ["odpt.Station:JR-East.Yamanote.Osaki"]
+  },
+  {
+    "@type": "odpt:Train",
+    "dc:date": "2026-12-18T07:00:35+09:00",
+    "owl:sameAs": "odpt.Train:JR-East.KeihinTohokuNegishi.611B",
+    "odpt:operator": "odpt.Operator:JR-East",
+    "odpt:railway": "odpt.Railway:JR-East.KeihinTohokuNegishi",
+    "odpt:railDirection": "odpt.RailDirection:Southbound",
+    "odpt:trainNumber": "611B",
+    "odpt:fromStation": "odpt.Station:JR-East.KeihinTohokuNegishi.Omori",
+    "odpt:toStation": "odpt.Station:JR-East.KeihinTohokuNegishi.Kamata",
+    "odpt:destinationStation": ["odpt.Station:JR-East.KeihinTohokuNegishi.Ofuna"],
+    "odpt:delay": 0
+  }
+]
