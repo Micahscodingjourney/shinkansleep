@@ -45,6 +45,9 @@ with Swift Testing. Backend: vitest + `npm run eval`; nothing heavy on Render (5
 - iOS: `Core/PropagationModels.swift` (Codable + a pure "should we tell the user" rule: p ≥ 0.5 at 30 min
   and the user's line is currently normal), `Features/Network/PropagationBanner.swift` on Home and the
   line map ("The Yamanote delay will likely reach your Tōkaidō transfer in about 15 min").
+- As built (additive): the export "extended with positions" is a sibling admin route,
+  `GET /v1/admin/history-export/positions`; weights go to `POST /v1/admin/graph-weights`; `upstream[].delayMin`
+  is `null` for a suspended line. Details: [`API.md`](API.md), [`AI.md`](AI.md) §14.
 
 ## 3. `camera`: departure-board reader (P1)
 

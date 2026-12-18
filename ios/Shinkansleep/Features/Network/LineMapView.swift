@@ -81,6 +81,8 @@ struct LineMapView: View {
                 if let signal {
                     MapSignalBanner(signal: signal, japanese: japanese)
                 }
+                // Wave 3 (graph): "The Yamanote delay will likely reach ..." for this line (information only).
+                PropagationBanner(lines: [line])
 
                 VStack(alignment: .leading, spacing: 10) {
                     directionLegend(stations: stations, loop: loop, edge: .top)
