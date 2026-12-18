@@ -378,7 +378,7 @@ private struct StationCell: View {
         if count == 1 { parts.append(String(localized: "1 train here")) }
         if count > 1 { parts.append(String(localized: "\(count) trains here")) }
         if hazardLeft || hazardRight || hazardAtStation { parts.append(String(localized: "unofficial trouble signal nearby")) }
-        return parts.joined(separator: ", ")
+        return parts.joined(separator: japanese ? "、" : ", ")
     }
 }
 
@@ -863,7 +863,7 @@ enum TrainSpeech {
                          : away == 1 ? String(localized: "your next train, 1 station away")
                          : String(localized: "your next train, \(away) stations away"))
         }
-        return parts.joined(separator: ", ")
+        return parts.joined(separator: japanese ? "、" : ", ")
     }
 }
 

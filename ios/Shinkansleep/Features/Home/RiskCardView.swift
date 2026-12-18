@@ -167,7 +167,7 @@ struct RiskCardView: View {
     }
 
     private func header(_ card: RiskCardModel, tint: Color) -> some View {
-        let name = japanese ? card.line.japaneseName : card.line.englishName
+        let name = japanese ? card.line.japaneseFullName : card.line.englishName
         let clock = SmartWakeWindow.clock(card.departure, calendar)
         return HStack(alignment: .center, spacing: 14) {
             RiskGauge(percent: card.percent, tint: tint, symbol: Self.symbol(for: card))
