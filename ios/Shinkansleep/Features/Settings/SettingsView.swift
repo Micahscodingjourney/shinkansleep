@@ -64,6 +64,8 @@ struct SettingsView: View {
             WatchSettingsSection()
             // Wave 1 (decide): lateness weight for the decision card (default 0.7).
             LatenessWeightSection()
+            // Wave 2 (seats): sleep vs fast-exit car choice.
+            SeatSettingsSection()
             JapanTimeSettingsSection()
 
             Section {

@@ -63,6 +63,9 @@ struct PlanCard: View {
                         .font(.system(.subheadline, design: .rounded, weight: .bold))
                         .foregroundStyle(Theme.green)
                 }
+
+                // Wave 2 (seats): which car to board for a seat (or the exit), for the next ride.
+                SeatCardView(plan: plan)
             }
             Spacer(minLength: 0)
             Toggle("Alarm on", isOn: Binding(get: { plan.isEnabled }, set: { onToggle($0) }))

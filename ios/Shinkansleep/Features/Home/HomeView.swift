@@ -82,6 +82,9 @@ struct HomeView: View {
                     experience.reportRequest = line
                 }
 
+                // Wave 2 (seats): "Got a seat / Standing" one tap after the ride.
+                SeatReportCard()
+
                 plansSection
             }
             .padding(.horizontal, 20)

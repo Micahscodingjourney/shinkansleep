@@ -72,6 +72,9 @@ struct DecisionCardView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            // Wave 2 (seats): "Car 3: 60% chance of a seat, stops by the Karasuma exit".
+            SeatDecisionLine(plan: report.plan)
+
             if options.count > 1 {
                 VStack(spacing: 8) {
                     ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
