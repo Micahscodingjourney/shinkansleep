@@ -62,15 +62,43 @@ const toReport = (r: Record<string, unknown>): CrowdReport => {
 };
 
 /** Crowd reports in the `crowd_reports` table (created by the history migrations). */
+/**
+ * Days crowd reports are kept (CROWD_REPORTS_RETENTION_DAYS, 7-90, default 90; the privacy policy promises at most 90). Reports carry a per-install
+ * hash plus a line, station and time, so old ones are deleted: this bounds both what a leak could reveal about
+ * someone's commute and how far anonymous writes can fill the free Postgres plan. Crowd reputation only looks
+ * back 30 days.
+ */
+export function reportRetentionDays(env: Record<string, string | undefined> = process.env): number {
+  const n = Number(env.CROWD_REPORTS_RETENTION_DAYS);
+  return Number.isFinite(n) && n >= 7 ? Math.min(90, Math.floor(n)) : 90;
+}
+
 export class PostgresReportStore implements ReportStore {
   readonly kind = "postgres";
-  constructor(private readonly pool: Pick<pg.Pool, "query">) {}
+  private lastPrune = 0;
+  constructor(
+    private readonly pool: Pick<pg.Pool, "query">,
+    private readonly retentionDays: number = reportRetentionDays(),
+    private readonly logger: Pick<Console, "error"> = console,
+  ) {}
 
   async add(r: CrowdReport): Promise<void> {
     await this.pool.query(
       "INSERT INTO crowd_reports (id, received_at, line, kind, station, device_hash) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING",
       [r.id, r.receivedAt, r.line, r.kind, r.station, r.deviceHash],
     );
+    await this.prune();
+  }
+
+  /** At most once an hour, delete reports older than the retention window. Never fails the insert. */
+  async prune(now = Date.now()): Promise<void> {
+    if (now - this.lastPrune < 60 * 60_000) return;
+    this.lastPrune = now;
+    try {
+      await this.pool.query("DELETE FROM crowd_reports WHERE received_at < $1", [new Date(now - this.retentionDays * 86_400_000).toISOString()]);
+    } catch (err) {
+      this.logger.error(`[reports] crowd_reports prune failed: ${(err as Error).message}`);
+    }
   }
 
   async list(q: { from: Date; to: Date; line?: LineId; limit?: number }): Promise<CrowdReport[]> {
