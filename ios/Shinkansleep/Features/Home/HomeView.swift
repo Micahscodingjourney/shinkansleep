@@ -80,6 +80,8 @@ struct HomeView: View {
                 EveningCardView()
                 // Wave 2 (networkui): unofficial early-trouble signal for a watched line (never moves an alarm).
                 UnofficialSignalCard()
+                // Wave 3 (graph): a delay elsewhere likely to reach a watched line that is still normal (information only).
+                PropagationBanner()
 
                 MorningCards()
 

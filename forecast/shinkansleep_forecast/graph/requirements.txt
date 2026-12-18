@@ -1,0 +1,5 @@
+# Delay-propagation GNN training (.github/workflows/graph-train.yml, Python 3.11, CPU only). Pinned; install with
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu -r shinkansleep_forecast/graph/requirements.txt
+torch==2.16.0
+numpy==2.4.6
+pytest==9.2.0

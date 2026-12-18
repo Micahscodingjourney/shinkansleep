@@ -582,6 +582,68 @@ are not kept) and serves it at once:
                                   "useModel": true, "reason": "CRPS 3.13 < prior 3.71, Brier@15 0.031 <= 0.062" } } } }
 ```
 `GET /v1/admin/foundation-forecast` (same auth) returns `{ "set": <the same summary> | null }`.
+## Delay propagation (wave 3)
+
+### `GET /v1/propagation?line=<id>`
+
+P(the line shows a 10+ min delay, or is suspended, 15 / 30 / 60 min from now | the whole network's state now),
+and the delayed lines whose delay can reach it. From the graph neural network when an uploaded model passed the
+server's backtest gate (`source: "gnn"`), else from the diffusion baseline (`source: "diffusion"`,
+`modelVersion: "diffusion-v1"`). docs/AI.md §14. All lines are computed together and cached 60 s
+(`Cache-Control: public, max-age=60`). Statuses older than 10 min count as unknown. Information only.
+```json
+{ "line": "tokyuToyoko", "generatedAt": "2026-12-18T07:05:00.000Z", "source": "diffusion",
+  "horizons": [ { "min": 15, "p": 0.27 }, { "min": 30, "p": 0.22 }, { "min": 60, "p": 0.13 } ],
+  "upstream": [ { "line": "metroFukutoshin", "delayMin": 25, "via": "shibuya" } ],
+  "modelVersion": "diffusion-v1" }
+```
+`p` rounded to 0.01. `upstream`: at most 5 lines delayed 10+ min (or suspended, `delayMin: null`) within three
+cross-line hops, strongest first; `via` is the station (iOS `StationCatalog` id) on the asked line where the delay
+arrives. `400 invalid_query` without `line`, `404 {"error":"unsupported_line"}` for an unknown id, `503
+{"error":"unavailable"}` if the computation fails.
+
+### `GET /v1/admin/history-export/positions?days=&to=` (wave 3)
+
+`Authorization: Bearer <ADMIN_TOKEN>` (`404` unset, `401` wrong). The positions sibling of
+`/v1/admin/history-export` for `.github/workflows/graph-train.yml`: `train_positions` binned per line, catalog
+station and 15 min, `text/csv`. `days` 1-14 (default 7, the default retention) before `to` (default now).
+```
+line,t,station,maxDelayMin,trains
+metroGinza,2026-12-18T06:00Z,shibuya,6,2
+metroGinza,2026-12-18T06:00Z,,,1
+```
+`station` is the catalog station the train is at or last passed (empty when the operator station is not in the
+catalog: the row still says the line had positions in that bin); `maxDelayMin` the largest delay reported there
+(empty when no train gave a number); `trains` the number of position rows.
+
+### `POST /v1/admin/graph-weights` (wave 3)
+
+Same auth (the default 64 KB body limit; the weights are about 21 KB). Posted weekly by `graph-train.yml`.
+```json
+{ "schemaVersion": 1, "model": "stgnn-v1", "createdAt": "2026-12-20T20:30:00.000Z",
+  "trainedThrough": "2026-12-15T20:00:00.000Z",
+  "weights": { "schemaVersion": 1, "networkHash": "6453b1a3dd4a8416", "arch": "stgnn-v1", "numFeatures": 6,
+               "hidden1": 8, "hidden2": 8, "gruHidden": 16, "windowSteps": 4, "horizonsMin": [15, 30, 60],
+               "gc1": { "w": [["…"]], "b": ["…"] }, "gc2": { "w": [["…"]], "b": ["…"] },
+               "gru": { "wIh": [["…"]], "wHh": [["…"]], "bIh": ["…"], "bHh": ["…"] },
+               "head": { "w": [["…"]], "b": ["…"] }, "lineBias": [["… 49 x 3 …"]] },
+  "jobBacktest": { "origins": 119, "horizons": ["…"], "modelBeatsBaseline": true } }
+```
+Matrices are row-major `[out][in]` (torch layout; the GRU's rows are r, z, n). `400 {"error":"invalid_upload",
+"issues":[string]}` on a wrong shape, a non-finite value, `networkHash` not matching the server's
+`network.json`, or `trainedThrough` in the future; `409 ingest_in_progress`; `503 store_failed`. On success the
+server backtests the weights on its own history from `trainedThrough` (docs/AI.md §14), stores weights + gate in
+`kv_store` (`ml:graph:v1`) and serves the GNN at once if the gate passed:
+```json
+{ "ok": true, "schemaVersion": 1, "model": "stgnn-v1", "modelVersion": "stgnn-v1-2026-12-20", "served": true,
+  "parameters": 1922, "createdAt": "…", "receivedAt": "…", "trainedThrough": "…", "jobBacktest": { "…": "…" },
+  "gate": { "evaluatedAt": "…", "from": "…", "to": "…", "origins": 119, "useModel": true,
+            "reason": "Brier below the baseline at +15 (0.0723 < 0.0766), …",
+            "horizons": [ { "horizonMin": 15, "n": 5770, "events": 845, "brierModel": 0.0723, "brierBaseline": 0.0766,
+                            "brierDiffusion": 0.0774, "logLossModel": 0.25, "logLossBaseline": 0.27 } ] } }
+```
+`GET /v1/admin/graph-weights` (same auth) returns `{ "model": <the same summary> | null }`.
+
 ## Third-party data and licences (risk, wave 2)
 
 | Source | Used for | Terms |
