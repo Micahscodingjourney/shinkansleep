@@ -293,12 +293,16 @@ struct AnnouncementFeedTests {
     @Test func repeatsWithinThreeMinutesAreDropped() {
         var deduper = AnnouncementDeduper()
         let event = AnnouncementEvent(kind: .platformChange, platform: 15, confidence: 0.9)
-        #expect(deduper.admit(event, at: now))
-        #expect(!deduper.admit(event, at: now.addingTimeInterval(60)))
+        let first = deduper.admit(event, at: now)
+        let repeated = deduper.admit(event, at: now.addingTimeInterval(60))
         var other = event
         other.platform = 16
-        #expect(deduper.admit(other, at: now.addingTimeInterval(61)))
-        #expect(deduper.admit(event, at: now.addingTimeInterval(200)))
+        let different = deduper.admit(other, at: now.addingTimeInterval(61))
+        let later = deduper.admit(event, at: now.addingTimeInterval(200))
+        #expect(first)
+        #expect(!repeated)
+        #expect(different)
+        #expect(later)
     }
 }
 
