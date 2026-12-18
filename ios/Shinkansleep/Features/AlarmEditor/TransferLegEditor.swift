@@ -110,7 +110,7 @@ struct TransferLegRow: View {
                     }
                     Menu {
                         ForEach(LineCategory.allCases) { category in
-                            Menu(category.title) {
+                            Menu(LocalizedStringKey(category.title)) {
                                 ForEach(category.lines) { line in
                                     Button(line.displayName) { leg.line = line }
                                 }
@@ -128,11 +128,11 @@ struct TransferLegRow: View {
 
             DatePicker("Departs at", selection: $leg.departure, displayedComponents: .hourAndMinute)
             Stepper(value: $leg.rideMinutes, in: PlanLeg.rideRange, step: 1) {
-                LabeledContent("Ride", value: "\(leg.rideMinutes) min")
+                LabeledContent("Ride", value: String(localized: "\(leg.rideMinutes) min"))
             }
             .accessibilityValue("\(leg.rideMinutes) minutes")
             Stepper(value: $leg.minTransferMinutes, in: PlanLeg.transferRange, step: 1) {
-                LabeledContent("Time to change", value: "\(leg.minTransferMinutes) min")
+                LabeledContent("Time to change", value: String(localized: "\(leg.minTransferMinutes) min"))
             }
             .accessibilityValue("\(leg.minTransferMinutes) minutes")
         }

@@ -12,9 +12,9 @@ import SwiftUI
 // MARK: - Station field
 
 struct StationField: View {
-    /// Placeholder, e.g. "Departure station, e.g. Sendai".
+    /// Placeholder, e.g. "Departure station, e.g. Sendai" (a String Catalog key).
     var placeholder: String
-    /// VoiceOver name, e.g. "Departure station".
+    /// VoiceOver name, e.g. "Departure station" (a String Catalog key).
     var accessibilityName: String
     var systemImage: String = "tram.fill"
     @Binding var text: String
@@ -43,7 +43,7 @@ struct StationField: View {
                 Image(systemName: systemImage)
                     .foregroundStyle(picked?.primaryLine.color ?? Theme.secondaryInk)
                     .accessibilityHidden(true)
-                TextField(placeholder, text: $text)
+                TextField(AppLanguage.localized(placeholder), text: $text)
                     .focused($isFocused)
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
@@ -51,7 +51,7 @@ struct StationField: View {
                     .onSubmit {
                         if let first = results.first { pick(first) }
                     }
-                    .accessibilityLabel(accessibilityName)
+                    .accessibilityLabel(AppLanguage.localized(accessibilityName))
                     .accessibilityValue(picked.map { "\($0.nameEn), \($0.nameJa)" } ?? text)
                     .accessibilityHint("Type a few letters, then pick your station from the list.")
                 if let picked, !isFocused || isPicked {
@@ -70,7 +70,7 @@ struct StationField: View {
                             .foregroundStyle(Theme.secondaryInk.opacity(0.6))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Clear \(accessibilityName.lowercased())")
+                    .accessibilityLabel("Clear \(AppLanguage.localized(accessibilityName).lowercased())")
                 }
             }
 
@@ -99,7 +99,7 @@ struct StationField: View {
         text = station.nameEn
         isFocused = false
         onPick(station)
-        let message: String = "\(station.nameEn) picked"
+        let message = String(localized: "\(AppLanguage.isJapanese ? station.nameJa : station.nameEn) picked")
         AccessibilityNotification.Announcement(message).post()
     }
 }
