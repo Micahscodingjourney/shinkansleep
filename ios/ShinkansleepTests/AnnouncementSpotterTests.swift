@@ -327,7 +327,7 @@ struct AnnouncementNapRuleTests {
     }
 
     @Test func nextStopIsYoursRingsALegMinusTheMarginLater() throws {
-        let leg = route.minutes[route.minutes.count - 1] - route.minutes[route.minutes.count - 2]
+        let leg = try #require(route.segmentMinutes.last)
         let cap = try #require(AnnouncementNapRule.wakeCap(for: event(.nextStop, "kyoto"), trip: trip, now: now))
         #expect(abs(cap.timeIntervalSince(now) - max(0, leg - 5) * 60) < 0.001)
     }

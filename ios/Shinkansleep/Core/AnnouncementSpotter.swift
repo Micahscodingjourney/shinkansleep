@@ -109,14 +109,15 @@ struct AnnouncementEvent: Codable, Sendable, Hashable, Identifiable {
 
     /// Same kind and slots = the same news (used to de-duplicate repeats).
     var key: String {
-        [kind.rawValue,
-         platform.map(String.init) ?? "",
-         previousPlatform.map(String.init) ?? "",
-         minutes.map(String.init) ?? "",
-         stationID ?? "",
-         stationIDs.joined(separator: ","),
-         line?.rawValue ?? "",
-         lines.map(\.rawValue).joined(separator: ",")].joined(separator: "|")
+        var parts: [String] = [kind.rawValue]
+        parts.append(platform.map { String($0) } ?? "")
+        parts.append(previousPlatform.map { String($0) } ?? "")
+        parts.append(minutes.map { String($0) } ?? "")
+        parts.append(stationID ?? "")
+        parts.append(stationIDs.joined(separator: ","))
+        parts.append(line?.rawValue ?? "")
+        parts.append(lines.map { $0.rawValue }.joined(separator: ","))
+        return parts.joined(separator: "|")
     }
 
     var id: String { key }
@@ -169,7 +170,9 @@ enum AnnouncementSpotter {
         }
         let trimmed = trim(transcript)
         return best.values
-            .sorted { ($0.position, $0.event.kind.rawValue) < ($1.position, $1.event.kind.rawValue) }
+            .sorted { a, b in
+                a.position != b.position ? a.position < b.position : a.event.kind.rawValue < b.event.kind.rawValue
+            }
             .map { item in
                 var event = item.event
                 event.transcript = trimmed
@@ -423,12 +426,21 @@ struct AnnouncementScan {
                 all.append(AnnouncementAnchorHit(start: match.start, end: match.end, score: score, form: String(pattern)))
             }
         }
-        all.sort { ($0.score, $0.end - $0.start, -$0.start) > ($1.score, $1.end - $1.start, -$1.start) }
+        all.sort(by: Self.isBetter)
         var kept: [AnnouncementAnchorHit] = []
         for hit in all where !kept.contains(where: { $0.start < hit.end && hit.start < $0.end }) {
             kept.append(hit)
         }
         return kept.sorted { $0.start < $1.start }
+    }
+
+    /// Higher score first, then the longer span, then the earlier one.
+    private static func isBetter(_ a: AnnouncementAnchorHit, _ b: AnnouncementAnchorHit) -> Bool {
+        if a.score != b.score { return a.score > b.score }
+        let lengthA = a.end - a.start
+        let lengthB = b.end - b.start
+        if lengthA != lengthB { return lengthA > lengthB }
+        return a.start < b.start
     }
 
     /// True when any of `needles` (raw) occurs between the two offsets.
@@ -898,8 +910,12 @@ enum AnnouncementFuzzy {
             previousCost = cost
             previousStart = start
         }
-        candidates.sort {
-            ($0.distance, abs($0.end - $0.start - m), $0.start) < ($1.distance, abs($1.end - $1.start - m), $1.start)
+        candidates.sort { a, b in
+            if a.distance != b.distance { return a.distance < b.distance }
+            let offA: Int = abs(a.end - a.start - m)
+            let offB: Int = abs(b.end - b.start - m)
+            if offA != offB { return offA < offB }
+            return a.start < b.start
         }
         var kept: [Match] = []
         for match in candidates where !kept.contains(where: { $0.start < match.end && match.start < $0.end }) {
@@ -972,7 +988,7 @@ enum AnnouncementNapRule {
         let route = trip.route
         if station == route.destinationID {
             if event.kind == .arriving { return now }
-            let leg = route.minutes.count >= 2 ? route.minutes[route.minutes.count - 1] - route.minutes[route.minutes.count - 2] : 0
+            let leg: Double = route.segmentMinutes.last ?? 0
             let lead = max(0, leg - Double(NapPlanner.clampMargin(trip.marginMinutes)))
             return now.addingTimeInterval(lead * 60)
         }
