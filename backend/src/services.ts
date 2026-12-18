@@ -1,4 +1,9 @@
 import { StatusAggregator } from "./aggregator.js";
+import { AnomalyService } from "./anomaly/service.js";
+import type { KeyValueStore } from "./history/kv.js";
+import { PositionService, positionsConfig } from "./positions/service.js";
+import type { PushScheduler } from "./push/scheduler.js";
+import type { ReportStore } from "./reports/store.js";
 import type { Config } from "./config.js";
 import { JrCentralProvider } from "./providers/jrcentral.js";
 import { JrEastProvider } from "./providers/jreast.js";
@@ -50,4 +55,25 @@ export function buildPusher(cfg: Config, logger: Pick<Console, "error"> = consol
     logger.error(`[push] APNs disabled: ${err instanceof Error ? err.message : String(err)}`);
     return new DryRunPusher();
   }
+}
+
+// Wave 2 (positions): live train positions from ODPT and the early trouble detector on top of them
+// (docs/WAVE2.md section 2). The detector's signals wake devices through the push scheduler.
+export function buildPositions(
+  cfg: Pick<Config, "odptConsumerKey">,
+  deps: { aggregator: Pick<StatusAggregator, "getAll">; reports: ReportStore | null; kv: KeyValueStore | null; scheduler: Pick<PushScheduler, "pushSignal"> | null },
+  env: NodeJS.ProcessEnv = process.env,
+): { positions: PositionService; anomalies: AnomalyService } {
+  const anomalies = new AnomalyService({
+    aggregator: deps.aggregator,
+    reports: deps.reports,
+    kv: deps.kv,
+    pushSignal: deps.scheduler ? (line, signal) => deps.scheduler!.pushSignal(line, signal) : undefined,
+  });
+  const positions = new PositionService({
+    consumerKey: cfg.odptConsumerKey,
+    intervalMs: positionsConfig(env).intervalMs,
+    onSnapshot: (snaps) => anomalies.onSnapshots(snaps),
+  });
+  return { positions, anomalies };
 }
