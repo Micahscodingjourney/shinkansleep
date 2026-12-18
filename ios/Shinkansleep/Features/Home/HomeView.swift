@@ -71,6 +71,9 @@ struct HomeView: View {
                                 fetchError: services.refresh.lastFetchError,
                                 demo: services.settings.demoDelayEnabled)
 
+                // Wave 3 (visitor): offline state, pass and the Tokyo → Kyoto quick trip; visitor mode only.
+                VisitorHomeCard()
+
                 // Wave 1 (decide): "Will you make it?" odds and choices; hidden when all clear.
                 DecisionCardView()
 
@@ -80,10 +83,16 @@ struct HomeView: View {
                 EveningCardView()
                 // Wave 2 (networkui): unofficial early-trouble signal for a watched line (never moves an alarm).
                 UnofficialSignalCard()
+                // Wave 3 (graph): a delay elsewhere likely to reach a watched line that is still normal (information only).
+                PropagationBanner()
+                // Wave 3 (listen): platform mode, the opt-in on-device announcement listener (information only).
+                AnnouncementHomeCard()
 
                 MorningCards()
 
                 SleepBankCard { collectionTab = .sleep }
+                // Wave 3 (report): "Your November commute report is ready" on the 1st of the month.
+                CommuteReportTeaser()
 
                 LiveCards(reportLine: reportLine) { line in
                     experience.reportRequest = line
@@ -172,6 +181,8 @@ struct HomeView: View {
             }
             // Wave 1 (nap): "Nap until Kyoto" entry point.
             ToolbarItem(placement: .topBarTrailing) { NapToolbarButton() }
+            // Wave 3 (camera): read a departure board (your train, platform, delay).
+            ToolbarItem(placement: .topBarTrailing) { BoardScanToolbarButton() }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     editorTarget = .new

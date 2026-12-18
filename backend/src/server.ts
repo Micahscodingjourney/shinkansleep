@@ -114,6 +114,18 @@ recorder.addPositionSource(positions);
 registerPositionRoutes(app, { positions, anomalies });
 void anomalies.init().then(() => positions.start());
 
+// Wave 3 (graph): delay propagation across the Tokyo network, GET /v1/propagation (diffusion baseline until a GNN
+// trained by .github/workflows/graph-train.yml passes the backtest gate) and its admin export/upload routes.
+const { PropagationService } = await import("./ml/graph/service.js");
+const { registerGraphRoutes } = await import("./ml/graph/routes.js");
+const { probAtLeast } = await import("./ml/distribution.js");
+const propagation = new PropagationService({ kv: storage.kv, history: storage.history, statuses: async () => (await aggregator.getAll()).lines, prior: (line, at) => probAtLeast(distributions!.empiricalPrior().distribution(line, at), 10), now: () => new Date(), logger: console });
+registerGraphRoutes(app, { service: propagation, history: storage.history, adminToken: cfg.adminToken, now: () => new Date() });
+void propagation.init();
+// Wave 3 (report): GET /v1/fares (JR fare-band table + ODPT odpt:RailwayFare) for the 定期 advisor.
+const { FaresService, registerFareRoutes } = await import("./fares/index.js");
+registerFareRoutes(app, { fares: new FaresService({ consumerKey: cfg.odptConsumerKey }) });
+
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {
   console.log(
     `Shinkansleep backend on :${info.port} — pusher=${pusher.name}, odpt=${cfg.odptConsumerKey ? "on" : "off"}, mock=${cfg.mockStatus ? "on" : "off"}, ` +

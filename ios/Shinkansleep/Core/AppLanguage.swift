@@ -14,7 +14,9 @@ import Foundation
 enum AppLanguage {
     /// True when the app's strings resolve to Japanese.
     static var isJapanese: Bool {
-        isJapanese(Bundle.main.preferredLocalizations.first)
+        // Wave 3 (visitor): visitor mode with "English first" keeps code-built text in English.
+        if VisitorMode.forcesEnglish() { return false }
+        return isJapanese(Bundle.main.preferredLocalizations.first)
     }
 
     /// `key` looked up in the app's String Catalog (the key itself when there is no entry).

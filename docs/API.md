@@ -582,6 +582,68 @@ are not kept) and serves it at once:
                                   "useModel": true, "reason": "CRPS 3.13 < prior 3.71, Brier@15 0.031 <= 0.062" } } } }
 ```
 `GET /v1/admin/foundation-forecast` (same auth) returns `{ "set": <the same summary> | null }`.
+## Delay propagation (wave 3)
+
+### `GET /v1/propagation?line=<id>`
+
+P(the line shows a 10+ min delay, or is suspended, 15 / 30 / 60 min from now | the whole network's state now),
+and the delayed lines whose delay can reach it. From the graph neural network when an uploaded model passed the
+server's backtest gate (`source: "gnn"`), else from the diffusion baseline (`source: "diffusion"`,
+`modelVersion: "diffusion-v1"`). docs/AI.md §14. All lines are computed together and cached 60 s
+(`Cache-Control: public, max-age=60`). Statuses older than 10 min count as unknown. Information only.
+```json
+{ "line": "tokyuToyoko", "generatedAt": "2026-12-18T07:05:00.000Z", "source": "diffusion",
+  "horizons": [ { "min": 15, "p": 0.27 }, { "min": 30, "p": 0.22 }, { "min": 60, "p": 0.13 } ],
+  "upstream": [ { "line": "metroFukutoshin", "delayMin": 25, "via": "shibuya" } ],
+  "modelVersion": "diffusion-v1" }
+```
+`p` rounded to 0.01. `upstream`: at most 5 lines delayed 10+ min (or suspended, `delayMin: null`) within three
+cross-line hops, strongest first; `via` is the station (iOS `StationCatalog` id) on the asked line where the delay
+arrives. `400 invalid_query` without `line`, `404 {"error":"unsupported_line"}` for an unknown id, `503
+{"error":"unavailable"}` if the computation fails.
+
+### `GET /v1/admin/history-export/positions?days=&to=` (wave 3)
+
+`Authorization: Bearer <ADMIN_TOKEN>` (`404` unset, `401` wrong). The positions sibling of
+`/v1/admin/history-export` for `.github/workflows/graph-train.yml`: `train_positions` binned per line, catalog
+station and 15 min, `text/csv`. `days` 1-14 (default 7, the default retention) before `to` (default now).
+```
+line,t,station,maxDelayMin,trains
+metroGinza,2026-12-18T06:00Z,shibuya,6,2
+metroGinza,2026-12-18T06:00Z,,,1
+```
+`station` is the catalog station the train is at or last passed (empty when the operator station is not in the
+catalog: the row still says the line had positions in that bin); `maxDelayMin` the largest delay reported there
+(empty when no train gave a number); `trains` the number of position rows.
+
+### `POST /v1/admin/graph-weights` (wave 3)
+
+Same auth (the default 64 KB body limit; the weights are about 21 KB). Posted weekly by `graph-train.yml`.
+```json
+{ "schemaVersion": 1, "model": "stgnn-v1", "createdAt": "2026-12-20T20:30:00.000Z",
+  "trainedThrough": "2026-12-15T20:00:00.000Z",
+  "weights": { "schemaVersion": 1, "networkHash": "6453b1a3dd4a8416", "arch": "stgnn-v1", "numFeatures": 6,
+               "hidden1": 8, "hidden2": 8, "gruHidden": 16, "windowSteps": 4, "horizonsMin": [15, 30, 60],
+               "gc1": { "w": [["…"]], "b": ["…"] }, "gc2": { "w": [["…"]], "b": ["…"] },
+               "gru": { "wIh": [["…"]], "wHh": [["…"]], "bIh": ["…"], "bHh": ["…"] },
+               "head": { "w": [["…"]], "b": ["…"] }, "lineBias": [["… 49 x 3 …"]] },
+  "jobBacktest": { "origins": 119, "horizons": ["…"], "modelBeatsBaseline": true } }
+```
+Matrices are row-major `[out][in]` (torch layout; the GRU's rows are r, z, n). `400 {"error":"invalid_upload",
+"issues":[string]}` on a wrong shape, a non-finite value, `networkHash` not matching the server's
+`network.json`, or `trainedThrough` in the future; `409 ingest_in_progress`; `503 store_failed`. On success the
+server backtests the weights on its own history from `trainedThrough` (docs/AI.md §14), stores weights + gate in
+`kv_store` (`ml:graph:v1`) and serves the GNN at once if the gate passed:
+```json
+{ "ok": true, "schemaVersion": 1, "model": "stgnn-v1", "modelVersion": "stgnn-v1-2026-12-20", "served": true,
+  "parameters": 1922, "createdAt": "…", "receivedAt": "…", "trainedThrough": "…", "jobBacktest": { "…": "…" },
+  "gate": { "evaluatedAt": "…", "from": "…", "to": "…", "origins": 119, "useModel": true,
+            "reason": "Brier below the baseline at +15 (0.0723 < 0.0766), …",
+            "horizons": [ { "horizonMin": 15, "n": 5770, "events": 845, "brierModel": 0.0723, "brierBaseline": 0.0766,
+                            "brierDiffusion": 0.0774, "logLossModel": 0.25, "logLossBaseline": 0.27 } ] } }
+```
+`GET /v1/admin/graph-weights` (same auth) returns `{ "model": <the same summary> | null }`.
+
 ## Third-party data and licences (risk, wave 2)
 
 | Source | Used for | Terms |
@@ -677,6 +739,98 @@ Errors: `400 invalid_query` (bad slug, `from` = `to`), `400 invalid_range`; `404
 when no loaded timetable serves `from` or `to` (no key, feed down, station outside the covered
 railways); `404 {"error":"no_connection"}` when the last train has left or a suspension leaves no way.
 Fails soft: a failing ODPT feed never makes the request fail.
+
+## `GET /v1/visitor/pack?lines=` (wave 3, visitor)
+
+The offline pack for visitor mode: a compact, static bundle the app downloads once (e.g. on hotel
+wifi) and keeps on the device, so stations, line stops and certificate links work without data.
+`lines` (optional): comma-separated line ids; missing or empty → all 49 lines. Duplicates are ignored;
+lines come back in `LINES` order. Only line ids go to the server.
+
+Source: generated from the app's own `StationCatalog.swift` and line names in `Models.swift`
+(`backend/src/visitor/catalog.ts`, regenerate with `npx tsx src/visitor/genCatalog.ts`; a test fails
+when they drift apart), and the certificate pages of `DelayCertificates.swift`. No live data: a status
+in an offline pack would go stale and look current, so the app keeps using `/v1/status` for that.
+Last-train answers for saved trips are fetched by the app from `/v1/last-train` and stored next to the pack.
+
+→ `200`, `Cache-Control: public, max-age=86400`, `ETag` (changes with the catalog and the set of lines;
+`If-None-Match` → `304`). About 31 KB for all 49 lines.
+```json
+{ "version": 1,
+  "catalogVersion": "a1e46e7f52da",
+  "generatedAt": "2026-12-18T04:27:58.768Z",
+  "lines": [
+    { "id": "tokaido", "name": "Tōkaidō", "nameJa": "東海道", "kind": "shinkansen", "operators": ["jrCentral"],
+      "stations": ["tokyo", "shinagawa", "shin-yokohama", "odawara", "…", "kyoto", "shin-osaka"] },
+    { "id": "tokyoMonorail", "name": "Tokyo Monorail", "nameJa": "東京モノレール", "kind": "jr",
+      "operators": ["tokyoMonorail"], "stations": ["hamamatsucho", "tennozu-isle", "haneda-airport-t3", "haneda-airport-t1-t2"] }
+  ],
+  "stations": { "tokyo": ["Tokyo", "東京"], "kyoto": ["Kyōto", "京都"], "…": ["…", "…"] },
+  "operators": {
+    "jrCentral": { "name": "JR Central", "url": "https://traininfo.jr-central.co.jp/shinkansen/sp/ja/index.html",
+                   "urlEn": "https://traininfo.jr-central.co.jp/shinkansen/sp/en/index.html", "kind": "status" },
+    "tokyoMonorail": { "name": "Tokyo Monorail", "url": "https://www.tokyo-monorail.co.jp/", "urlEn": null, "kind": "status" } } }
+```
+- `version`: pack format (1). The app rejects other versions and keeps its old pack.
+- `catalogVersion`: hash of the whole catalog (all lines); the app re-downloads when it changes or the
+  pack is older than 7 days.
+- `lines[].name` / `nameJa`: short names (`ShinkansenLine.englishName` / `japaneseName`; the app adds
+  "Shinkansen"/"Line"). `kind`: `shinkansen | jr | subway | private` (the Tokyo Monorail is `jr`).
+  `stations`: station slugs in line order, through-running stops first (Komachi: `tokyo, ueno, omiya,
+  sendai, morioka, …`). Clients skip line ids they don't know.
+- `stations`: slug → `[English with macrons, Japanese]`, only stations of the returned lines. The app
+  shows romaji without macrons ("Shin-Osaka"), as on most station signs.
+- `operators`: only those of the returned lines; `kind` `certificate` (a web delay certificate) or
+  `status` (status page; get the certificate at the station).
+
+Errors: `400 {"error":"unknown_line","line":"<id>"}` for an id the server doesn't know.
+JR Pass coverage is not in the pack: the app's `Core/JRPass.swift` decides it on the device.
+## `GET /v1/fares?from=&to=` (wave 3, report)
+
+Adult fares and commuter-pass (通勤定期) prices between two stations, for the app's 定期 advisor
+(`Core/TeikiAdvisor.swift`). `from`, `to`: `StationCatalog` slugs; nothing else goes to the server (the
+ride count and the wake journal stay on the phone). One option per operator that serves **both** stations;
+no through fares across operators.
+
+- **JR East** (`source:"table"`, `estimate:true`): the fare is computed on the shortest route in operating
+  km (営業キロ), as JR's rules require inside the Tokyo suburban area, by Dijkstra over a hand-entered km
+  graph (`backend/src/fares/jr.ts`, every JR station of the position map), then a fare band: km rounded
+  up → ticket / IC fare and the 1-month pass. The table (`tableVersion:"jreast-kansen-2026-03-estimate"`)
+  approximates JR East's 幹線 table after the March 2026 revision (which folded the 電車特定区間 /
+  山手線内 fares into it); it was entered by hand without access to JR's site and **must be checked by the
+  owner** before exact yen are promised. Ignored: 選択乗車, 特定運賃, the 品鶴線 special km.
+- **Tokyo Metro, Toei, private lines** (`source:"odpt"`): ODPT API v4 `odpt:RailwayFare` queried by
+  `odpt:fromStation` (`odpt.Station:<Operator>.<Railway>.<Name>`; Metro, Tōkyū, Keikyū, Sōtetsu and
+  Minatomirai via `api.odpt.org` with `ODPT_CONSUMER_KEY`, Toei and Yokohama Municipal via the keyless
+  `api-public.odpt.org`), asking from the destination too when the origin has no data (fares are
+  symmetric); the cheapest matching adult IC fare wins. ODPT has no pass prices: Metro and Toei passes come
+  from per-fare tables (`tableVersion:"tokyo-subway-2026-estimate"`, `estimate:true`, also to be verified);
+  private lines have `commuterPass: null`. ODPT answers are cached 24 h per station (failures 10 min).
+- Multi-month passes: 3-month = 1-month × 3 × 0.95, 6-month = 1-month × 6 × 0.9, rounded down to 10 yen.
+
+→ `200`, `Cache-Control: public, max-age=3600`, options cheapest IC fare first:
+```json
+{ "from": "shibuya", "to": "ueno",
+  "options": [
+    { "id": "tokyo-metro", "operator": "TokyoMetro", "lines": ["metroGinza"], "ticketFare": 260, "icFare": 252,
+      "commuterPass": { "oneMonth": 9590, "threeMonths": 27330, "sixMonths": 51780 }, "distanceKm": null,
+      "source": "odpt", "estimate": true, "tableVersion": "tokyo-subway-2026-estimate" },
+    { "id": "jr-east", "operator": "JR-East", "lines": ["yamanote"], "ticketFare": 260, "icFare": 253,
+      "commuterPass": { "oneMonth": 7700, "threeMonths": 21940, "sixMonths": 41580 }, "distanceKm": 12.2,
+      "source": "table", "estimate": true, "tableVersion": "jreast-kansen-2026-03-estimate" }
+  ],
+  "notes": ["JR East fares are estimates from a fare-band table on the shortest route.",
+            "Subway commuter-pass prices are estimates from fare-band tables."],
+  "generatedAt": "2026-12-18T12:00:00.000Z" }
+```
+`id` is one of `jr-east, tokyo-metro, toei, tokyu, keikyu, sotetsu, yokohama-municipal, minatomirai`;
+`lines` are the operator's line ids serving both stations (else those at either end). `estimate: true`
+means some number comes from a hand-entered table: the app writes "≈".
+
+Errors: `400 invalid_query` (bad slug, `from` = `to`); `404 {"error":"unknown_station"}` for a slug no
+operator here serves; `404 {"error":"no_fare"}` when nothing prices the pair (different operators only,
+ODPT down for a subway-only pair, beyond the JR table). Fails soft: a failing ODPT feed only removes
+that operator's option. Information only: never touches an alarm.
 
 ## `GET|POST /v1/cron/tick`
 
