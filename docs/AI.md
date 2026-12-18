@@ -21,6 +21,7 @@ here are contracts. If you must change one, change this file in the same PR.
 | 9 | Connection odds and decision card (wave 1) | Six-bin delay distributions per leg (server: ordinal forecast or smoothed empirical prior, live-conditioned) convolved with transfer slack; expected-utility ranking of stay / leave earlier / later train | Server `ml/` + device `Core/ConnectionOdds`, `TripOdds`, `DecisionAdvisor` | `DelayDistribution.fallback`, card hidden |
 | 10 | Clearance guarantee and recalibration (wave 1) | Conformal interval on censored incident durations (KM fallback); Adaptive Conformal Inference on the distributions' 90% upper tail | Server `ai/survival.ts`, `ml/conformal.ts` | KM median only |
 | 11 | Nap alarm before your stop (wave 1) | Log-space HMM over Core Motion (+GNSS when allowed) counting stops; ETA with adaptive conformal pad targeting 99% early enough | Device `Core/ArrivalHMM`, `NapPlanner` | Timetable alarm set at start |
+| J | Early trouble detection (wave 2) | ODPT train positions per line and direction: stalls against a robust per-segment dwell threshold (median + k·1.4826·MAD by JST hour band), headway gaps against a timetable-free running median, fused with crowd reports' reliability-weighted log-odds in a logistic combiner calibrated to a 1% base rate; emitted only at P ≥ 0.7 while the official status is normal | Server `backend/src/positions/`, `backend/src/anomaly/` | No signal (`signal: null`); positions alone still serve the map |
 
 ## 1. Principles (apply to every feature)
 
@@ -1166,3 +1167,42 @@ the data; this list is the authoritative record.
 - Commuter lines: incidents, retrieval, the analyst (tools, schemas, grounding with commuter line names)
   and clearance cover all 49 lines (prompt `analyst-v2`, simulated fixtures re-recorded). The ordinal
   `/v1/forecast` (and the analyst's `get_forecast` tool) and crowd fusion stay Shinkansen-only.
+
+**Wave 2: train positions and early trouble detection (J, [`WAVE2.md`](WAVE2.md) §2)**
+- Positions (`backend/src/positions/`): ODPT `odpt:Train` for Tokyo Metro (keyed), Toei and JR East (public
+  centre first, keyed fallback), 31 lines. Stations are the iOS `StationCatalog` ids (a test parses the Swift
+  file); operator stations missing from the catalog are placed by interpolating along `odpt:Railway`
+  station orders, so a train between Ōmori and Kamata shows between Ōimachi and Kamata. `direction` is
+  relative to the `stations` array (`ascending`/`descending`), not ODPT's operator-specific names. Polled
+  every 60 s (`POSITIONS_INTERVAL_MS`); `/v1/positions` serves a feed at most 30 s old. A feed whose newest
+  `dc:date` is 5 min old, or in which no train changed state for 5 min, is treated as frozen and not fed to
+  the detector (a frozen feed would otherwise look like a network-wide stall).
+- `train_positions` (recorder `PositionSource`): operator station ids, `direction` `down` = ascending along
+  the catalog order; stored on change or after 30 min unchanged (like `train_observations`), roughly
+  100-200k rows a day. No retention job yet.
+- Stalls: a train's state is the raw ODPT `(from, to)` pair; its duration is measured between snapshots (so
+  it carries up to one poll of quantization). Thresholds per segment state, direction and JST hour band
+  (night/early, morning peak, day, evening peak; the spec's "hour" pooled into bands so cells fill in days),
+  last 20 durations, median + k·1.4826·MAD, floored at median + 90 s and 150 s; at least 8 samples, else
+  all bands pooled, else a cold-start prior (8 min at a station, 6 min between stations). Origin/destination
+  layovers and the line's ends are never stall candidates. Durations are not learned while a signal is
+  active or the official status is not normal. State persists in `kv_store` `anomaly:dwell:v1`.
+- Gaps: passages are detected when a train's catalog position crosses a station between two snapshots
+  (and when a train vanishes within one station of its destination); the gap at a station is judged
+  against the median of its last ≥ 4 headways in 90 min, only while a train whose destination is at or
+  beyond it is still coming (no end-of-service alarms) and never at the direction's last station.
+- Combiner: `z = b0 + b1·log(stall ratio) + b2·#stalled + b3·log(gap ratio)` (clipped features), weighted ridge
+  logistic regression on synthetic sequences (`anomaly/simulate.ts`: block signalling, lognormal dwell with
+  heavy tails, stalls, origin holds, busy-station dwells, poll outages) with case weights for a 1% base rate
+  (prior correction); crowd log-odds (`ai/crowd.ts`, neutral prior, ±2.5 clamp) add to `z` with weight 1, so the
+  crowd alone can never emit. `#stalled` came out negative (collinear once followers queue) and was dropped
+  to keep P monotone. k was chosen on the grid 2-5 by detection − 0.1·false alarms/100 h − 0.02·latency;
+  the synthetic data barely separates k ≤ 3, ties go to the smaller k. Committed: `anomaly-v1`, k = 2,
+  b = (−8.5, 1.156, 0, 6.089). `npm run eval` on 120 held-out runs: 63% of disruptions ≥ 10 min detected,
+  median latency 13.7 min, 2.2 false alarms per 100 direction-hours, weighted ECE 0.001. These are synthetic
+  numbers: the simulator's normal peak congestion is harsh, and real calibration needs labelled history
+  (official status changes after a signal are the natural labels; re-fit with `npx tsx eval/anomaly.ts`).
+- Signal kind: `stalled` when the worst train stands ≥ 1.5× its threshold, else `gap`.
+- Push: `PushScheduler.pushSignal` wakes devices with a plan on the line between 2 h before and 1 h after its
+  normal wake time; the payload keeps the official `kind`/`delayMinutes` and adds `signal`. One push per new
+  signal, at most one per line per 20 min.

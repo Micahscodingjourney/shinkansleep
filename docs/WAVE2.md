@@ -55,6 +55,11 @@ published ODPT v4 schema, and fail soft (empty result, never a thrown request) o
   is still normal.
   `GET /v1/anomalies/:line` → `{ line, generatedAt, signal: null | { p, kind:"stalled"|"gap",
   segment:{from,to}, sinceMin, evidence:[string], label:"unofficial" } }`.
+  As built (positions PR): `TrainPosition.direction` is `"ascending" | "descending" | "unknown"` relative to
+  the `stations` array (Yamanote: ascending = inner loop, Tokyo → Kanda → Ueno); `fromStation` is the
+  station behind a running train, `toStation` the one ahead (null at a station). A stall at a station has
+  `segment.from == segment.to`; a gap's `segment.to` is the station nobody reached and `segment.from` where
+  the next train is. Push payload: the usual `{line, kind, delayMinutes}` plus `signal: {kind, p}`.
   Tests with synthetic snapshot sequences (a stall, a gap, normal dwell at a busy station).
 - Silent push: when a signal fires for a line a registered device watches, use the existing push
   scheduler to wake devices (informational; the app never moves alarms on it).
