@@ -165,8 +165,10 @@ struct AnnouncementTranslationLine: View {
             }
         }
         .translationTask(configuration) { session in
+            // The session is only used here, for this one request.
+            nonisolated(unsafe) let translator = session
             do {
-                let response = try await session.translate(text)
+                let response = try await translator.translate(text)
                 translated = response.targetText
             } catch {
                 canOffer = false
