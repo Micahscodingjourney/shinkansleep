@@ -13,6 +13,9 @@ import { registerReportRoutes } from "./reports/routes.js";
 import type { ReportService } from "./reports/service.js";
 import type { ReportSummary } from "./reports/summary.js";
 import type { DeviceStore } from "./store/devices.js";
+// Wave 2 (seats)
+import { registerSeatRoutes, seatReportHandler } from "./seats/routes.js";
+import type { SeatService } from "./seats/service.js";
 import { privacyPage, supportPage } from "./pages.js";
 import { isLineId, type LineStatus, LINES } from "./types.js";
 
@@ -43,6 +46,8 @@ export interface AppDeps {
   forecast?: Omit<ForecastRouteDeps, "now"> | null;
   /** Disruption analyst (/v1/disruptions/:line) and crowd fusion (/v1/crowd/:line). Omitted → 404. */
   ai?: AiRouteDeps | null;
+  // Wave 2 (seats): sleep-seat odds (/v1/seats) and "seat"/"standing" reports. Omitted → 404 / kind rejected.
+  seats?: SeatService | null;
   /** Abuse limits. Defaults suit one small Render instance; tests can loosen them. */
   limits?: Partial<AppLimits>;
 }
@@ -92,7 +97,7 @@ async function withCrowd<T extends LineStatus>(lines: T[], reports: ReportServic
   });
 }
 
-export function createApp({ aggregator, store, now = () => new Date(), supportEmail = null, history = null, reports = null, forecast = null, ai = null, limits }: AppDeps) {
+export function createApp({ aggregator, store, now = () => new Date(), supportEmail = null, history = null, reports = null, forecast = null, ai = null, seats = null, limits }: AppDeps) {
   const lim: AppLimits = { ...defaultLimits(), ...limits };
   const app = new Hono();
   // Standard hardening headers (nosniff, frame deny, HSTS, no referrer leaks...). The HTML pages are
@@ -157,7 +162,9 @@ export function createApp({ aggregator, store, now = () => new Date(), supportEm
   });
 
   if (history) registerHistoryRoutes(app, { ...history, now });
-  if (reports) registerReportRoutes(app, reports);
+  // Wave 2 (seats): seat reports ride on POST /v1/reports; odds on GET /v1/seats.
+  if (reports) registerReportRoutes(app, reports, console, seats ? seatReportHandler(seats) : null);
+  if (seats) registerSeatRoutes(app, seats);
   if (forecast) registerForecastRoutes(app, { ...forecast, now });
   if (ai) registerAiRoutes(app, ai);
 

@@ -3,11 +3,14 @@ import { z } from "zod";
 import { clientIp } from "../http/auth.js";
 import { LINES } from "../types.js";
 import { reportSchema, type ReportService } from "./service.js";
+// Wave 2 (seats): "seat" / "standing" ride reports feed the seat model (seats/), not the disruption summaries.
+import { isSeatReportKind } from "../seats/service.js";
+import type { SeatReportHandler } from "../seats/routes.js";
 
 const summaryQuerySchema = z.object({ line: z.enum(LINES).optional() });
 const issues = (e: z.ZodError) => e.issues.map((i) => ({ path: i.path.join("."), message: i.message }));
 
-export function registerReportRoutes(app: Hono, service: ReportService, logger: Pick<Console, "error"> = console): void {
+export function registerReportRoutes(app: Hono, service: ReportService, logger: Pick<Console, "error"> = console, seatReports: SeatReportHandler | null = null): void {
   app.post("/v1/reports", async (c) => {
     let body: unknown;
     try {
@@ -15,6 +18,8 @@ export function registerReportRoutes(app: Hono, service: ReportService, logger: 
     } catch {
       return c.json({ error: "invalid_json" }, 400);
     }
+    // Wave 2 (seats)
+    if (seatReports && isSeatReportKind((body as { kind?: unknown } | null)?.kind)) return seatReports(c, body);
     const parsed = reportSchema.safeParse(body);
     if (!parsed.success) return c.json({ error: "invalid_body", issues: issues(parsed.error) }, 400);
     let res;

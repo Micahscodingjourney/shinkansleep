@@ -16,6 +16,8 @@ import { ReportService } from "./reports/service.js";
 import { OpenMeteoClient } from "./weather/openMeteo.js";
 import { buildAggregator, buildPusher } from "./services.js";
 import { InMemoryDeviceStore } from "./store/devices.js";
+// Wave 2 (seats)
+import { OdptSeatSource, SeatService, SeatStats } from "./seats/index.js";
 
 const cfg = loadConfig();
 const aggregator = buildAggregator(cfg);
@@ -72,6 +74,9 @@ const nightly = async (opts: { days?: number }) => {
   return { ...result, reputation };
 };
 
+// Wave 2 (seats): ODPT survey + facility data (keyed, then public centre), rider stats in kv_store.
+const seats = new SeatService({ source: new OdptSeatSource({ consumerKey: cfg.odptConsumerKey, logger: console }), stats: new SeatStats(storage.kv) });
+
 const app = createApp({
   aggregator,
   store,
@@ -86,6 +91,7 @@ const app = createApp({
   reports,
   forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions },
   ai: { disruptions, crowd },
+  seats, // Wave 2 (seats)
 });
 
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {
