@@ -37,7 +37,7 @@ export interface DelayDistributionResponse {
 
 /** A live disruption conditions the distribution when `at` is within this many minutes of now. */
 export const LIVE_WINDOW_MIN = 60;
-/** Persistence of a disruption when no clearance curve is available: exponential with this median. OWNER REVIEW. */
+/** Persistence of a disruption when no clearance curve is available: exponential with this median. Owner approved 2026-12-18. */
 export const FALLBACK_CLEARANCE_MEDIAN_MIN = 45;
 /** The served distribution promises coverage only after this many conformal observations for the family. */
 export const MIN_ACI_OBSERVATIONS = 100;

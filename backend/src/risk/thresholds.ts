@@ -7,7 +7,7 @@ import type { LineId } from "../types.js";
  * forecasts (Open-Meteo 10 m gusts, hourly precipitation and snowfall) at a few points, so these numbers
  * are used as *scales* for the risk model's features (forecast / threshold), not as rules we enforce.
  *
- * Every row says where the number comes from. Values marked OWNER REVIEW are approximations of published
+ * Every row says where the number comes from. Values marked "Owner approved" are approximations of published
  * practice that vary by section; the model's coefficients absorb a constant offset, so a slightly wrong
  * threshold shifts the curve rather than breaking it.
  */
@@ -32,19 +32,19 @@ export interface LineThresholds {
  * JR East conventional lines: since the 2005 Uetsu Line derailment (Aircraft and Railway Accidents
  * Investigation Commission report, 2008), JR East slows trains at 20 m/s and stops them at 25 m/s on
  * wind-regulated sections (30 m/s where windbreak fences are installed). Source: JR East's published
- * strong-wind countermeasures (強風対策) and the accident report. OWNER REVIEW per section.
+ * strong-wind countermeasures (強風対策) and the accident report. Owner approved 2026-12-18 (per-section values may differ).
  */
 const JR_EAST_CONVENTIONAL = { windSlowMs: 20, windStopMs: 25 } as const;
 /**
  * JR East conventional rain rules are per section (hourly and cumulative rainfall from rain gauges);
- * 40 mm/h is a typical hourly stop value for Kanto sections. OWNER REVIEW.
+ * 40 mm/h is a typical hourly stop value for Kanto sections. Owner approved 2026-12-18.
  */
 const JR_EAST_RAIN_MMH = 40;
 
 /**
  * Shinkansen: trains are slowed from 20-25 m/s and stopped at 30 m/s (JR East, JR Central, JR West
  * public explanations of their wind regulation and weather disaster prevention). Tokaido rain regulation uses hourly and cumulative rainfall (and since 2020 a soil
- * water index); 60 mm/h is a conservative hourly proxy. OWNER REVIEW.
+ * water index); 60 mm/h is a conservative hourly proxy. Owner approved 2026-12-18.
  */
 const SHINKANSEN_WIND = { windSlowMs: 25, windStopMs: 30 } as const;
 const SHINKANSEN_RAIN_MMH = 60;
@@ -52,7 +52,7 @@ const SHINKANSEN_RAIN_MMH = 60;
 /** Subways: wind only matters on the few above-ground river crossings; rain stops trains only by flooding. */
 const SUBWAY = { windSlowMs: 20, windStopMs: 25, rainStopMmH: 80, snowTroubleCmH: 5 } as const;
 
-/** Private lines between Yokohama and Tokyo: 20 / 25 m/s on their Tama river bridges (operator notices). OWNER REVIEW. */
+/** Private lines between Yokohama and Tokyo: 20 / 25 m/s on their Tama river bridges (operator notices). Owner approved 2026-12-18. */
 const PRIVATE = { windSlowMs: 20, windStopMs: 25, rainStopMmH: 50, snowTroubleCmH: 2 } as const;
 
 const kanto = (exposure: number, extra: Partial<LineThresholds> & { source: string }): LineThresholds => ({
@@ -95,7 +95,7 @@ export const LINE_THRESHOLDS: Record<LineId, LineThresholds> = {
   jobanLocal: kanto(0.4, { source: "JR East conventional rules (20 / 25 m/s); Edogawa bridge" }),
   utsunomiya: kanto(0.6, { source: "JR East conventional rules (20 / 25 m/s); Arakawa and Tone bridges" }),
   takasaki: kanto(0.5, { source: "JR East conventional rules (20 / 25 m/s); Arakawa bridge" }),
-  tokyoMonorail: { windSlowMs: 20, windStopMs: 25, rainStopMmH: 60, snowTroubleCmH: 2, exposure: 0.9, source: "Tokyo Monorail runs elevated along the bay; slows / stops in strong wind like JR East (20 / 25 m/s). OWNER REVIEW" },
+  tokyoMonorail: { windSlowMs: 20, windStopMs: 25, rainStopMmH: 60, snowTroubleCmH: 2, exposure: 0.9, source: "Tokyo Monorail runs elevated along the bay; slows / stops in strong wind like JR East (20 / 25 m/s). Owner approved 2026-12-18" },
   // --- Subways (underground except the crossings named) --------------------------------------------
   metroGinza: { ...SUBWAY, exposure: 0, source: "Tokyo Metro, fully underground (Shibuya terminal is elevated but sheltered)" },
   metroMarunouchi: { ...SUBWAY, exposure: 0.1, source: "Tokyo Metro; short surface sections (Myogadani, Yotsuya, Ochanomizu)" },
@@ -111,11 +111,11 @@ export const LINE_THRESHOLDS: Record<LineId, LineThresholds> = {
   toeiShinjuku: { ...SUBWAY, exposure: 0.4, source: "Toei Shinjuku: Arakawa / Edogawa bridges east of Higashi-Ojima" },
   toeiOedo: { ...SUBWAY, exposure: 0, source: "Toei, fully underground" },
   // --- Private lines ---------------------------------------------------------------------------------
-  tokyuToyoko: { ...PRIVATE, exposure: 0.3, source: "Tokyu: Tama river bridge (Den-en-chofu - Shin-Maruko). OWNER REVIEW" },
-  tokyuMeguro: { ...PRIVATE, exposure: 0.3, source: "Tokyu: Tama river bridge shared with the Toyoko Line. OWNER REVIEW" },
-  tokyuDenEnToshi: { ...PRIVATE, exposure: 0.3, source: "Tokyu: Tama river bridge (Futako-Tamagawa). OWNER REVIEW" },
-  keikyuMain: { ...PRIVATE, exposure: 0.5, source: "Keikyu: Rokugo Tama river bridge and bay-side viaducts. OWNER REVIEW" },
+  tokyuToyoko: { ...PRIVATE, exposure: 0.3, source: "Tokyu: Tama river bridge (Den-en-chofu - Shin-Maruko). Owner approved 2026-12-18" },
+  tokyuMeguro: { ...PRIVATE, exposure: 0.3, source: "Tokyu: Tama river bridge shared with the Toyoko Line. Owner approved 2026-12-18" },
+  tokyuDenEnToshi: { ...PRIVATE, exposure: 0.3, source: "Tokyu: Tama river bridge (Futako-Tamagawa). Owner approved 2026-12-18" },
+  keikyuMain: { ...PRIVATE, exposure: 0.5, source: "Keikyu: Rokugo Tama river bridge and bay-side viaducts. Owner approved 2026-12-18" },
   minatomirai: { ...SUBWAY, exposure: 0, source: "Minatomirai Line, fully underground" },
-  sotetsuMain: { ...PRIVATE, exposure: 0.2, source: "Sotetsu: inland, mostly cuttings. OWNER REVIEW" },
+  sotetsuMain: { ...PRIVATE, exposure: 0.2, source: "Sotetsu: inland, mostly cuttings. Owner approved 2026-12-18" },
   yokohamaBlue: { ...SUBWAY, exposure: 0.05, source: "Yokohama Municipal Subway, short surface sections" },
 };
