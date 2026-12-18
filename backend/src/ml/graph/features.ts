@@ -103,6 +103,7 @@ export class StateGrid {
         const nd = inGrid ? this.nodeDelay[i * this.nBins + bb]! : NaN;
         x[o + 3] = Number.isNaN(nd) ? 0 : Math.min(nd, 30) / 30;
         x[o + 4] = inGrid && this.linePos[li * this.nBins + bb] ? 1 : 0;
+        x[o + 5] = known && (st.kind === KIND_CODE.suspended || st.delay >= TARGET_DELAY_MIN) ? 1 : 0;
       }
       out.push(x);
     }

@@ -41,14 +41,17 @@ export type HorizonMin = (typeof HORIZONS_MIN)[number];
 export const TARGET_DELAY_MIN = 10;
 
 /**
- * Node features per step (F = 5), all in [0, 1]:
+ * Node features per step (F = 6), all in [0, 1]:
  *  0 line delay: min(maxDelayMin, 60) / 60 of the node's line in the bin (0 when unknown);
  *  1 line suspended (1/0);
  *  2 line state unknown in the bin (recorder down / unknown status) (1/0);
  *  3 node delay: min(max train delay at this station in the bin, 30) / 30 from train positions (0 when none);
- *  4 positions available for the node's line in the bin (1/0).
+ *  4 positions available for the node's line in the bin (1/0);
+ *  5 line delayed now: 10+ min or suspended (1/0), the target's own definition.
  */
-export const NUM_FEATURES = 5;
+export const NUM_FEATURES = 6;
+/** Features of the line's own current state the head reads directly ([0, 1, 2, 5]). */
+export const HEAD_LINE_FEATURES = [0, 1, 2, 5] as const;
 
 /** Plain-JSON weights exported by the trainer (`POST /v1/admin/graph-weights`). Matrices are row-major [out][in]. */
 export interface GnnWeights {
@@ -68,9 +71,9 @@ export interface GnnWeights {
   gc2: { w: number[][]; b: number[] };
   /** torch.nn.GRUCell layout: rows [r; z; n] (3 * gruHidden), input = [x_t ; gc2 output]. */
   gru: { wIh: number[][]; wHh: number[][]; bIh: number[]; bHh: number[] };
-  /** Head over [mean_h ; max_h ; last line features (3)] -> one logit per horizon. */
+  /** Head over [mean_h ; max_h ; last-step line features HEAD_LINE_FEATURES (4)] -> one logit per horizon. */
   head: { w: number[][]; b: number[] };
-  /** Per-line logit offset [lines][horizons], in network.json's line order. */
+  /** Per-line logit offset [lines][horizons] (network.json's line order), applied while the line is not delayed now. */
   lineBias: number[][];
 }
 

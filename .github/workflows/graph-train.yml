@@ -1,0 +1,112 @@
+# Delay propagation across the Tokyo network (docs/WAVE3.md section 2, docs/AI.md section 14).
+# Weekly: exports line bins (GET /v1/admin/history-export) and train positions
+# (GET /v1/admin/history-export/positions) from the backend, trains the small spatio-temporal GNN on CPU
+# (PyTorch, pinned), checks that the TypeScript forward pass (backend/src/ml/graph/infer.ts) reproduces PyTorch's
+# outputs on the trained weights, and posts the weights to POST /v1/admin/graph-weights. The backend re-runs the
+# backtest on its own history and serves the GNN only if it beats "delayed now persists" + per-line prior;
+# otherwise GET /v1/propagation keeps the diffusion baseline. No model trains on Render.
+#
+# Repository secrets (same as retrain.yml / foundation-forecast.yml):
+#   SHINKANSLEEP_URL  e.g. https://shinkansleep.onrender.com
+#   ADMIN_TOKEN       same value as the ADMIN_TOKEN env var on Render
+# Without them (and on pull requests) the job proves the pipeline on synthetic history instead and uploads nothing.
+name: Graph train
+
+on:
+  schedule:
+    - cron: "0 20 * * 0" # Mondays 05:00 JST
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "forecast/shinkansleep_forecast/graph/**"
+      - "forecast/tests/test_graph.py"
+      - "backend/src/ml/graph/**"
+      - "backend/test/graph/**"
+      - ".github/workflows/graph-train.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: graph-train-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: forecast/shinkansleep_forecast/graph/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install (CPU-only torch)
+        working-directory: forecast
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -r shinkansleep_forecast/graph/requirements.txt
+          python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+
+      - name: Install backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Network graph is up to date
+        working-directory: backend
+        run: npx tsx src/ml/graph/generate.ts --check
+
+      - name: Python tests
+        working-directory: forecast
+        run: python -m pytest tests/test_graph.py
+
+      - name: Check secrets
+        id: secrets
+        env:
+          SHINKANSLEEP_URL: ${{ secrets.SHINKANSLEEP_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] || [ -z "$SHINKANSLEEP_URL" ] || [ -z "$ADMIN_TOKEN" ]; then
+            echo "::notice::No backend secrets (or a pull request): training on synthetic history, nothing is uploaded."
+            echo "real=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "real=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Train (synthetic history)
+        if: steps.secrets.outputs.real != 'true'
+        working-directory: forecast
+        run: python -m shinkansleep_forecast.graph --synthetic --synthetic-days 21 --out "$RUNNER_TEMP/upload.json"
+
+      - name: Train (backend history)
+        if: steps.secrets.outputs.real == 'true'
+        working-directory: forecast
+        env:
+          SHINKANSLEEP_URL: ${{ secrets.SHINKANSLEEP_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: python -m shinkansleep_forecast.graph --dry-run --out "$RUNNER_TEMP/upload.json"
+
+      - name: TypeScript inference matches PyTorch on the trained weights
+        run: |
+          if [ ! -f "$RUNNER_TEMP/upload.json" ]; then echo "::notice::Not enough history yet; nothing trained."; exit 0; fi
+          (cd forecast && python -m shinkansleep_forecast.graph.parity --weights "$RUNNER_TEMP/upload.json" --out "$RUNNER_TEMP/parity.json")
+          (cd backend && GRAPH_PARITY_FIXTURE="$RUNNER_TEMP/parity.json" npx vitest run test/graph/parity.test.ts)
+
+      - name: Upload weights
+        if: steps.secrets.outputs.real == 'true'
+        working-directory: forecast
+        env:
+          SHINKANSLEEP_URL: ${{ secrets.SHINKANSLEEP_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          if [ ! -f "$RUNNER_TEMP/upload.json" ]; then echo "::notice::Nothing to upload."; exit 0; fi
+          python -m shinkansleep_forecast.graph --post "$RUNNER_TEMP/upload.json"

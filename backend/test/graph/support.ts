@@ -14,7 +14,7 @@ export function persistenceWeights(net: Network, scale = 600, bias: number[] = [
   const h2 = 8;
   const G = 16;
   const zeros = (r: number, c: number) => Array.from({ length: r }, () => new Array<number>(c).fill(0));
-  const head = zeros(HORIZONS_MIN.length, 2 * G + 3);
+  const head = zeros(HORIZONS_MIN.length, 2 * G + 4);
   for (const row of head) row[2 * G] = scale;
   const b = bias.length === HORIZONS_MIN.length ? bias : HORIZONS_MIN.map(() => bias[0]!);
   return {

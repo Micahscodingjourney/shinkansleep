@@ -116,7 +116,7 @@ describe("weights upload and the gate", () => {
     const body = (await res.json()) as { served: boolean; gate: { reason: string }; parameters: number };
     expect(body.served).toBe(false);
     expect(body.gate.reason).toMatch(/no history/);
-    expect(body.parameters).toBe(8 * 5 + 8 + 8 * 8 + 8 + 48 * 13 + 48 * 16 + 96 + 3 * 35 + 3 + 49 * 3);
+    expect(body.parameters).toBe(8 * 6 + 8 + 8 * 8 + 8 + 48 * 14 + 48 * 16 + 96 + 3 * 36 + 3 + 49 * 3);
     expect(((await kv.get(GRAPH_KV_KEY)) as StoredGraphModel).modelVersion).toBe("stgnn-v1-2026-12-18");
     const p = (await (await app.request("/v1/propagation?line=yamanote")).json()) as PropagationResponse;
     expect(p.source).toBe("diffusion");

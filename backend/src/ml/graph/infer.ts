@@ -1,5 +1,5 @@
 import type { Network } from "./network.js";
-import { type GnnWeights, HORIZONS_MIN, NUM_FEATURES, WINDOW_STEPS } from "./types.js";
+import { type GnnWeights, HEAD_LINE_FEATURES, HORIZONS_MIN, NUM_FEATURES, WINDOW_STEPS } from "./types.js";
 
 /**
  * Pure-TypeScript inference of the spatio-temporal GNN (no dependencies; runs on Render's 512 MB).
@@ -9,8 +9,11 @@ import { type GnnWeights, HORIZONS_MIN, NUM_FEATURES, WINDOW_STEPS } from "./typ
  * "Diffusion convolutional recurrent neural network: data-driven traffic forecasting", ICLR), kept tiny:
  *   per step s:  H1 = relu(A_hat X_s W1^T + b1);  H2 = relu(A_hat H1 W2^T + b2)       (two GCN layers, Kipf & Welling 2017)
  *                h  = GRUCell([X_s ; H2], h)                                          (shared over nodes, Cho et al. 2014)
- *   per line L:  z_L = [mean_{v in L} h_v ; max_{v in L} h_v ; X_last(L)[0..2]]
- *                p_L,k = sigmoid(head_k . z_L + head_b_k + lineBias_L,k)              (k = 15/30/60 min)
+ *   per line L:  z_L = [mean_{v in L} h_v ; max_{v in L} h_v ; X_last(L)[0, 1, 2, 5]]
+ *                p_L,k = sigmoid(head_k . z_L + head_b_k + (1 - delayedNow_L) lineBias_L,k)   (k = 15/30/60 min)
+ * The per-line offset applies only while the line is not delayed now (feature 5), so the model nests the gate's
+ * baseline exactly: with the hidden part of the head at zero it is "delayed now persists" (a global rate) for
+ * delayed lines and a per-line base rate otherwise. The trainer starts from that point.
  * Mirrors `forecast/shinkansleep_forecast/graph/model.py` (PyTorch); `test/graph/parity.test.ts` checks the
  * outputs against PyTorch's within 1e-5 on a fixture PyTorch wrote.
  */
@@ -54,7 +57,7 @@ export function checkWeights(w: GnnWeights, net: Network): string[] {
   push(shape(w.gru?.wHh, 3 * G, G, "gru.wHh"));
   push(vec(w.gru?.bIh, 3 * G, "gru.bIh"));
   push(vec(w.gru?.bHh, 3 * G, "gru.bHh"));
-  push(shape(w.head?.w, H, 2 * G + 3, "head.w"));
+  push(shape(w.head?.w, H, 2 * G + HEAD_LINE_FEATURES.length, "head.w"));
   push(vec(w.head?.b, H, "head.b"));
   push(shape(w.lineBias, net.lines.length, H, "lineBias"));
   return errs;
@@ -118,7 +121,7 @@ export function infer(net: Network, w: GnnWeights, window: readonly Float64Array
   const last = window[window.length - 1]!;
   return net.lines.map((_, li) => {
     const nodes = net.lineNodes[li]!;
-    const z = new Float64Array(2 * G + 3);
+    const z = new Float64Array(2 * G + HEAD_LINE_FEATURES.length);
     for (let g = 0; g < G; g++) {
       let s = 0;
       let m = -Infinity;
@@ -131,9 +134,10 @@ export function infer(net: Network, w: GnnWeights, window: readonly Float64Array
       z[G + g] = nodes.length ? m : 0;
     }
     const first = nodes[0];
-    for (let d = 0; d < 3; d++) z[2 * G + d] = first === undefined ? 0 : last[first * F + d]!;
+    HEAD_LINE_FEATURES.forEach((f, d) => (z[2 * G + d] = first === undefined ? 0 : last[first * F + f]!));
     return HORIZONS_MIN.map((_, k) => {
-      let s = w.head.b[k]! + w.lineBias[li]![k]!;
+      const delayedNow = first === undefined ? 0 : last[first * F + 5]!;
+      let s = w.head.b[k]! + (1 - delayedNow) * w.lineBias[li]![k]!;
       const row = w.head.w[k]!;
       for (let d = 0; d < z.length; d++) s += row[d]! * z[d]!;
       return sigmoid(s);
