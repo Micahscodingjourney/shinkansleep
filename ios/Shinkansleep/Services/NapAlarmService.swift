@@ -273,8 +273,10 @@ final class NapAlarmService {
         guard let trip, let filter else { return }
         let estimate = filter.estimate()
         let status = AppServices.shared.statusCache.status(for: trip.route.line)
-        let plan = NapPlanner.plan(trip: trip, estimate: estimate, status: status, padMinutes: pad.padMinutes,
+        var plan = NapPlanner.plan(trip: trip, estimate: estimate, status: status, padMinutes: pad.padMinutes,
                                    now: now)
+        // Wave 3 (listen): a heard "次は/まもなく<your stop>" can only pull the nap alarm earlier.
+        plan = AnnouncementNapBridge.applied(to: plan, napID: trip.id, now: now)
         self.estimate = estimate
         self.plan = plan
         if !alarmFinished, let fire = scheduled?.fireDate, now < fire {

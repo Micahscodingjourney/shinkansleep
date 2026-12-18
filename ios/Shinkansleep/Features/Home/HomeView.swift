@@ -80,6 +80,8 @@ struct HomeView: View {
                 EveningCardView()
                 // Wave 2 (networkui): unofficial early-trouble signal for a watched line (never moves an alarm).
                 UnofficialSignalCard()
+                // Wave 3 (listen): platform mode, the opt-in on-device announcement listener (information only).
+                AnnouncementHomeCard()
 
                 MorningCards()
 
