@@ -42,8 +42,10 @@ struct WilsonInterval: Codable, Sendable, Equatable {
         let denominator = 1 + z2 / n
         let centre = (p + z2 / (2 * n)) / denominator
         let half = z * (p * (1 - p) / n + z2 / (4 * n * n)).squareRoot() / denominator
+        // At p = 0 or 1 the bound is exactly 0 or 1; don't let rounding leave it a hair inside.
         return WilsonInterval(successes: s, trials: trials,
-                              lower: max(0, centre - half), upper: min(1, centre + half))
+                              lower: s == 0 ? 0 : max(0, centre - half),
+                              upper: s == trials ? 1 : min(1, centre + half))
     }
 }
 
