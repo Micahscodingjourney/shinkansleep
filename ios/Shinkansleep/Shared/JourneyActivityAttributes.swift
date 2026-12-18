@@ -44,6 +44,9 @@ struct JourneyActivityAttributes: ActivityAttributes, Sendable, Hashable {
         var weakestLegLine: String? = nil
         /// The best alternative when it beats staying, e.g. "Leave 10 min earlier · 92%".
         var suggestion: String? = nil
+        /// Wave 2 (networkui): stations until the next train towards the user's direction
+        /// reaches their station (live positions, walking/platform phases only); nil when unknown.
+        var stationsAway: Int? = nil
 
         /// Minutes until the expected departure at `now` (rounded up, never negative).
         func minutesToDeparture(at now: Date) -> Int {

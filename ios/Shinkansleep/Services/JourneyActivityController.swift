@@ -74,7 +74,9 @@ final class JourneyActivityController {
         let odds = JourneyOddsMonitor.shared.liveOdds(for: input.plan.id,
                                                       onDayOf: WakePlanner.normalWake(for: input.decision),
                                                       now: now, calendar: calendar)
-        let state = Self.contentState(input: input, snapshot: snapshot, now: now, calendar: calendar, odds: odds)
+        var state = Self.contentState(input: input, snapshot: snapshot, now: now, calendar: calendar, odds: odds)
+        // Wave 2 (networkui): "N stations away" from live positions (information only; fails soft to nil).
+        state.stationsAway = await PositionsClient.shared.stationsAway(for: input.plan, phase: snapshot.phase, now: now)
 
         if now >= end {
             await JourneyActivityBridge.endAll(except: nil, final: state)

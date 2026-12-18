@@ -43,6 +43,7 @@ struct LineStatusStrip: View {
                 HStack(spacing: 10) {
                     ForEach(lines) { line in
                         LineStatusChip(line: line, status: statuses[line])
+                            .lineMapEntry(line) // Wave 2 (networkui): tap a chip for the live line map.
                     }
                 }
                 .padding(.vertical, 2)

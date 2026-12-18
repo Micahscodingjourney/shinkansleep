@@ -74,6 +74,9 @@ struct HomeView: View {
                 // Wave 1 (decide): "Will you make it?" odds and choices; hidden when all clear.
                 DecisionCardView()
 
+                // Wave 2 (networkui): unofficial early-trouble signal for a watched line (never moves an alarm).
+                UnofficialSignalCard()
+
                 MorningCards()
 
                 SleepBankCard { collectionTab = .sleep }
