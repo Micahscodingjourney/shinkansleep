@@ -84,6 +84,8 @@ struct HomeView: View {
                 MorningCards()
 
                 SleepBankCard { collectionTab = .sleep }
+                // Wave 3 (report): "Your November commute report is ready" on the 1st of the month.
+                CommuteReportTeaser()
 
                 LiveCards(reportLine: reportLine) { line in
                     experience.reportRequest = line
