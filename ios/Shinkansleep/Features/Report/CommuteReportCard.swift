@@ -103,7 +103,7 @@ struct CommuteReportCard: View {
             }
             if let worst = report.worstWeekday {
                 highlight(symbol: "calendar.badge.exclamationmark", tint: Theme.amber) {
-                    Text("Toughest day: \(weekdayName(worst.weekday)), late \(worst.disrupted) of \(worst.mornings) times")
+                    Text("Toughest day: \(weekdayName(worst.weekday)), late \(worst.disrupted) of ^[\(worst.mornings) time](inflect: true)")
                 }
             }
             if let biggest = report.biggestDelay {

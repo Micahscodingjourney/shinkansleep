@@ -73,7 +73,7 @@ struct TeikiSection: View {
     @ViewBuilder
     private func adviceView(_ advice: TeikiAdvice) -> some View {
         if let plan, let route = route(for: plan) {
-            Text("\(route.fromName) → \(route.toName) · \(advice.ridesPerMonth) rides a month")
+            Text("\(route.fromName) → \(route.toName) · ^[\(advice.ridesPerMonth) ride](inflect: true) a month")
                 .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 .foregroundStyle(Theme.secondaryInk)
         }

@@ -85,7 +85,7 @@ struct OfflinePackRow: View {
 
     private var summary: LocalizedStringKey {
         if let pack = visitor.pack {
-            "\(pack.lines.count) lines, \(pack.pack.stations.count) stations, \(pack.lastTrains.count) last trains saved. Works without data."
+            "^[\(pack.lines.count) line](inflect: true), ^[\(pack.pack.stations.count) station](inflect: true), ^[\(pack.lastTrains.count) last train](inflect: true) saved. Works without data."
         } else {
             "Saves stations, line stops, delay certificate links and tonight's last trains for your trips, so the app still helps without data."
         }

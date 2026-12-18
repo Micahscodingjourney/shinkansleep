@@ -276,7 +276,8 @@ def literals(path: Path, custom: dict[str, set[str]]):
 
 
 def key_pattern(text: str) -> re.Pattern:
-    parts = [re.escape(p) for p in text.split("\x00")]
+    # With interpolations, SwiftUI and String(localized:) escape a literal "%" in the key as "%%".
+    parts = [re.escape(p.replace("%", "%%")) for p in text.split("\x00")]
     spec = r"%(?:\d+\$)?(?:ll|l)?[@dfus]|%lld|%lf"
     return re.compile("^" + f"(?:{spec})".join(parts) + "$")
 
