@@ -395,6 +395,71 @@ below the 90% upper bound (rounded up to the line's observable grid: commuter li
 `guaranteeBound`: long-run coverage ≥ 0.9 − `guaranteeBound`. `alphaT` is the adaptive miss level
 (projected to ≤ 0.5), `alphaServed` the value used to reshape the served tail.
 
+## Train positions and early trouble signals (wave 2)
+
+Lines with a position feed (31): the 18 JR East Tokyo-area lines except `tokyoMonorail`, and the 13 Tokyo
+Metro and Toei lines. Every other line id (and an unknown id) gets `404 {"error":"unsupported_line"}`.
+Tokyo Metro positions need `ODPT_CONSUMER_KEY` (its `odpt:Train` is keyed only); without the key the
+Metro lines answer 404 as well.
+
+### `GET /v1/positions/:line`
+
+Live train positions from ODPT `odpt:Train` (Tokyo Metro on `api.odpt.org`; Toei and JR East on the public
+centre `api-public.odpt.org`, keyed API as fallback), at most 30 s old. `Cache-Control: public, max-age=30`.
+```json
+{ "line": "keihinTohoku", "observedAt": "2026-12-18T22:00:40.000Z", "source": "odpt",
+  "trains": [
+    { "line": "keihinTohoku", "trainNumber": "611B", "direction": "ascending",
+      "fromStation": "oimachi", "toStation": "kamata", "delaySec": 0, "observedAt": "2026-12-18T22:00:35.000Z" } ],
+  "stations": ["omiya", "saitama-shintoshin", "urawa", "…", "ofuna"] }
+```
+- `stations`: the line's stations in order, exactly the app's `StationCatalog.sequences[line]` ids.
+- `fromStation` / `toStation`: catalog ids. At a station: `toStation: null`. Between two: `fromStation` is
+  the station behind the train, `toStation` the one ahead. The catalog lists main stations only; a train at
+  or between stations the catalog does not have is shown between the enclosing catalog stations (placed
+  through the operator's station order, `odpt:Railway`). Trains that cannot be placed (branch lines such as
+  the Marunouchi Hōnanchō branch, stations beyond the catalog's ends) are left out.
+- `direction`: relative to `stations`: `ascending` moves towards the last station, `descending` towards the
+  first, `unknown` when the feed does not say. On the Yamanote loop `ascending` is the inner loop (Tokyo →
+  Kanda → Ueno), and `toStation` wraps from `yurakucho` to `tokyo`.
+- `delaySec`: ODPT `odpt:delay` in seconds, `null` when the feed has no number.
+- `observedAt` (top level): newest train time on the line, or the fetch time when no train runs.
+- Fail-soft: when ODPT is unreachable or answers garbage, `trains` is `[]` (never a 5xx). Positions older
+  than 10 min are not served.
+
+Licence: ODPT data is used under the Public Transportation Open Data Center terms. The JR East Kanto train
+location dataset (`jreast__r_train_location`, `odpt.Operator:JR-East`) is listed on the public centre under
+licence id `odpt-ptodcll`; the dev container cannot reach odpt.org, so the licence text and its attribution
+wording were **not verified** from here. Before release, open the dataset page on
+`ckan.odpt.org`/`developer.odpt.org`, confirm the licence id and copy the required attribution into the app
+(About / data sources). Do the same for the Tokyo Metro and Toei `odpt:Train` datasets (ODPT licences
+require attribution and carry no guarantee of accuracy, which suits an "unofficial" label).
+
+### `GET /v1/anomalies/:line`
+
+Early trouble detection (unofficial). `Cache-Control: public, max-age=30`.
+```json
+{ "line": "keihinTohoku", "generatedAt": "2026-12-18T22:06:10.000Z",
+  "signal": { "p": 0.82, "kind": "stalled", "segment": { "from": "oimachi", "to": "kamata" }, "sinceMin": 7,
+              "evidence": [ "Train 611B has not moved between Ōimachi and Kamata for 7 min (usually about 2 min).",
+                            "3 trains in this direction are standing longer than usual.",
+                            "The official status still says normal service." ],
+              "label": "unofficial" } }
+```
+- `signal` is `null` unless P(disruption) ≥ 0.7 **and** the official status of the line is `normal`, and
+  when the position feed has been silent for 3 min.
+- `kind`: `stalled` (a train has stood still for ≥ 1.5× the robust threshold of its segment; `segment` is
+  where it stands, `from == to` when it stands at a station) or `gap` (no train reached `segment.to` for
+  much longer than the running median headway there; `segment.from` is where the next train is).
+- `sinceMin`: minutes the train has not moved, or since a train last reached the station.
+- `evidence`: English sentences built from the numbers (show them as they are; Japanese at integration).
+- `p` is calibrated for a 1% base rate on synthetic sequences (see `docs/AI.md` §13); crowd reports add
+  their reliability-weighted log-odds. Informational only: the app never moves an alarm on it.
+
+Silent push: when a new signal starts on a line, devices with a plan on that line whose normal wake time is
+within the next 2 h (or passed less than 1 h ago) get the usual silent push with the official
+`kind`/`delayMinutes` plus `"signal": {"kind": "stalled", "p": 0.82}` (at most one per line per 20 min).
+
 ## `GET|POST /v1/cron/tick`
 
 Runs one history recording pass now (and wakes a sleeping free instance). `Authorization: Bearer
@@ -405,6 +470,9 @@ Runs one history recording pass now (and wakes a sleeping free instance). `Autho
   "result": { "observedAt": "…", "lines": 49, "trains": 14, "weather": 0, "notices": 0, "positions": 0, "errors": [], "durationMs": 812 } }
 ```
 `ok` is `false` when part of the pass failed (`errors` lists what); the status is still `200`.
+`positions` counts `train_positions` rows: a train's row is stored when its operator station, delay or
+direction changed since its last row, or after 30 min unchanged (wave 2). Expect roughly 100-200k rows a
+day with the 5-min pass; the table has no retention job yet.
 
 ## `GET /healthz`
 → `200 {"ok": true}`

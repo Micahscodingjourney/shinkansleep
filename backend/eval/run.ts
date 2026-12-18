@@ -521,6 +521,8 @@ async function main() {
     report.retrieval = await evalRetrieval();
     report.crowd = evalCrowd();
     report.grounding = evalGrounding();
+    // Wave 2 (positions): early trouble detector backtest on synthetic snapshot sequences (src/anomaly/backtest.ts).
+    report.anomaly = (await import("../src/anomaly/backtest.js")).anomalyEval(gate);
   }
   report.gates = gates;
   console.log(`\n## Gates\n`);

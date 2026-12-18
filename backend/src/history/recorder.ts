@@ -96,6 +96,8 @@ export class HistoryRecorder {
   private readonly weather: WeatherSource | null;
   private readonly trainSources: TrainDelaySource[];
   private readonly positionSources: PositionSource[];
+  // Wave 2 (positions): dedupe of train_positions rows, like trains (change or heartbeat).
+  private readonly positionSeen = new Map<string, Seen>();
   private readonly onPass: HistoryRecorderOptions["onPass"];
 
   private timer: NodeJS.Timeout | null = null;
@@ -126,6 +128,11 @@ export class HistoryRecorder {
     this.onPass = opts.onPass;
     this.now = opts.now ?? (() => new Date());
     this.logger = opts.logger ?? console;
+  }
+
+  // Wave 2 (positions): position feeds are built after the recorder in server.ts.
+  addPositionSource(src: PositionSource): void {
+    this.positionSources.push(src);
   }
 
   start(): void {
@@ -217,16 +224,28 @@ export class HistoryRecorder {
 
     if (this.positionSources.length && this.store.appendPositions) {
       await attempt("store positions", async () => {
+        // Wave 2 (positions): a row when a train's position or delay changed since its last stored row, or after
+        // trainHeartbeatMs (default 30 min), so a long stall stays visible without re-storing every pass.
         const rows: PositionObservation[] = [];
+        const keys: string[] = [];
+        const inPass = new Set<string>();
         for (const src of this.positionSources) {
           try {
-            for (const p of await src.latestPositions()) rows.push({ ...p, observedAt });
+            for (const p of await src.latestPositions()) {
+              const key = `${p.source}|${p.line}|${p.trainId}`;
+              const prev = this.positionSeen.get(key);
+              if (inPass.has(key) || (prev && prev.key === positionValue(p) && t - prev.at < this.trainHeartbeatMs)) continue;
+              rows.push({ ...p, observedAt });
+              keys.push(key);
+              inPass.add(key);
+            }
           } catch (err) {
             result.errors.push(`positions ${src.name}: ${(err as Error)?.message ?? err}`);
           }
         }
         await this.store.appendPositions!(rows);
         result.positions = rows.length;
+        rows.forEach((r, i) => this.positionSeen.set(keys[i]!, { key: positionValue(r), at: t }));
       });
     }
 
@@ -320,6 +339,7 @@ export class HistoryRecorder {
   private prune(t: number): void {
     const day = 24 * 60 * 60_000;
     for (const [k, v] of this.trainSeen) if (t - v.at > 6 * 60 * 60_000) this.trainSeen.delete(k);
+    for (const [k, v] of this.positionSeen) if (t - v.at > 6 * 60 * 60_000) this.positionSeen.delete(k); // Wave 2 (positions)
     for (const [k, at] of this.noticeSeen) if (t - at > day) this.noticeSeen.delete(k);
   }
 }
@@ -335,6 +355,9 @@ function trainKey(r: TrainObservation): string {
 }
 function trainValue(r: TrainObservation): string {
   return `${r.line}|${r.delayMinutes}`;
+}
+function positionValue(r: Pick<PositionObservation, "fromStation" | "toStation" | "delayMinutes" | "direction">): string {
+  return `${r.fromStation}|${r.toStation}|${r.delayMinutes}|${r.direction}`;
 }
 function weatherValue(r: WeatherObservation): string {
   return r.missing ? "missing" : (r.weatherTime ?? "");

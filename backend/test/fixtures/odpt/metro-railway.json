@@ -1,0 +1,58 @@
+[
+  {
+    "@type": "odpt:Railway",
+    "owl:sameAs": "odpt.Railway:TokyoMetro.Ginza",
+    "odpt:operator": "odpt.Operator:TokyoMetro",
+    "odpt:ascendingRailDirection": "odpt.RailDirection:TokyoMetro.Asakusa",
+    "odpt:descendingRailDirection": "odpt.RailDirection:TokyoMetro.Shibuya",
+    "odpt:stationOrder": [
+      { "odpt:index": 1, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Shibuya" },
+      { "odpt:index": 2, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Omotesando" },
+      { "odpt:index": 3, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Gaiemmae" },
+      { "odpt:index": 4, "odpt:station": "odpt.Station:TokyoMetro.Ginza.AoyamaItchome" },
+      { "odpt:index": 5, "odpt:station": "odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke" },
+      { "odpt:index": 6, "odpt:station": "odpt.Station:TokyoMetro.Ginza.TameikeSanno" },
+      { "odpt:index": 7, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Toranomon" },
+      { "odpt:index": 8, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Shimbashi" },
+      { "odpt:index": 9, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Ginza" },
+      { "odpt:index": 10, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Kyobashi" },
+      { "odpt:index": 11, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Nihombashi" },
+      { "odpt:index": 12, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Mitsukoshimae" },
+      { "odpt:index": 13, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Kanda" },
+      { "odpt:index": 14, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Suehirocho" },
+      { "odpt:index": 15, "odpt:station": "odpt.Station:TokyoMetro.Ginza.UenoHirokoji" },
+      { "odpt:index": 16, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Ueno" },
+      { "odpt:index": 17, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Inaricho" },
+      { "odpt:index": 18, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Tawaramachi" },
+      { "odpt:index": 19, "odpt:station": "odpt.Station:TokyoMetro.Ginza.Asakusa" }
+    ]
+  },
+  {
+    "@type": "odpt:Railway",
+    "owl:sameAs": "odpt.Railway:TokyoMetro.Marunouchi",
+    "odpt:operator": "odpt.Operator:TokyoMetro",
+    "odpt:ascendingRailDirection": "odpt.RailDirection:TokyoMetro.Ikebukuro",
+    "odpt:descendingRailDirection": "odpt.RailDirection:TokyoMetro.Ogikubo",
+    "odpt:stationOrder": [
+      { "odpt:index": 1, "odpt:station": "odpt.Station:TokyoMetro.Marunouchi.Ogikubo" },
+      { "odpt:index": 2, "odpt:station": "odpt.Station:TokyoMetro.Marunouchi.MinamiAsagaya" },
+      { "odpt:index": 3, "odpt:station": "odpt.Station:TokyoMetro.Marunouchi.ShinKoenji" },
+      { "odpt:index": 4, "odpt:station": "odpt.Station:TokyoMetro.Marunouchi.HigashiKoenji" },
+      { "odpt:index": 5, "odpt:station": "odpt.Station:TokyoMetro.Marunouchi.ShinNakano" },
+      { "odpt:index": 6, "odpt:station": "odpt.Station:TokyoMetro.Marunouchi.NakanoSakaue" },
+      { "odpt:index": 7, "odpt:station": "odpt.Station:TokyoMetro.Marunouchi.NishiShinjuku" },
+      { "odpt:index": 8, "odpt:station": "odpt.Station:TokyoMetro.Marunouchi.Shinjuku" }
+    ]
+  },
+  {
+    "@type": "odpt:Railway",
+    "owl:sameAs": "odpt.Railway:TokyoMetro.MarunouchiBranch",
+    "odpt:stationOrder": [
+      { "odpt:index": 1, "odpt:station": "odpt.Station:TokyoMetro.MarunouchiBranch.NakanoSakaue" },
+      { "odpt:index": 2, "odpt:station": "odpt.Station:TokyoMetro.MarunouchiBranch.NakanoShimbashi" },
+      { "odpt:index": 3, "odpt:station": "odpt.Station:TokyoMetro.MarunouchiBranch.NakanoFujimicho" },
+      { "odpt:index": 4, "odpt:station": "odpt.Station:TokyoMetro.MarunouchiBranch.Honancho" }
+    ]
+  },
+  { "@type": "odpt:Railway", "owl:sameAs": "odpt.Railway:TokyoMetro.Ginza", "odpt:stationOrder": "broken" }
+]

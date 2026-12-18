@@ -88,6 +88,15 @@ const app = createApp({
   ai: { disruptions, crowd },
 });
 
+// Wave 2 (positions): ODPT train positions → train_positions, GET /v1/positions/:line, early trouble detection
+// (GET /v1/anomalies/:line, silent push). POSITIONS_INTERVAL_MS=0 stops polling (positions are then fetched on demand).
+const { buildPositions } = await import("./services.js");
+const { registerPositionRoutes } = await import("./positions/routes.js");
+const { positions, anomalies } = buildPositions(cfg, { aggregator, reports: storage.reports, kv: storage.kv, scheduler });
+recorder.addPositionSource(positions);
+registerPositionRoutes(app, { positions, anomalies });
+void anomalies.init().then(() => positions.start());
+
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {
   console.log(
     `Shinkansleep backend on :${info.port} — pusher=${pusher.name}, odpt=${cfg.odptConsumerKey ? "on" : "off"}, mock=${cfg.mockStatus ? "on" : "off"}, ` +
