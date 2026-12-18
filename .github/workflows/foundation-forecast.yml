@@ -1,0 +1,85 @@
+# Nightly foundation-model forecasts for the commuter lines (docs/WAVE2.md section 5, docs/AI.md section 13).
+# Runs after the nightly retrain (retrain.yml, 03:30 JST): exports 15-min delay bins from the backend, runs
+# Chronos-Bolt small zero-shot on CPU (36 h of hourly quantiles per line + 14 daily hindcasts for the rolling
+# backtest), and posts the set to POST /v1/admin/foundation-forecast. The backend validates it, runs the
+# backtest gate per line, and serves the model only where it beats the empirical prior. No model runs on Render.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions), the same as retrain.yml:
+#   SHINKANSLEEP_URL  e.g. https://shinkansleep.onrender.com
+#   ADMIN_TOKEN       same value as the ADMIN_TOKEN env var on Render
+# Without them the tests still run and the forecast step prints a notice and succeeds.
+# Optional repository variable CHRONOS_REVISION pins the Hugging Face weights commit (default: main).
+name: Foundation forecast
+
+on:
+  schedule:
+    - cron: "15 19 * * *" # 04:15 JST, 45 min after the retrain
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "forecast/**"
+      - ".github/workflows/foundation-forecast.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-forecast-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: forecast
+    env:
+      HF_HOME: ${{ github.workspace }}/.hf
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      CHRONOS_REVISION: ${{ vars.CHRONOS_REVISION }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: forecast/requirements.txt
+
+      - name: Install (CPU-only torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+          python -c "import torch, chronos; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+
+      - name: Tests
+        run: python -m pytest
+
+      - name: Check secrets
+        id: secrets
+        if: github.event_name != 'pull_request'
+        env:
+          SHINKANSLEEP_URL: ${{ secrets.SHINKANSLEEP_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          if [ -z "$SHINKANSLEEP_URL" ] || [ -z "$ADMIN_TOKEN" ]; then
+            echo "::notice::SHINKANSLEEP_URL or ADMIN_TOKEN secret not set; skipping the foundation forecast."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache model weights
+        if: steps.secrets.outputs.run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: .hf/hub
+          key: hf-chronos-bolt-small-${{ vars.CHRONOS_REVISION || 'main' }}
+
+      - name: Forecast and upload
+        if: steps.secrets.outputs.run == 'true'
+        env:
+          SHINKANSLEEP_URL: ${{ secrets.SHINKANSLEEP_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: python -m shinkansleep_forecast --model chronos-bolt-small --out upload.json
