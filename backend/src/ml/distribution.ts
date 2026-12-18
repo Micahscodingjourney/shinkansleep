@@ -28,7 +28,7 @@ export function binOf(minutes: number): number {
 
 /**
  * Fail-safe network shape (the same numbers as `DelayDistribution.fallback` on the device): mostly on time
- * with a fat tail. It is the base measure every empirical estimate is shrunk towards. OWNER REVIEW: judgement.
+ * with a fat tail. It is the base measure every empirical estimate is shrunk towards. Owner approved 2026-12-18 (judgement).
  */
 export const BASE_SHAPE: readonly number[] = [0.8, 0.1, 0.04, 0.03, 0.02, 0.01];
 

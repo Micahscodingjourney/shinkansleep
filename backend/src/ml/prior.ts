@@ -8,7 +8,7 @@ import type { OrdinalParams, OrdinalPrior } from "./ordinal.js";
  * model's parametrization. It is both the cold-start predictor (`source: "prior"`) and the Bayesian prior
  * mean the trained model is shrunk towards.
  *
- * OWNER REVIEW NEEDED: the numbers below are judgement calls, not fitted values. Each has a comment.
+ * Owner approved 2026-12-18: the numbers below are judgement calls, not fitted values. Each has a comment.
  */
 
 /**
