@@ -1,0 +1,14 @@
+{
+  "reportDatetime": "2026-12-18T05:00:00+09:00",
+  "publishingOffice": "新潟地方気象台",
+  "headlineText": "上越、中越では、１８日夜遅くまで暴風雪や大雪に警戒してください。",
+  "areaTypes": [
+    {
+      "areas": [
+        { "code": "150010", "warnings": [ { "code": "13", "status": "継続" } ] },
+        { "code": "150020", "warnings": [ { "code": "02", "status": "注意報から警報" }, { "code": "06", "status": "発表" }, { "code": "26", "status": "継続" } ] },
+        { "code": "150030", "warnings": [ { "code": "06", "status": "継続" } ] }
+      ]
+    }
+  ]
+}

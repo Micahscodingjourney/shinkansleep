@@ -92,6 +92,9 @@ const app = createApp({
   forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions, foundation: { service: foundation, history: storage.history } }, // Wave 2 (forecast): foundation
   ai: { disruptions, crowd },
 });
+// Wave 2 (risk): GET /v1/risk/:line (weather and quake suspension risk), fit + conformal tracking in the background.
+const { registerRiskRoutes, startRisk } = await import("./risk/index.js");
+registerRiskRoutes(app, { risk: startRisk({ history: storage.history, kv: storage.kv, trainDays: cfg.mlTrainDays }).risk, now: () => new Date(), adminToken: cfg.adminToken });
 
 // Wave 2 (positions): ODPT train positions → train_positions, GET /v1/positions/:line, early trouble detection
 // (GET /v1/anomalies/:line, silent push). POSITIONS_INTERVAL_MS=0 stops polling (positions are then fetched on demand).

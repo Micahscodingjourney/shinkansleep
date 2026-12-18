@@ -1,0 +1,22 @@
+{
+  "reportDatetime": "2026-12-18T16:42:00+09:00",
+  "publishingOffice": "銚子地方気象台",
+  "headlineText": "北東部、北西部では、１９日朝まで強風に注意してください。",
+  "notice": "",
+  "areaTypes": [
+    {
+      "areas": [
+        { "code": "120010", "warnings": [ { "code": "15", "status": "発表" }, { "code": "14", "status": "継続" }, { "code": "16", "status": "発表" } ] },
+        { "code": "120020", "warnings": [ { "code": "15", "status": "継続" }, { "code": "05", "status": "解除" } ] },
+        { "code": "120030", "warnings": [ { "code": "10", "status": "解除" } ] }
+      ]
+    },
+    {
+      "areas": [
+        { "code": "1210000", "warnings": [ { "code": "15", "status": "発表", "levels": [] } ] },
+        { "code": "1220400", "warnings": [ { "code": "03", "status": "発表" } ] }
+      ]
+    }
+  ],
+  "timeSeries": []
+}

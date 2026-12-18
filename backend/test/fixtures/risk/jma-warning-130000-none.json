@@ -1,0 +1,17 @@
+{
+  "reportDatetime": "2026-12-18T10:40:00+09:00",
+  "publishingOffice": "気象庁",
+  "headlineText": "",
+  "notice": "",
+  "areaTypes": [
+    {
+      "areas": [
+        { "code": "130010", "warnings": [ { "status": "発表警報・注意報はなし" } ] },
+        { "code": "130020", "warnings": [ { "code": "16", "status": "継続" } ] },
+        { "code": "130030", "warnings": [ { "code": "14", "status": "解除" } ] }
+      ]
+    },
+    { "areas": [ { "code": "1310100", "warnings": [ { "status": "発表警報・注意報はなし" } ] } ] }
+  ],
+  "timeSeries": []
+}
