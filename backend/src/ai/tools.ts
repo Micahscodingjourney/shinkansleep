@@ -37,8 +37,23 @@ export function toolDefinitions(): Anthropic.Beta.Messages.BetaTool[] {
   }));
 }
 
-export const wrapOperatorText = (s: string) => `<operator_text>${s.replace(/<\/?operator_text>/g, "")}</operator_text>`;
-export const unwrapOperatorText = (s: string) => s.replace(/<\/?operator_text>/g, "").trim();
+/**
+ * Removes every operator_text tag, in any case or spacing, until none is left, so a scraped notice can't
+ * close the wrapper early (e.g. `</operator_te</operator_text>xt>` or `</OPERATOR_TEXT >`) and smuggle text
+ * outside the untrusted block.
+ */
+const OPERATOR_TAG = /<\s*\/?\s*operator_text\b[^>]*>/gi;
+export function stripOperatorTags(s: string): string {
+  let prev: string;
+  let out = s;
+  do {
+    prev = out;
+    out = out.replace(OPERATOR_TAG, "");
+  } while (out !== prev);
+  return out;
+}
+export const wrapOperatorText = (s: string) => `<operator_text>${stripOperatorTags(s)}</operator_text>`;
+export const unwrapOperatorText = (s: string) => stripOperatorTags(s).trim();
 
 export interface ToolCallRecord {
   name: string;
