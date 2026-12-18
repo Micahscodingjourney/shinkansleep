@@ -153,6 +153,13 @@ when the same device reported the same line + kind in the last 10 min, `429
 {"error":"rate_limited","retryAfterSec":n}` (per device: burst 5 then 1 per 2 min; per client IP:
 burst 30 then 1 per 20 s). 409/429 carry `Retry-After`. `503 reports_unavailable` if storage fails.
 
+Seat reports (wave 2): `kind: "seat" | "standing"` ("got a seat" / "stood") after a ride go to the seat
+model (`GET /v1/seats`), not to the disruption summaries below. Extra fields: `station` (boarding
+station, **required**), `to` (destination, gives the direction), `car` (1–20), `at` (ride start, ISO
+8601; ignored when older than 12 h or in the future). Same `201` body. Limits: one per device and line
+per 30 min (`409 duplicate`), per device burst 4 then 1 per 10 min, per IP burst 30 then 1 per 20 s.
+Only decayed counts per (line, direction, station, car, JST hour, day type) are kept, no raw reports.
+
 ### `GET /v1/reports/summary?line=`
 
 Last-30-min summary. With `line`: one object; without: `{ "generatedAt": "…", "lines": [ … all ten … ] }`.
@@ -584,6 +591,46 @@ are not kept) and serves it at once:
 | Open-Meteo forecast API, `models=jma_seamless` | Gust, rain and snow forecasts | Data CC BY 4.0 (credit Open-Meteo and the JMA model). The free `api.open-meteo.com` tier is **non-commercial only** (and rate-limited); a paid app or ads count as commercial. Set `OPEN_METEO_API_KEY` (commercial subscription) to switch the risk forecasts to `customer-api.open-meteo.com`. The recorder (`weather/openMeteo.ts`) and the delay model (`ml/weatherForecast.ts`) still use the free host: the owner must move them too before a commercial launch. |
 
 The app shows "From JMA warnings, Open-Meteo forecasts and P2P quake reports" on the risk card.
+## Seats (wave 2)
+
+### `GET /v1/seats?line=&from=&to=&at=`
+
+Sleep-seat planner: P(seat | line, direction, car, boarding station, JST hour, weekday/holiday) per car
+for the ride `from` → `to` on `line`, and the car that stops by the exit at `to`. `from`/`to` are the
+app's station ids (`monzen-nakacho`), English names (`Monzen-nakacho`, `Shin-Ōsaka · 新大阪`) or, for the
+subway, kanji (`大手町`). `at` ISO 8601 with offset (default now). `Cache-Control: public, max-age=300`.
+
+Lines: the Tokyo subway (Tokyo Metro, Toei) once ODPT data has loaded, and the Shinkansen non-reserved
+cars 1–3 of `tokaido`, `sanyo`, `kyushu`. Errors: `400 invalid_query | same_station`,
+`404 unsupported_line` (other lines; Hayabusa & co. are all-reserved), `404 unknown_station`,
+`404 no_seat_data` (subway line without ODPT data yet), `503 seats_unavailable` (took > 8 s).
+```json
+{ "line": "tokaido", "from": "tokyo", "to": "kyoto", "at": "2026-12-16T02:00:00.000Z",
+  "cars": [ { "car": 1, "pSeat": 0.93, "nearExit": false, "note": "Non-reserved, far end of the platform: shortest queue" },
+            { "car": 2, "pSeat": 0.88, "nearExit": false, "note": "Non-reserved" },
+            { "car": 3, "pSeat": 0.82, "nearExit": false, "note": "Non-reserved" } ],
+  "best": { "car": 1, "pSeat": 0.93, "reason": "The train starts here: queue at the car 1 marker for the best odds." },
+  "exitCar": null, "source": "prior", "reports": 0, "modelVersion": "seats-bb-v1",
+  "generatedAt": "2026-12-15T22:00:00.000Z" }
+```
+A subway answer has one entry per car (10 on the Tōzai line) and, when `odpt:StationFacility` knows
+the destination platform, `"exitCar": { "car": 3, "exitName": "丸の内北口" }` (exit names as ODPT
+publishes them, usually Japanese) and `nearExit: true` on cars that stop by an exit, e.g.
+`{ "car": 3, "pSeat": 0.07, "nearExit": true, "note": "Change for Hanzomon at Otemachi" }`.
+
+- `pSeat`: posterior mean of a hierarchical Beta-Binomial model, 2 decimals (docs/AI.md §0 row 15).
+  Prior: subway from an ODPT `odpt:PassengerSurvey` gravity flow model, weekday/holiday load curves and
+  car position (`odpt:StationFacility`); Shinkansen from time of day, day type, peak seasons (Nozomi is
+  all-reserved at New Year, Golden Week and Obon) and the boarding station. Rider seat reports shift the
+  whole train first, then each car.
+- `best`: the car with the highest `pSeat` (ties: the one by the exit). The app re-ranks by the user's
+  sleep / fast-exit preference (`Core/SeatPlanner.swift`).
+- `source`: `"odpt"` or `"prior"`, with `"+crowd"` once rider reports weigh ≥ 1; `reports` is their
+  decayed, similarity-weighted count.
+- ODPT data: `odpt:Railway`, `odpt:PassengerSurvey`, `odpt:StationFacility` for `TokyoMetro` and
+  `Toei` from `api.odpt.org` (with `ODPT_CONSUMER_KEY`), then the keyless `api-public.odpt.org`;
+  refreshed daily, a failure retries after 30 min and keeps the last good data.
+- Information only: never touches an alarm.
 
 ## `GET|POST /v1/cron/tick`
 

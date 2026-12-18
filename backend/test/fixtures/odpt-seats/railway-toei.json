@@ -1,0 +1,80 @@
+[
+ {
+  "@id": "urn:ucode:_00001C000000000000010000030E3A14",
+  "@type": "odpt:Railway",
+  "owl:sameAs": "odpt.Railway:Toei.Shinjuku",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:railwayTitle": {
+   "ja": "新宿線",
+   "en": "Shinjuku Line"
+  },
+  "odpt:ascendingRailDirection": "odpt.RailDirection:Toei.Motoyawata",
+  "odpt:descendingRailDirection": "odpt.RailDirection:Toei.Shinjuku",
+  "odpt:stationOrder": [
+   {
+    "odpt:index": 1,
+    "odpt:station": "odpt.Station:Toei.Shinjuku.Shinjuku",
+    "odpt:stationTitle": {
+     "ja": "新宿",
+     "en": "Shinjuku"
+    }
+   },
+   {
+    "odpt:index": 2,
+    "odpt:station": "odpt.Station:Toei.Shinjuku.ShinjukuSanchome",
+    "odpt:stationTitle": {
+     "ja": "新宿三丁目",
+     "en": "ShinjukuSanchome"
+    }
+   },
+   {
+    "odpt:index": 3,
+    "odpt:station": "odpt.Station:Toei.Shinjuku.Akebonobashi",
+    "odpt:stationTitle": {
+     "ja": "曙橋",
+     "en": "Akebonobashi"
+    }
+   },
+   {
+    "odpt:index": 4,
+    "odpt:station": "odpt.Station:Toei.Shinjuku.Ichigaya",
+    "odpt:stationTitle": {
+     "ja": "市ヶ谷",
+     "en": "Ichigaya"
+    }
+   },
+   {
+    "odpt:index": 5,
+    "odpt:station": "odpt.Station:Toei.Shinjuku.Kudanshita",
+    "odpt:stationTitle": {
+     "ja": "九段下",
+     "en": "Kudanshita"
+    }
+   },
+   {
+    "odpt:index": 6,
+    "odpt:station": "odpt.Station:Toei.Shinjuku.Jimbocho",
+    "odpt:stationTitle": {
+     "ja": "神保町",
+     "en": "Jimbocho"
+    }
+   },
+   {
+    "odpt:index": 7,
+    "odpt:station": "odpt.Station:Toei.Shinjuku.Ogawamachi",
+    "odpt:stationTitle": {
+     "ja": "小川町",
+     "en": "Ogawamachi"
+    }
+   },
+   {
+    "odpt:index": 8,
+    "odpt:station": "odpt.Station:Toei.Shinjuku.Iwamotocho",
+    "odpt:stationTitle": {
+     "ja": "岩本町",
+     "en": "Iwamotocho"
+    }
+   }
+  ]
+ }
+]

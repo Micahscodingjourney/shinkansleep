@@ -1,0 +1,17 @@
+[
+ {
+  "@type": "odpt:StationFacility",
+  "owl:sameAs": "odpt.StationFacility:Toei.Jimbocho",
+  "odpt:platformInformation": [
+   {
+    "odpt:railway": "odpt.Railway:Toei.Shinjuku",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 4,
+    "odpt:railDirection": "odpt.RailDirection:Toei.Motoyawata",
+    "odpt:surroundingArea": [
+     "A1 Jimbocho crossing"
+    ]
+   }
+  ]
+ }
+]
