@@ -16,7 +16,8 @@ Line ids are the `ShinkansenLine` raw values (`LINES` in backend/src/types.ts):
 Clients must skip line ids they don't know (new lines get added). The ordinal forecast
 (`/v1/forecast`) and crowd fusion (`/v1/crowd/:line`) cover the Shinkansen only; a commuter line there
 gets `404 {"error":"unsupported_line"}`. Delay distributions (`/v1/delay-distribution`), disruption
-analysis and clearance intervals (`/v1/disruptions/:line`) and the history cover all 49 lines.
+analysis and clearance intervals (`/v1/disruptions/:line`), suspension risk (`/v1/risk/:line`) and the
+history cover all 49 lines.
 
 ## `LineStatus`
 
@@ -298,6 +299,58 @@ error. `Cache-Control: public, max-age=60`.
   began, Δ = `at` − now) it is truncated to ≥ `d`, else it is the usual distribution.
 - Like every forecast this is information only; it never moves an alarm later.
 
+### `GET /v1/risk/:line?at=`
+
+Wave 2 (K): weather and quake **suspension risk**, P(the line is suspended or 30+ min late at some point
+in the 12 h from `at`). **All 49 lines.** `at` is ISO 8601 with offset, from 60 min ago to 72 h ahead
+(default: now). `404 {"error":"unsupported_line","supportedLines":[…]}` for an unknown line,
+`400 invalid_query` / `400 invalid_range`, `503 risk_unavailable` on an internal error.
+`Cache-Control: public, max-age=300`. The app asks during the night before a plan with
+`at = max(now, departure − 11 h)` so the window covers the departure.
+```json
+{ "line": "keiyo", "at": "2026-12-18T13:00:00.000Z", "p": 0.73, "level": "high",
+  "drivers": [
+    { "text": "Gusts up to 22 m/s forecast (trains slow at 20 m/s and stop at 25 m/s)",
+      "textJa": "最大瞬間風速22m/sの予報（20m/sで徐行、25m/sで運転見合わせ）" },
+    { "text": "JMA strong wind advisory in effect (Chiba)", "textJa": "気象庁の強風注意報が発表中（千葉県）" } ],
+  "warnings": ["Strong wind advisory (Chiba)"],
+  "quake": null,
+  "generatedAt": "2026-12-18T12:00:00.000Z",
+  "source": "prior", "modelVersion": "risk-prior-v1",
+  "weather": { "gustMaxMs": 22, "rainMaxMmH": 1.5, "snowMaxCmH": 0, "gustPeakAt": "2026-12-18T20:00:00.000Z" } }
+```
+- `p` is rounded to 0.01; `level`: `low` < 0.2 ≤ `medium` < 0.5 ≤ `high`.
+- `drivers`: at most three reasons, strongest first, plus "No weather forecast available right now…" when
+  Open-Meteo could not be reached. Every number in them comes from the response (forecast maxima, the
+  line's thresholds, the quake), never from a language model.
+- `warnings`: active JMA warnings and advisories (wind, rain, snow, snowstorm, flood, and their emergency
+  levels) on the prefectures the line crosses; only when `at` is within 24 h of now.
+- `quake`: `{ "maxShindo": "5-", "epicenter": "千葉県北西部", "at": "…" }` after a quake of shindo 4 or more
+  (`"4"`, `"5-"`, `"5+"`, `"6-"`, `"6+"`, `"7"`, the largest in the line's prefectures) in the 2 h before
+  `at`: trains are likely held for track inspection. **Not an earthquake early warning** (EEW needs a
+  licensed delivery service); reports arrive minutes after the shaking.
+- `weather`: forecast maxima at the line's points over the window (null = no forecast).
+- Model (`backend/src/risk/`): logistic over threshold-scaled features — max gust / the line's wind stop
+  speed, max hourly rain / its rain stop rate, snowfall / its trouble rate (each hinged: 0 at half the
+  threshold, 1 at it, capped at 2), the highest JMA warning level (0-3), the quake flag, and exposure ×
+  wind (river bridges, bay shore, elevated track). Per-line thresholds with sources:
+  `backend/src/risk/thresholds.ts`. Coefficients: a documented prior (`risk-prior-v1`) until a MAP fit on
+  our history (12 h windows labelled from line rows, hindsight weather at the logged points; warnings and
+  quakes keep their prior coefficients) beats it on the newest 20% of windows (`source: "model"`,
+  `modelVersion: "risk-logit-<date>"`); then Platt scaling; then label-conditional Adaptive Conformal
+  Inference (`ml/conformal.ts`) tracking that ≥ 90% of actual disruptions were served at `medium` or
+  above, which may only *raise* the served risk. Refit when the stored fit is older than 20 h; tracking
+  every 15 min (one self-forecast per line per hour, resolved 12 h later).
+- Information only: the app may propose an *earlier* one-off wake the user confirms; the risk never moves
+  an alarm later.
+
+### `GET /v1/admin/risk`
+
+`Authorization: Bearer <ADMIN_TOKEN>` (`404` when unset, `401` on a wrong token): the serving risk model
+(coefficients by feature name, Platt parameters, fit report with test log loss / Brier vs the prior) and
+the conformal state (`conformal`: `targetCoverage`, `alphaT`, `alphaServed`, `n` resolved disruptions,
+`longRunCoverage` = share served at medium or above, `guaranteeBound`), plus `pending` self-forecasts.
+
 ### `GET /v1/disruptions/:line`
 
 Analysis of the line's current disruption: cause, typical time to clear (from our own history), a
@@ -394,6 +447,16 @@ below the 90% upper bound (rounded up to the line's observable grid: commuter li
 15 min" when normal); `longRunCoverage` over all `n` checks, `rollingCoverage` over the last 500,
 `guaranteeBound`: long-run coverage ≥ 0.9 − `guaranteeBound`. `alphaT` is the adaptive miss level
 (projected to ≤ 0.5), `alphaServed` the value used to reshape the served tail.
+
+## Third-party data and licences (risk, wave 2)
+
+| Source | Used for | Terms |
+|---|---|---|
+| JMA bosai JSON, `https://www.jma.go.jp/bosai/warning/data/warning/<office>.json` | Warnings and advisories (`/v1/risk`) | JMA website terms of use (気象庁ホームページ利用規約, compatible with the Public Data License / CC BY 4.0): free reuse including commercial, with attribution such as "出典：気象庁ホームページ" and a note when the content is edited. The bosai JSON is undocumented and may change without notice; the parser fails soft (unknown office = no warnings). We poll at most one file per office every 10 min. |
+| P2P地震情報 JSON API v2, `https://api.p2pquake.net/v2/history?codes=551` | Recent quakes, shindo per prefecture | Free, no key; the service asks clients to keep request rates low (we cache 60 s and fetch on demand) and to credit "P2P地震情報". Data relayed from JMA earthquake information. Not an early warning: EEW (緊急地震速報) redistribution needs a licensed vendor and is out of scope. |
+| Open-Meteo forecast API, `models=jma_seamless` | Gust, rain and snow forecasts | Data CC BY 4.0 (credit Open-Meteo and the JMA model). The free `api.open-meteo.com` tier is **non-commercial only** (and rate-limited); a paid app or ads count as commercial. Set `OPEN_METEO_API_KEY` (commercial subscription) to switch the risk forecasts to `customer-api.open-meteo.com`. The recorder (`weather/openMeteo.ts`) and the delay model (`ml/weatherForecast.ts`) still use the free host: the owner must move them too before a commercial launch. |
+
+The app shows "From JMA warnings, Open-Meteo forecasts and P2P quake reports" on the risk card.
 
 ## `GET|POST /v1/cron/tick`
 

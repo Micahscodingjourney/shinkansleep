@@ -52,6 +52,7 @@ curl localhost:8787/v1/status/tohoku
 | `ANTHROPIC_MODEL` | `claude-opus-5-5` | Model for the analyst. Opus/Sonnet/Fable models get the server-side refusal fallback. |
 | `AI_MAX_CALLS_PER_HOUR` | `30` | Claude analyses per hour across all lines (token bucket); `0` disables Claude calls. |
 | `ML_TRAIN_DAYS` | `120` | Days of history per nightly retrain (14-366). Training is bounded to 60 000 rows. |
+| `OPEN_METEO_API_KEY` | – | Wave 2 (risk): commercial Open-Meteo key. Set → the suspension-risk forecasts (`/v1/risk`) use `customer-api.open-meteo.com`; unset → the free, non-commercial `api.open-meteo.com`. See docs/API.md, licences. |
 
 If any of `APNS_KEY_ID`/`APNS_TEAM_ID`/`APNS_KEY_P8` is missing the server uses the
 **DryRunPusher**, which logs pushes instead of sending them.

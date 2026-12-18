@@ -95,6 +95,11 @@ published ODPT v4 schema, and fail soft (empty result, never a thrown request) o
   documented prior; calibrated with Platt scaling; recalibrated by `ml/conformal.ts` coverage.
   `GET /v1/risk/:line?at=<ISO>` → `{ line, at, p, level:"low"|"medium"|"high", drivers:[{text,
   textJa}], warnings:[string], quake: null | {maxShindo, epicenter, at}, generatedAt }`.
+  As built (additive): `source:"model"|"prior"`, `modelVersion`, `weather:{gustMaxMs, rainMaxMmH,
+  snowMaxCmH, gustPeakAt}` (forecast maxima over the window, for the card's "gusts 22 m/s"); the window is
+  the 12 h from `at` (`at` ∈ [now − 1 h, now + 72 h]); `maxShindo` is `"4"|"5-"|"5+"|"6-"|"6+"|"7"`;
+  levels: medium ≥ 0.2, high ≥ 0.5. ACI is label-conditional (target: ≥ 90% of disruptions served at
+  medium or above) and may only raise the served risk. Details: `docs/API.md`.
 - iOS: `Core/RiskModels.swift`, `Services/RiskClient.swift`, `Features/Home/RiskCardView.swift`
   (night-before card when level ≥ medium for a plan's line: "High chance the Keiyo line is
   suspended by 07:00 (gusts 22 m/s). Leave earlier?" → earlier one-off wake through the existing
