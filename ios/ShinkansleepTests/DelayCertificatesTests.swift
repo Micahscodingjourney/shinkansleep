@@ -79,6 +79,41 @@ struct DelayCertificateTableTests {
         #expect(keikyu.url(japanese: false) == keikyu.url(japanese: true))
     }
 
+    /// Pages verified on 2026-12-18 by following each operator's status page (docs/WAVE2.md §8).
+    @Test func verifiedCertificatePages() {
+        let expected: [CertificateOperator: String] = [
+            .jrEast: "https://traininfo.jreast.co.jp/delay_certificate/",
+            .jrWest: "https://delay.trafficinfo.westjr.co.jp/",
+            .tokyu: "https://www.tokyu.co.jp/railway/delay/",
+            .keikyu: "https://delay.keikyu.co.jp/delay/",
+            .sotetsu: "https://www.sotetsu.co.jp/train/status/certificate/",
+            .minatomirai: "https://www.mm21railway.co.jp/service/delay/",
+        ]
+        for (op, url) in expected {
+            #expect(op.certificatePage.kind == .certificate, "\(op)")
+            #expect(op.certificatePage.japaneseURL.absoluteString == url, "\(op)")
+        }
+    }
+
+    /// JR Central's and JR Kyushu's web certificates cover conventional lines only, and the app
+    /// follows only their Shinkansen; JR Hokkaido links none. Those keep the status page.
+    @Test func shinkansenOnlyOperatorsKeepTheStatusPage() {
+        for op in [CertificateOperator.jrCentral, .jrKyushu, .jrHokkaido] {
+            #expect(op.certificatePage.kind == .statusPage, "\(op)")
+        }
+        #expect(CertificateOperator.jrCentral.certificatePage.japaneseURL.absoluteString
+                == "https://traininfo.jr-central.co.jp/shinkansen/sp/ja/index.html")
+        #expect(CertificateOperator.jrKyushu.certificatePage.japaneseURL.absoluteString
+                == "https://www.jrkyushu.co.jp/trains/info/")
+        // Every line these operators run is a Shinkansen.
+        for line in ShinkansenLine.allCases {
+            let ops = DelayCertificates.operators(for: line)
+            if ops.contains(.jrCentral) || ops.contains(.jrKyushu) || ops.contains(.jrHokkaido) {
+                #expect(line.category == .shinkansen, "\(line)")
+            }
+        }
+    }
+
     @Test func operatorsMatchTheLines() {
         #expect(DelayCertificates.operators(for: .tokaido) == [.jrCentral])
         #expect(DelayCertificates.operators(for: .sanyo) == [.jrWest])
