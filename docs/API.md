@@ -14,8 +14,9 @@ Line ids are the `ShinkansenLine` raw values (`LINES` in backend/src/types.ts):
   sotetsuMain, yokohamaBlue`
 
 Clients must skip line ids they don't know (new lines get added). The ordinal forecast
-(`/v1/forecast`) and crowd fusion (`/v1/crowd/:line`) cover the Shinkansen only; a commuter line there
-gets `404 {"error":"unsupported_line"}`. Delay distributions (`/v1/delay-distribution`), disruption
+(`/v1/forecast`) and crowd fusion (`/v1/crowd/:line`) cover the Shinkansen; since wave 2 `/v1/forecast`
+also answers for a commuter line that has a foundation forecast or history (else `404
+{"error":"unsupported_line"}`, as crowd fusion always does for commuter lines). Delay distributions (`/v1/delay-distribution`), disruption
 analysis and clearance intervals (`/v1/disruptions/:line`) and the history cover all 49 lines.
 
 ## `LineStatus`
@@ -264,6 +265,13 @@ ago to 36 h ahead) are delayed by at least 10, 15 and 30 minutes (30 also covers
 - `source: "prior"` means no model has passed the ship gate yet: the UI must show words only
   ("higher chance than usual"), not percentages. `source: "model"` → percentages are allowed.
 - `drivers`: at most 3, the largest contributions relative to an average departure.
+- Commuter lines (wave 2): `200` when the line has a foundation forecast covering `departure` or any history,
+  else `404 unsupported_line`. The thresholds are P(≥ 10/15/30) of the served `/v1/delay-distribution`
+  (foundation model where it passed the backtest gate, else the empirical prior; ACI-recalibrated);
+  `observable: false` for 10 (commuter operators report from about 15 min); `interval` is a Wilson interval;
+  `drivers` is empty; `source: "model"` with `modelVersion: "foundation-…"` or `source: "prior"` with
+  `empirical-v1` (`+live` when conditioned on a live delay); `trainedThrough` is the forecast's issue time or
+  the prior's data end.
 
 ### `GET /v1/delay-distribution?line=&at=`
 
@@ -287,6 +295,9 @@ error. `Cache-Control: public, max-age=60`.
 - Commuter lines: the empirical prior from history (line × JST hour × working day/weekend-holiday,
   Dirichlet-smoothed toward the network level; `modelVersion: "empirical-v1"`, `source: "prior"`).
   With no history it equals the device's fallback shape `[0.8, 0.1, 0.04, 0.03, 0.02, 0.01]`.
+  Wave 2: for a line whose nightly foundation forecast beat the prior on the rolling backtest, and `at`
+  within its 36 h, the distribution comes from the model instead (`source: "model"`,
+  `modelVersion: "foundation-chronos-bolt-small-2026-12-18"`); the same ACI and live conditioning apply.
 - Upper tail: recalibrated per line family (Shinkansen, JR East Kanto, subway, private) by Adaptive
   Conformal Inference so that the distribution's 90% upper bound keeps ≥ 90% long-run coverage.
   `coverage: 0.9` once the family has ≥ 100 conformal observations, else `null`.
@@ -394,6 +405,56 @@ below the 90% upper bound (rounded up to the line's observable grid: commuter li
 15 min" when normal); `longRunCoverage` over all `n` checks, `rollingCoverage` over the last 500,
 `guaranteeBound`: long-run coverage ≥ 0.9 − `guaranteeBound`. `alphaT` is the adaptive miss level
 (projected to ≤ 0.5), `alphaServed` the value used to reshape the served tail.
+
+### `GET /v1/admin/history-export?days=&to=&lines=` (wave 2)
+
+`Authorization: Bearer <ADMIN_TOKEN>` (`404` unset, `401` wrong). Compact CSV of 15-min bins for the
+foundation-forecast job, streamed (`text/csv`). `days` 1-92 (default 35) before `to` (default now); `lines` a
+comma list of ids, `commuter` or `all` (default). `400 invalid_query` otherwise.
+```
+line,t,maxDelayMin,kind
+yamanote,2026-12-01T00:00Z,0,normal
+yamanote,2026-12-01T00:15Z,15,delayed
+```
+One row per line and bin [t, t + 15 min) whose state is known (the state in effect at the bin start, carried at
+most 75 min, plus every row in the bin). `maxDelayMin` is the largest *lower bound* of the delay in the bin
+(normal/notice 0, "delayed" without minutes the source's threshold, 15 on commuter lines, suspended 60); `kind`
+the worst kind. Bins with the recorder down or the status unknown are absent (missing, never "normal").
+
+### `POST /v1/admin/foundation-forecast` (wave 2)
+
+Same auth (checked before the body is read; the body may be up to 2 MB). Called nightly by
+`.github/workflows/foundation-forecast.yml`.
+```json
+{ "schemaVersion": 1, "model": "chronos-bolt-small", "modelRevision": "…hf commit…",
+  "createdAt": "2026-12-18T19:20:00.000Z", "stepMinutes": 60,
+  "quantileLevels": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+  "forecast": { "issuedAt": "2026-12-18T19:00:00.000Z",
+                "lines": { "yamanote": [[0, 0, 0, 0, 0, 0, 0, 0.4, 3.1], "… 36 rows …"] } },
+  "hindcasts": [ { "issuedAt": "2026-12-04T19:00:00.000Z", "lines": { "yamanote": ["… 24 rows …"] } } ] }
+```
+Row k of a line holds the quantiles (minutes, of the hourly series in the export) for
+[issuedAt + k·step, issuedAt + (k+1)·step). Validation (`400 {"error":"invalid_forecast","issues":[{path,
+message}]}`, nothing stored): the schema above; `stepMinutes` 15/30/60 with `issuedAt` aligned to it; levels
+strictly increasing in (0, 1); every row has one value per level, each in [0, 1440] and non-decreasing across
+levels (monotone quantiles); the live forecast covers 36-48 h and was issued within the last 12 h; at most 28
+hindcasts of up to 48 h, distinct origins, each ending at or before `forecast.issuedAt`; known line ids.
+`409 ingest_in_progress`, `503 store_failed`. On success the server runs the rolling backtest gate on the
+hindcasts (per commuter line: censored CRPS and Brier@10/15 of the model vs the empirical prior on the same
+history windows; docs/AI.md §13), stores the set with the gate in `kv_store` (`ml:foundation:v1`; hindcasts
+are not kept) and serves it at once:
+```json
+{ "ok": true, "schemaVersion": 1, "model": "chronos-bolt-small", "modelRevision": "…",
+  "modelVersion": "foundation-chronos-bolt-small-2026-12-18", "createdAt": "…", "receivedAt": "…",
+  "stepMinutes": 60, "quantileLevels": ["…"],
+  "forecast": { "issuedAt": "2026-12-18T19:00:00.000Z", "lines": 39, "steps": 36, "servedLines": ["keiyo"] },
+  "gate": { "evaluatedAt": "…", "hindcasts": 14, "priorVersion": "empirical-v1",
+            "lines": { "keiyo": { "n": 336, "n10": 0, "events15": 12,
+                                  "model": { "crps": 3.13, "brier10": null, "brier15": 0.031 },
+                                  "prior": { "crps": 3.71, "brier10": null, "brier15": 0.062 },
+                                  "useModel": true, "reason": "CRPS 3.13 < prior 3.71, Brier@15 0.031 <= 0.062" } } } }
+```
+`GET /v1/admin/foundation-forecast` (same auth) returns `{ "set": <the same summary> | null }`.
 
 ## `GET|POST /v1/cron/tick`
 
