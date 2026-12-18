@@ -179,6 +179,8 @@ struct HomeView: View {
             }
             // Wave 1 (nap): "Nap until Kyoto" entry point.
             ToolbarItem(placement: .topBarTrailing) { NapToolbarButton() }
+            // Wave 3 (camera): read a departure board (your train, platform, delay).
+            ToolbarItem(placement: .topBarTrailing) { BoardScanToolbarButton() }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     editorTarget = .new

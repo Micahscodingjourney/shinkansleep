@@ -73,6 +73,8 @@ struct PlanCard: View {
 
                 // Wave 2 (seats): which car to board for a seat (or the exit), for the next ride.
                 SeatCardView(plan: plan)
+                // Wave 3 (camera): today's train and platform saved from a departure board.
+                BoardPinChip(plan: plan)
             }
             Spacer(minLength: 0)
             Toggle("Alarm on", isOn: Binding(get: { plan.isEnabled }, set: { onToggle($0) }))
