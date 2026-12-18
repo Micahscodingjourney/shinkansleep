@@ -1,0 +1,224 @@
+[
+ {
+  "@id": "urn:ucode:_00001C000000000000010000030C3BE0",
+  "@type": "odpt:Railway",
+  "dc:date": "2026-04-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.Railway:TokyoMetro.Tozai",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railwayTitle": {
+   "ja": "東西線",
+   "en": "Tozai Line"
+  },
+  "odpt:lineCode": "T",
+  "odpt:ascendingRailDirection": "odpt.RailDirection:TokyoMetro.NishiFunabashi",
+  "odpt:descendingRailDirection": "odpt.RailDirection:TokyoMetro.Nakano",
+  "odpt:stationOrder": [
+   {
+    "odpt:index": 1,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Nakano",
+    "odpt:stationTitle": {
+     "ja": "中野",
+     "en": "Nakano"
+    }
+   },
+   {
+    "odpt:index": 2,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Ochiai",
+    "odpt:stationTitle": {
+     "ja": "落合",
+     "en": "Ochiai"
+    }
+   },
+   {
+    "odpt:index": 3,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Takadanobaba",
+    "odpt:stationTitle": {
+     "ja": "高田馬場",
+     "en": "Takadanobaba"
+    }
+   },
+   {
+    "odpt:index": 4,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Waseda",
+    "odpt:stationTitle": {
+     "ja": "早稲田",
+     "en": "Waseda"
+    }
+   },
+   {
+    "odpt:index": 5,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Kagurazaka",
+    "odpt:stationTitle": {
+     "ja": "神楽坂",
+     "en": "Kagurazaka"
+    }
+   },
+   {
+    "odpt:index": 6,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Iidabashi",
+    "odpt:stationTitle": {
+     "ja": "飯田橋",
+     "en": "Iidabashi"
+    }
+   },
+   {
+    "odpt:index": 7,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Kudanshita",
+    "odpt:stationTitle": {
+     "ja": "九段下",
+     "en": "Kudanshita"
+    }
+   },
+   {
+    "odpt:index": 8,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Takebashi",
+    "odpt:stationTitle": {
+     "ja": "竹橋",
+     "en": "Takebashi"
+    }
+   },
+   {
+    "odpt:index": 9,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Otemachi",
+    "odpt:stationTitle": {
+     "ja": "大手町",
+     "en": "Otemachi"
+    }
+   },
+   {
+    "odpt:index": 10,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Nihombashi",
+    "odpt:stationTitle": {
+     "ja": "日本橋",
+     "en": "Nihombashi"
+    }
+   },
+   {
+    "odpt:index": 11,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Kayabacho",
+    "odpt:stationTitle": {
+     "ja": "茅場町",
+     "en": "Kayabacho"
+    }
+   },
+   {
+    "odpt:index": 12,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.MonzenNakacho",
+    "odpt:stationTitle": {
+     "ja": "門前仲町",
+     "en": "Monzen-nakacho"
+    }
+   },
+   {
+    "odpt:index": 13,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Kiba",
+    "odpt:stationTitle": {
+     "ja": "木場",
+     "en": "Kiba"
+    }
+   },
+   {
+    "odpt:index": 14,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Toyocho",
+    "odpt:stationTitle": {
+     "ja": "東陽町",
+     "en": "Toyocho"
+    }
+   },
+   {
+    "odpt:index": 15,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.MinamiSunamachi",
+    "odpt:stationTitle": {
+     "ja": "南砂町",
+     "en": "Minami-sunamachi"
+    }
+   },
+   {
+    "odpt:index": 16,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.NishiKasai",
+    "odpt:stationTitle": {
+     "ja": "西葛西",
+     "en": "Nishi-kasai"
+    }
+   },
+   {
+    "odpt:index": 17,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Kasai",
+    "odpt:stationTitle": {
+     "ja": "葛西",
+     "en": "Kasai"
+    }
+   },
+   {
+    "odpt:index": 18,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Urayasu",
+    "odpt:stationTitle": {
+     "ja": "浦安",
+     "en": "Urayasu"
+    }
+   },
+   {
+    "odpt:index": 19,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.MinamiGyotoku",
+    "odpt:stationTitle": {
+     "ja": "南行徳",
+     "en": "Minami-gyotoku"
+    }
+   },
+   {
+    "odpt:index": 20,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Gyotoku",
+    "odpt:stationTitle": {
+     "ja": "行徳",
+     "en": "Gyotoku"
+    }
+   },
+   {
+    "odpt:index": 21,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.Myoden",
+    "odpt:stationTitle": {
+     "ja": "妙典",
+     "en": "Myoden"
+    }
+   },
+   {
+    "odpt:index": 22,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.BarakiNakayama",
+    "odpt:stationTitle": {
+     "ja": "原木中山",
+     "en": "Baraki-nakayama"
+    }
+   },
+   {
+    "odpt:index": 23,
+    "odpt:station": "odpt.Station:TokyoMetro.Tozai.NishiFunabashi",
+    "odpt:stationTitle": {
+     "ja": "西船橋",
+     "en": "Nishi-funabashi"
+    }
+   }
+  ]
+ },
+ {
+  "@id": "urn:ucode:_00001C000000000000010000030C3BE5",
+  "@type": "odpt:Railway",
+  "owl:sameAs": "odpt.Railway:TokyoMetro.MarunouchiBranch",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:stationOrder": [
+   {
+    "odpt:index": 1,
+    "odpt:station": "odpt.Station:TokyoMetro.MarunouchiBranch.NakanoSakaue"
+   },
+   {
+    "odpt:index": 2,
+    "odpt:station": "odpt.Station:TokyoMetro.MarunouchiBranch.NakanoShimbashi"
+   }
+  ]
+ },
+ {
+  "@type": "odpt:Railway",
+  "owl:sameAs": "odpt.Railway:TokyoMetro.Unknown",
+  "odpt:stationOrder": []
+ },
+ "garbage"
+]

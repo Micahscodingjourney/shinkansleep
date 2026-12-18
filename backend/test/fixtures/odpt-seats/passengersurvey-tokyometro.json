@@ -1,0 +1,542 @@
+[
+ {
+  "@id": "urn:survey:Nakano",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Nakano",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Nakano"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 144000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 160000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Ochiai",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Ochiai",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Ochiai"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 25200
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 28000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Takadanobaba",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Takadanobaba",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Takadanobaba"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 171000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 190000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Waseda",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Waseda",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Waseda"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 58500
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 65000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Kagurazaka",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Kagurazaka",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Kagurazaka"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 36000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 40000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Iidabashi",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Iidabashi",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Iidabashi"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 135000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 150000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Kudanshita",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Kudanshita",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Kudanshita"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 99000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 110000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Takebashi",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Takebashi",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Takebashi"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 40500
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 45000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Otemachi",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Otemachi",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Otemachi"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 297000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 330000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Nihombashi",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Nihombashi",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Nihombashi"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 180000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 200000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Kayabacho",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Kayabacho",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Kayabacho"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 108000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 120000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:MonzenNakacho",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.MonzenNakacho",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.MonzenNakacho"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 103500
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 115000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Kiba",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Kiba",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Kiba"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 63000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 70000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Toyocho",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Toyocho",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Toyocho"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 103500
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 115000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:MinamiSunamachi",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.MinamiSunamachi",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.MinamiSunamachi"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 45000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 50000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:NishiKasai",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.NishiKasai",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.NishiKasai"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 90000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 100000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Kasai",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Kasai",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Kasai"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 85500
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 95000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Urayasu",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Urayasu",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Urayasu"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 72000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 80000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:MinamiGyotoku",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.MinamiGyotoku",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.MinamiGyotoku"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 45000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 50000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Gyotoku",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Gyotoku",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Gyotoku"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 49500
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 55000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:Myoden",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.Myoden",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Myoden"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 36000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 40000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:BarakiNakayama",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.BarakiNakayama",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.BarakiNakayama"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 22500
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 25000
+   }
+  ]
+ },
+ {
+  "@id": "urn:survey:NishiFunabashi",
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:TokyoMetro.NishiFunabashi",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.NishiFunabashi"
+  ],
+  "odpt:railway": [
+   "odpt.Railway:TokyoMetro.Tozai"
+  ],
+  "odpt:includeAlighting": true,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2022,
+    "odpt:passengerJourneys": 252000
+   },
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 280000
+   }
+  ]
+ },
+ {
+  "@type": "odpt:PassengerSurvey",
+  "odpt:station": [
+   "odpt.Station:TokyoMetro.Tozai.Bogus"
+  ],
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": "x"
+   }
+  ]
+ }
+]

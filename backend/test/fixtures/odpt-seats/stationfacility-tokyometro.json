@@ -1,0 +1,201 @@
+[
+ {
+  "@id": "urn:fac:otemachi",
+  "@type": "odpt:StationFacility",
+  "owl:sameAs": "odpt.StationFacility:TokyoMetro.Otemachi",
+  "odpt:platformInformation": [
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 3,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Nakano",
+    "odpt:surroundingArea": [
+     "丸の内北口"
+    ],
+    "odpt:transferInformation": [
+     {
+      "odpt:railway": "odpt.Railway:TokyoMetro.Hanzomon",
+      "odpt:railDirection": "odpt.RailDirection:TokyoMetro.X",
+      "odpt:necessaryTime": 3
+     }
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 4,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Nakano",
+    "odpt:barrierfreeFacility": [
+     "odpt.StationFacility:TokyoMetro.Tozai.X.Inside.Escalator.0"
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 8,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Nakano",
+    "odpt:surroundingArea": [
+     "皇居前"
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 3,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.NishiFunabashi",
+    "odpt:transferInformation": [
+     {
+      "odpt:railway": "odpt.Railway:TokyoMetro.Hanzomon",
+      "odpt:railDirection": "odpt.RailDirection:TokyoMetro.X",
+      "odpt:necessaryTime": 3
+     }
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 7,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.NishiFunabashi",
+    "odpt:surroundingArea": [
+     "丸の内北口",
+     "大手町駅前"
+    ],
+    "odpt:barrierfreeFacility": [
+     "odpt.StationFacility:TokyoMetro.Tozai.X.Inside.Escalator.0",
+     "odpt.StationFacility:TokyoMetro.Tozai.X.Inside.Escalator.1"
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 8,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.NishiFunabashi",
+    "odpt:surroundingArea": [
+     "皇居前"
+    ]
+   }
+  ]
+ },
+ {
+  "@id": "urn:fac:kiba",
+  "@type": "odpt:StationFacility",
+  "owl:sameAs": "odpt.StationFacility:TokyoMetro.Kiba",
+  "odpt:platformInformation": [
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 5,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Nakano",
+    "odpt:surroundingArea": [
+     "木場公園"
+    ],
+    "odpt:barrierfreeFacility": [
+     "odpt.StationFacility:TokyoMetro.Tozai.X.Inside.Escalator.0"
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 6,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Nakano",
+    "odpt:barrierfreeFacility": [
+     "odpt.StationFacility:TokyoMetro.Tozai.X.Inside.Escalator.0"
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 5,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.NishiFunabashi",
+    "odpt:surroundingArea": [
+     "木場公園"
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 6,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.NishiFunabashi"
+   }
+  ]
+ },
+ {
+  "@id": "urn:fac:nishifunabashi",
+  "@type": "odpt:StationFacility",
+  "owl:sameAs": "odpt.StationFacility:TokyoMetro.NishiFunabashi",
+  "odpt:platformInformation": [
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 9,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Nakano",
+    "odpt:surroundingArea": [
+     "北口"
+    ],
+    "odpt:transferInformation": [
+     {
+      "odpt:railway": "odpt.Railway:JR-East.ChuoSobuLocal",
+      "odpt:railDirection": "odpt.RailDirection:TokyoMetro.X",
+      "odpt:necessaryTime": 3
+     }
+    ],
+    "odpt:barrierfreeFacility": [
+     "odpt.StationFacility:TokyoMetro.Tozai.X.Inside.Escalator.0"
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 10,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Nakano",
+    "odpt:surroundingArea": [
+     "南口"
+    ]
+   }
+  ]
+ },
+ {
+  "@id": "urn:fac:nakano",
+  "@type": "odpt:StationFacility",
+  "owl:sameAs": "odpt.StationFacility:TokyoMetro.Nakano",
+  "odpt:platformInformation": [
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 1,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.NishiFunabashi",
+    "odpt:surroundingArea": [
+     "北口"
+    ]
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carComposition": 10,
+    "odpt:carNumber": 2,
+    "odpt:railDirection": "odpt.RailDirection:TokyoMetro.NishiFunabashi",
+    "odpt:barrierfreeFacility": [
+     "odpt.StationFacility:TokyoMetro.Tozai.X.Inside.Escalator.0"
+    ]
+   }
+  ]
+ },
+ {
+  "@id": "urn:fac:bad",
+  "@type": "odpt:StationFacility",
+  "owl:sameAs": "odpt.StationFacility:TokyoMetro.Takebashi",
+  "odpt:platformInformation": [
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carNumber": "x"
+   },
+   {
+    "odpt:railway": "odpt.Railway:Nowhere.Line",
+    "odpt:carNumber": 2
+   },
+   {
+    "odpt:railway": "odpt.Railway:TokyoMetro.Tozai",
+    "odpt:carNumber": 99
+   }
+  ]
+ }
+]

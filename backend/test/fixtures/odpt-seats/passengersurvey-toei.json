@@ -1,0 +1,107 @@
+[
+ {
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:Toei.ShinjukuSanchome",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:station": [
+   "odpt.Station:Toei.Shinjuku.ShinjukuSanchome"
+  ],
+  "odpt:includeAlighting": false,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 45000
+   }
+  ]
+ },
+ {
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:Toei.Akebonobashi",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:station": [
+   "odpt.Station:Toei.Shinjuku.Akebonobashi"
+  ],
+  "odpt:includeAlighting": false,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 15000
+   }
+  ]
+ },
+ {
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:Toei.Ichigaya",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:station": [
+   "odpt.Station:Toei.Shinjuku.Ichigaya"
+  ],
+  "odpt:includeAlighting": false,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 30000
+   }
+  ]
+ },
+ {
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:Toei.Kudanshita",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:station": [
+   "odpt.Station:Toei.Shinjuku.Kudanshita"
+  ],
+  "odpt:includeAlighting": false,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 35000
+   }
+  ]
+ },
+ {
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:Toei.Jimbocho",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:station": [
+   "odpt.Station:Toei.Shinjuku.Jimbocho"
+  ],
+  "odpt:includeAlighting": false,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 40000
+   }
+  ]
+ },
+ {
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:Toei.Ogawamachi",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:station": [
+   "odpt.Station:Toei.Shinjuku.Ogawamachi"
+  ],
+  "odpt:includeAlighting": false,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 25000
+   }
+  ]
+ },
+ {
+  "@type": "odpt:PassengerSurvey",
+  "owl:sameAs": "odpt.PassengerSurvey:Toei.Iwamotocho",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:station": [
+   "odpt.Station:Toei.Shinjuku.Iwamotocho"
+  ],
+  "odpt:includeAlighting": false,
+  "odpt:passengerSurveyObject": [
+   {
+    "odpt:surveyYear": 2023,
+    "odpt:passengerJourneys": 22500
+   }
+  ]
+ }
+]
