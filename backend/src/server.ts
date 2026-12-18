@@ -122,6 +122,9 @@ const { probAtLeast } = await import("./ml/distribution.js");
 const propagation = new PropagationService({ kv: storage.kv, history: storage.history, statuses: async () => (await aggregator.getAll()).lines, prior: (line, at) => probAtLeast(distributions!.empiricalPrior().distribution(line, at), 10), now: () => new Date(), logger: console });
 registerGraphRoutes(app, { service: propagation, history: storage.history, adminToken: cfg.adminToken, now: () => new Date() });
 void propagation.init();
+// Wave 3 (report): GET /v1/fares (JR fare-band table + ODPT odpt:RailwayFare) for the 定期 advisor.
+const { FaresService, registerFareRoutes } = await import("./fares/index.js");
+registerFareRoutes(app, { fares: new FaresService({ consumerKey: cfg.odptConsumerKey }) });
 
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {
   console.log(

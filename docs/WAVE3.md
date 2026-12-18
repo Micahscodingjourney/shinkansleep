@@ -110,6 +110,10 @@ with Swift Testing. Backend: vitest + `npm run eval`; nothing heavy on Render (5
   user's actual ride count, plus "a pass on the parallel route costs ¥X less and is late Y% less often".
 - `Features/Report/*`: a monthly report screen (fun, shareable image via ShareLink, Year-in-Sleep style)
   and a Home teaser on the 1st of the month. Tests.
+  As built: `GET /v1/fares?from=&to=` → `{ from, to, options:[{ id, operator, lines, ticketFare, icFare,
+  commuterPass:{oneMonth, threeMonths, sixMonths}|null, distanceKm, source:"odpt"|"table", estimate, tableVersion }],
+  notes, generatedAt }`, one option per operator serving both stations; 404 `unknown_station` / `no_fare`
+  (docs/API.md). JR fares come from a shortest-km fare-band table marked `estimate` (to be verified).
 
 ## 7. Done means
 

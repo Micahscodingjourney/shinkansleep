@@ -22,6 +22,8 @@ struct YearInSleepView: View {
             VStack(alignment: .leading, spacing: 18) {
                 yearPicker
                 YearJourneyCard(summary: summary, livery: livery)
+                // Wave 3 (report): the monthly commute report and 定期 advice.
+                CommuteReportLink()
                 if let poster {
                     ShareLink(item: poster,
                               preview: SharePreview(Text("My \(String(year)) in sleep"), image: poster)) {

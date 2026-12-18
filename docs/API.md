@@ -785,6 +785,52 @@ Last-train answers for saved trips are fetched by the app from `/v1/last-train` 
 
 Errors: `400 {"error":"unknown_line","line":"<id>"}` for an id the server doesn't know.
 JR Pass coverage is not in the pack: the app's `Core/JRPass.swift` decides it on the device.
+## `GET /v1/fares?from=&to=` (wave 3, report)
+
+Adult fares and commuter-pass (通勤定期) prices between two stations, for the app's 定期 advisor
+(`Core/TeikiAdvisor.swift`). `from`, `to`: `StationCatalog` slugs; nothing else goes to the server (the
+ride count and the wake journal stay on the phone). One option per operator that serves **both** stations;
+no through fares across operators.
+
+- **JR East** (`source:"table"`, `estimate:true`): the fare is computed on the shortest route in operating
+  km (営業キロ), as JR's rules require inside the Tokyo suburban area, by Dijkstra over a hand-entered km
+  graph (`backend/src/fares/jr.ts`, every JR station of the position map), then a fare band: km rounded
+  up → ticket / IC fare and the 1-month pass. The table (`tableVersion:"jreast-kansen-2026-03-estimate"`)
+  approximates JR East's 幹線 table after the March 2026 revision (which folded the 電車特定区間 /
+  山手線内 fares into it); it was entered by hand without access to JR's site and **must be checked by the
+  owner** before exact yen are promised. Ignored: 選択乗車, 特定運賃, the 品鶴線 special km.
+- **Tokyo Metro, Toei, private lines** (`source:"odpt"`): ODPT API v4 `odpt:RailwayFare` queried by
+  `odpt:fromStation` (`odpt.Station:<Operator>.<Railway>.<Name>`; Metro, Tōkyū, Keikyū, Sōtetsu and
+  Minatomirai via `api.odpt.org` with `ODPT_CONSUMER_KEY`, Toei and Yokohama Municipal via the keyless
+  `api-public.odpt.org`), asking from the destination too when the origin has no data (fares are
+  symmetric); the cheapest matching adult IC fare wins. ODPT has no pass prices: Metro and Toei passes come
+  from per-fare tables (`tableVersion:"tokyo-subway-2026-estimate"`, `estimate:true`, also to be verified);
+  private lines have `commuterPass: null`. ODPT answers are cached 24 h per station (failures 10 min).
+- Multi-month passes: 3-month = 1-month × 3 × 0.95, 6-month = 1-month × 6 × 0.9, rounded down to 10 yen.
+
+→ `200`, `Cache-Control: public, max-age=3600`, options cheapest IC fare first:
+```json
+{ "from": "shibuya", "to": "ueno",
+  "options": [
+    { "id": "tokyo-metro", "operator": "TokyoMetro", "lines": ["metroGinza"], "ticketFare": 260, "icFare": 252,
+      "commuterPass": { "oneMonth": 9590, "threeMonths": 27330, "sixMonths": 51780 }, "distanceKm": null,
+      "source": "odpt", "estimate": true, "tableVersion": "tokyo-subway-2026-estimate" },
+    { "id": "jr-east", "operator": "JR-East", "lines": ["yamanote"], "ticketFare": 260, "icFare": 253,
+      "commuterPass": { "oneMonth": 7700, "threeMonths": 21940, "sixMonths": 41580 }, "distanceKm": 12.2,
+      "source": "table", "estimate": true, "tableVersion": "jreast-kansen-2026-03-estimate" }
+  ],
+  "notes": ["JR East fares are estimates from a fare-band table on the shortest route.",
+            "Subway commuter-pass prices are estimates from fare-band tables."],
+  "generatedAt": "2026-12-18T12:00:00.000Z" }
+```
+`id` is one of `jr-east, tokyo-metro, toei, tokyu, keikyu, sotetsu, yokohama-municipal, minatomirai`;
+`lines` are the operator's line ids serving both stations (else those at either end). `estimate: true`
+means some number comes from a hand-entered table: the app writes "≈".
+
+Errors: `400 invalid_query` (bad slug, `from` = `to`); `404 {"error":"unknown_station"}` for a slug no
+operator here serves; `404 {"error":"no_fare"}` when nothing prices the pair (different operators only,
+ODPT down for a subway-only pair, beyond the JR table). Fails soft: a failing ODPT feed only removes
+that operator's option. Information only: never touches an alarm.
 
 ## `GET|POST /v1/cron/tick`
 
