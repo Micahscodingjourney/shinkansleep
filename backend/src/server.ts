@@ -111,7 +111,10 @@ const { buildPositions } = await import("./services.js");
 const { registerPositionRoutes } = await import("./positions/routes.js");
 const { positions, anomalies } = buildPositions(cfg, { aggregator, reports: storage.reports, kv: storage.kv, scheduler });
 recorder.addPositionSource(positions);
-registerPositionRoutes(app, { positions, anomalies });
+const { ShinkansenPositionService } = await import("./positions/shinkansen.js");
+const centralTrains = aggregator.providers.filter(isTrainDelaySource).find((p) => p.name === "jrcentral");
+const shinkansenPositions = centralTrains ? new ShinkansenPositionService({ refresh: () => aggregator.getAll(), source: centralTrains }) : null;
+registerPositionRoutes(app, { positions, anomalies, shinkansen: shinkansenPositions });
 void anomalies.init().then(() => positions.start());
 
 // Wave 3 (graph): delay propagation across the Tokyo network, GET /v1/propagation (diffusion baseline until a GNN

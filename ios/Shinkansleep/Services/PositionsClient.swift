@@ -30,6 +30,11 @@ final class PositionsClient {
     static let unsupportedRetry: TimeInterval = 30 * 60
     /// Request timeout (short: this also runs from background refreshes).
     nonisolated static let timeout: TimeInterval = 6
+    /// Timeout while a map is on screen: a sleeping free-plan server takes up to ~50 s to boot,
+    /// and a 6 s timeout turned that into "Can't reach the train map".
+    nonisolated static let mapTimeout: TimeInterval = 25
+    /// Retry gap while a visible map has nothing to show yet because the server didn't answer.
+    static let failedRetryInterval: Duration = .seconds(5)
 
     enum FeedState: String, Equatable, Sendable {
         /// Never asked.
@@ -73,7 +78,7 @@ final class PositionsClient {
 
     /// Fetches `line`'s positions now (skipped while a fetch is running, and for a line the
     /// server said it doesn't cover, until `unsupportedRetry` has passed).
-    func refresh(_ line: ShinkansenLine, now: Date = Date()) async {
+    func refresh(_ line: ShinkansenLine, now: Date = Date(), timeout: TimeInterval = PositionsClient.timeout) async {
         guard !inFlight.contains(line) else { return }
         var feed = feeds[line] ?? LineFeed()
         if feed.state == .unsupported, let checked = feed.checkedAt,
@@ -85,7 +90,7 @@ final class PositionsClient {
             feeds[line] = feed
         }
 
-        let result = await Self.fetch(url: baseURL().appending(path: "v1/positions/\(line.rawValue)"), session: session)
+        let result = await Self.fetch(url: baseURL().appending(path: "v1/positions/\(line.rawValue)"), session: session, timeout: timeout)
         feed.checkedAt = Date()
         switch result {
         case .ok(let data):
@@ -105,10 +110,13 @@ final class PositionsClient {
     }
 
     /// Refreshes `line` every 30 s until the calling task is cancelled (use from `.task`).
+    /// Uses the longer map timeout, and retries sooner while the first answer is still missing.
     func poll(_ line: ShinkansenLine) async {
         while !Task.isCancelled {
-            await refresh(line)
-            try? await Task.sleep(for: Self.pollInterval)
+            await refresh(line, timeout: Self.mapTimeout)
+            let current = self.feed(for: line)
+            let waiting = current.state == .failed && current.snapshot == nil
+            try? await Task.sleep(for: waiting ? Self.failedRetryInterval : Self.pollInterval)
         }
     }
 
@@ -202,7 +210,7 @@ final class PositionsClient {
         case failed
     }
 
-    nonisolated static func fetch(url: URL, session: URLSession) async -> FetchResult {
+    nonisolated static func fetch(url: URL, session: URLSession, timeout: TimeInterval = PositionsClient.timeout) async -> FetchResult {
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         do {
