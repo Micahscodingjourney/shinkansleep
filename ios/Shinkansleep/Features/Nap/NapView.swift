@@ -239,6 +239,8 @@ private struct NapLiveView: View {
                     alarmCard(trip)
                     rideCard(trip)
                     marginCard(trip)
+                    // Wave 3 (listen): opt-in announcement listener; it can only make the nap alarm earlier.
+                    AnnouncementNapSection(trip: trip)
                     Button(role: .destructive) {
                         confirmEnd = true
                     } label: {

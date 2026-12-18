@@ -112,9 +112,14 @@ targets:
         NSHealthUpdateUsageDescription: "Shinkansleep never writes to Apple Health. Smart wake only reads your sleep stages to ring a little earlier when you are usually in light sleep."
         # Wave 1 (nap): the train-nap alarm follows the train with the motion sensor.
         NSMotionUsageDescription: "Train nap uses your iPhone's motion sensor to count stations and feel the train slow down, so it can wake you before your stop. Motion data stays on your iPhone."
+        # Wave 3 (listen): opt-in announcement listener (on-device speech; audio is never stored).
+        NSMicrophoneUsageDescription: "If you turn on platform mode or listening during a nap, Shinkansleep listens for train announcements and turns them into text on this iPhone. Audio is never recorded or sent anywhere."
+        NSSpeechRecognitionUsageDescription: "Train announcements are transcribed on this iPhone to spot platform changes, delays and your stop. Nothing you hear leaves your iPhone."
         UIBackgroundModes:
           - fetch
           - remote-notification
+          # Wave 3 (listen): keeps the opt-in listener running with the screen locked during a nap.
+          - audio
         BGTaskSchedulerPermittedIdentifiers:
           - com.shinkansleep.app.refresh
         NSAppTransportSecurity:

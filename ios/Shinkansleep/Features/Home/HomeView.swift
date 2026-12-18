@@ -85,6 +85,8 @@ struct HomeView: View {
                 UnofficialSignalCard()
                 // Wave 3 (graph): a delay elsewhere likely to reach a watched line that is still normal (information only).
                 PropagationBanner()
+                // Wave 3 (listen): platform mode, the opt-in on-device announcement listener (information only).
+                AnnouncementHomeCard()
 
                 MorningCards()
 

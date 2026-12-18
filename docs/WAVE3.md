@@ -74,6 +74,13 @@ with Swift Testing. Backend: vitest + `npm run eval`; nothing heavy on Render (5
   English; the event card text comes from templates, not from the translation.
 - UI: a "Listening" pill and event cards with haptics ("Platform changed to 15"); events during a nap
   can trigger the nap alarm's early wake (earlier only). Tests with transcript fixtures incl. ASR errors.
+  As built: `AnnouncementEvent { kind: platformChange|suspended|delay|arriving|nextStop|stops|transfer|
+  substituteTransport, platform, previousPlatform, minutes, stationID, stationIDs, line, lines, confidence,
+  transcript, feedCheck: notApplicable|confirmed|unconfirmed|noData }`; `AnnouncementSpotter.spot(_:context:)`,
+  `AnnouncementFeed.check` (fresh status ≤ 10 min; `normal` → unconfirmed), `AnnouncementNapRule` ("まもなく<stop>"
+  or a stop past it → ring now; "次は<stop>" → now + last leg − margin; applied in `NapAlarmService.replan` via
+  `AnnouncementNapBridge`, never later). Platform mode stops after 30 min; nap listening stops with the nap.
+  `UIBackgroundModes` gains `audio` so listening survives a locked screen during a nap.
 
 ## 5. `visitor`: visitor mode (Q)
 

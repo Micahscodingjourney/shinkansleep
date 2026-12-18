@@ -8,3 +8,6 @@
 "NSHealthShareUsageDescription" = "スマートウェイクは睡眠ステージを読み取り、眠りが浅いことが多いタイミングで少し早めに鳴らします。データはこのiPhoneの中だけで扱います。";
 "NSHealthUpdateUsageDescription" = "ShinkansleepはAppleヘルスケアに書き込みません。スマートウェイクは睡眠ステージを読み取るだけで、眠りが浅いことが多いタイミングで少し早めに鳴らします。";
 "NSMotionUsageDescription" = "電車でひと眠りは、iPhoneのモーションセンサーで停車駅を数え、列車の減速を感じ取って、降りる駅の前に起こします。モーションデータはこのiPhoneの外に出ません。";
+/* Wave 3 (listen): announcement listener. */
+"NSMicrophoneUsageDescription" = "「ホームで聞き取り」や電車でひと眠り中の聞き取りをオンにすると、駅や車内のアナウンスを聞き取り、このiPhoneの中で文字にします。音声は録音も送信もしません。";
+"NSSpeechRecognitionUsageDescription" = "番線変更や遅れ、降りる駅を見つけるため、アナウンスをこのiPhoneの中で文字にします。聞き取った内容がiPhoneの外に出ることはありません。";
