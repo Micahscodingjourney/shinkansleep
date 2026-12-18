@@ -422,6 +422,8 @@ struct TrainPlan: Codable, Sendable, Identifiable, Equatable {
     var arriveBy: DateComponents? = nil
     /// Repeating plans don't ring on Japanese public holidays (`JapanHolidays`).
     var skipHolidays: Bool = true
+    // Wave 2 (evening): morning (wake alarm) or evening (last-train guardian, never a wake alarm).
+    var kind: PlanKind = .morning
 }
 
 /// A leg after the first: where the user changes trains, which line, when it leaves,
@@ -463,6 +465,7 @@ extension TrainPlan {
         case id, label, line, departureStation, departureTime, weekdays, normalWakeTime, prepMinutes
         case maxExtraSleepMinutes, isEnabled, arrivalStation
         case transfers, firstLegRideMinutes, arriveBy, skipHolidays
+        case kind // Wave 2 (evening)
     }
 
     /// Backward compatible: plans saved before `arrivalStation` or the wave 1 fields
@@ -484,6 +487,8 @@ extension TrainPlan {
         firstLegRideMinutes = try c.decodeIfPresent(Int.self, forKey: .firstLegRideMinutes)
         arriveBy = try c.decodeIfPresent(DateComponents.self, forKey: .arriveBy)
         skipHolidays = try c.decodeIfPresent(Bool.self, forKey: .skipHolidays) ?? true
+        // Wave 2 (evening): plans saved before evening mode, or with an unknown kind, are morning plans.
+        kind = (try? c.decodeIfPresent(PlanKind.self, forKey: .kind)) ?? .morning
     }
 }
 
