@@ -21,6 +21,7 @@ here are contracts. If you must change one, change this file in the same PR.
 | 9 | Connection odds and decision card (wave 1) | Six-bin delay distributions per leg (server: ordinal forecast or smoothed empirical prior, live-conditioned) convolved with transfer slack; expected-utility ranking of stay / leave earlier / later train | Server `ml/` + device `Core/ConnectionOdds`, `TripOdds`, `DecisionAdvisor` | `DelayDistribution.fallback`, card hidden |
 | 10 | Clearance guarantee and recalibration (wave 1) | Conformal interval on censored incident durations (KM fallback); Adaptive Conformal Inference on the distributions' 90% upper tail | Server `ai/survival.ts`, `ml/conformal.ts` | KM median only |
 | 11 | Nap alarm before your stop (wave 1) | Log-space HMM over Core Motion (+GNSS when allowed) counting stops; ETA with adaptive conformal pad targeting 99% early enough | Device `Core/ArrivalHMM`, `NapPlanner` | Timetable alarm set at start |
+| 15 | Sleep-seat planner (wave 2, M) | Hierarchical Beta-Binomial P(seat) per car (line-level shift, then car, leave-one-car-out pooling) with priors from an ODPT passenger-survey gravity flow model, load curves and platform positions (Shinkansen non-reserved: time of day, season, boarding station); updated by decayed seat/standing rider reports; on device a sleep vs fast-exit chooser trades seat odds against exit nearness | Server `backend/src/seats/` + device `Core/SeatPlanner` | Card hidden (404/offline); Shinkansen and lines without ODPT data use the prior only |
 
 ## 1. Principles (apply to every feature)
 
