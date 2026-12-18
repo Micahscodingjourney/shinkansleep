@@ -1,0 +1,202 @@
+[
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroHibiyaB2350Weekday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Hibiya.B2350.Weekday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Hibiya",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.KitaSenju",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:trainNumber": "B2350",
+  "odpt:train": "odpt.Train:TokyoMetro.Hibiya.B2350",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:36",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Hibiya"
+   },
+   {
+    "odpt:departureTime": "23:38",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ginza"
+   },
+   {
+    "odpt:departureTime": "23:46",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Akihabara"
+   },
+   {
+    "odpt:departureTime": "23:50",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ueno"
+   },
+   {
+    "odpt:departureTime": "23:54",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.MinamiSenju"
+   },
+   {
+    "odpt:arrivalTime": "23:57",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Hibiya.KitaSenju"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroHibiyaB0005Weekday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Hibiya.B0005.Weekday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Hibiya",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.KitaSenju",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:trainNumber": "B0005",
+  "odpt:train": "odpt.Train:TokyoMetro.Hibiya.B0005",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:51",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Hibiya"
+   },
+   {
+    "odpt:departureTime": "23:53",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ginza"
+   },
+   {
+    "odpt:departureTime": "00:01",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Akihabara"
+   },
+   {
+    "odpt:departureTime": "00:05",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ueno"
+   },
+   {
+    "odpt:departureTime": "00:09",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.MinamiSenju"
+   },
+   {
+    "odpt:arrivalTime": "00:12",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Hibiya.KitaSenju"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroHibiyaB0014Weekday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Hibiya.B0014.Weekday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Hibiya",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.KitaSenju",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:trainNumber": "B0014",
+  "odpt:train": "odpt.Train:TokyoMetro.Hibiya.B0014",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "00:00",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Hibiya"
+   },
+   {
+    "odpt:departureTime": "00:02",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ginza"
+   },
+   {
+    "odpt:departureTime": "00:10",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Akihabara"
+   },
+   {
+    "odpt:departureTime": "00:14",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ueno"
+   },
+   {
+    "odpt:departureTime": "00:18",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.MinamiSenju"
+   },
+   {
+    "odpt:arrivalTime": "00:21",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Hibiya.KitaSenju"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroHibiyaB2345SaturdayHoliday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Hibiya.B2345.SaturdayHoliday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Hibiya",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.KitaSenju",
+  "odpt:calendar": "odpt.Calendar:SaturdayHoliday",
+  "odpt:trainNumber": "B2345",
+  "odpt:train": "odpt.Train:TokyoMetro.Hibiya.B2345",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:31",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Hibiya"
+   },
+   {
+    "odpt:departureTime": "23:33",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ginza"
+   },
+   {
+    "odpt:departureTime": "23:41",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Akihabara"
+   },
+   {
+    "odpt:departureTime": "23:45",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ueno"
+   },
+   {
+    "odpt:departureTime": "23:49",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.MinamiSenju"
+   },
+   {
+    "odpt:arrivalTime": "23:52",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Hibiya.KitaSenju"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroHibiyaB0008SaturdayHoliday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Hibiya.B0008.SaturdayHoliday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Hibiya",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.KitaSenju",
+  "odpt:calendar": "odpt.Calendar:SaturdayHoliday",
+  "odpt:trainNumber": "B0008",
+  "odpt:train": "odpt.Train:TokyoMetro.Hibiya.B0008",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:54",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Hibiya"
+   },
+   {
+    "odpt:departureTime": "23:56",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ginza"
+   },
+   {
+    "odpt:departureTime": "00:04",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Akihabara"
+   },
+   {
+    "odpt:departureTime": "00:08",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.Ueno"
+   },
+   {
+    "odpt:departureTime": "00:12",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Hibiya.MinamiSenju"
+   },
+   {
+    "odpt:arrivalTime": "00:15",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Hibiya.KitaSenju"
+   }
+  ]
+ }
+]

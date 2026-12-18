@@ -631,6 +631,52 @@ publishes them, usually Japanese) and `nearExit: true` on cars that stop by an e
   `Toei` from `api.odpt.org` (with `ODPT_CONSUMER_KEY`), then the keyless `api-public.odpt.org`;
   refreshed daily, a failure retries after 30 min and keeps the last good data.
 - Information only: never touches an alarm.
+## `GET /v1/last-train?from=&to=&at=` (wave 2, evening)
+
+Tonight's real last connection between two stations, for the evening last-train guardian.
+`from`, `to`: the app's station slugs (`StationCatalog` ids, e.g. `shibuya`, `akasaka-mitsuke`);
+`at` (optional, default now): ISO-8601, from 6 h ago to 7 days ahead. Only these go to the server.
+
+Source: ODPT API v4 `odpt:TrainTimetable` per railway (Tokyo Metro and JR East Tokyo-area railways via
+`api.odpt.org` with `ODPT_CONSUMER_KEY`; Toei via the keyless `api-public.odpt.org`), falling back to
+`odpt:StationTimetable` joined on `odpt:train` when a railway publishes no train timetables. ODPT
+station ids map to slugs by their last segment (`odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke` →
+`akasaka-mitsuke`). Evening trains (still running after 17:00) are cached 12 h per railway; a failed
+railway is skipped for 10 min. The calendar follows the service day (the Japan date of `at` − 3 h,
+so 00:30 is still last night): `Weekday`, `Saturday`/`SaturdayHoliday` on Saturdays,
+`Holiday`/`SaturdayHoliday` on Sundays and Japanese public holidays.
+
+The chain is the latest departure from `from` that still reaches `to` (reverse connection scan, 4 min
+to change trains). Live delays from `/v1/status` (fresh, ≤ 10 min old) are applied to trains leaving
+within the next 2 h: a delayed train still *leaves* on time (be on the platform) but *arrives* late, so
+an earlier delayed leg can lose its connection and the chain moves to an earlier train. Suspended
+lines are left out. Delays only ever make `leaveBy` earlier, never later.
+
+→ `200`, `Cache-Control: public, max-age=60`
+```json
+{ "from": "shibuya", "to": "kita-senju", "serviceDate": "2026-12-18",
+  "legs": [
+    { "line": "metroGinza", "from": "shibuya", "to": "ueno",
+      "departs": "2026-12-18T14:28:00.000Z", "arrives": "2026-12-18T14:57:00.000Z", "trainNumber": "A2328", "delayMin": 5 },
+    { "line": "metroHibiya", "from": "ueno", "to": "kita-senju",
+      "departs": "2026-12-18T15:14:00.000Z", "arrives": "2026-12-18T15:21:00.000Z", "trainNumber": "B0014", "delayMin": 0 }
+  ],
+  "leaveBy": "2026-12-18T14:25:00.000Z",
+  "source": "odpt",
+  "live": { "delayed": true, "lostConnection": true, "scheduledLeaveBy": "2026-12-18T14:38:00.000Z",
+            "note": "With current delays the 23:41 may miss its connection: take the 23:28 instead. metroGinza about 5 min late; connections planned with the delay." },
+  "generatedAt": "2026-12-18T14:00:00.000Z" }
+```
+`departs`/`arrives` are scheduled times; `delayMin` is the live delay assumed for that leg's arrival.
+`leaveBy` is the latest time to walk in at `from`: first departure − 3 min (gate to platform). The app
+subtracts the user's walk to the station. `line` is a line id, or the raw ODPT railway id for a railway
+the app doesn't know. `live.scheduledLeaveBy` is the timetable's `leaveBy`, set only when
+`lostConnection` is true.
+
+Errors: `400 invalid_query` (bad slug, `from` = `to`), `400 invalid_range`; `404 {"error":"no_timetable"}`
+when no loaded timetable serves `from` or `to` (no key, feed down, station outside the covered
+railways); `404 {"error":"no_connection"}` when the last train has left or a suspension leaves no way.
+Fails soft: a failing ODPT feed never makes the request fail.
 
 ## `GET|POST /v1/cron/tick`
 

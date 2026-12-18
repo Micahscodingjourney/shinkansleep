@@ -288,6 +288,9 @@ final class AlarmService {
         note: String? = nil,
         decision: WakeDecision? = nil
     ) async throws {
+        // Wave 2 (evening): an evening plan never sets an AlarmKit wake alarm (belt and braces;
+        // RefreshCoordinator already leaves evening plans out).
+        guard plan.createsWakeAlarm else { throw EveningPlanError.noWakeAlarmForEveningPlan }
         if !isAuthorized {
             await requestAuthorization()
         }

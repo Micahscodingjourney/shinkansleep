@@ -19,6 +19,7 @@ import { buildAggregator, buildPusher } from "./services.js";
 import { InMemoryDeviceStore } from "./store/devices.js";
 // Wave 2 (seats)
 import { OdptSeatSource, SeatService, SeatStats } from "./seats/index.js";
+import { LastTrainService } from "./lasttrain/service.js"; // Wave 2 (evening)
 
 const cfg = loadConfig();
 const aggregator = buildAggregator(cfg);
@@ -97,6 +98,8 @@ const app = createApp({
   forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions, foundation: { service: foundation, history: storage.history } }, // Wave 2 (forecast): foundation
   ai: { disruptions, crowd },
   seats, // Wave 2 (seats)
+  // Wave 2 (evening): last train tonight from ODPT timetables, adjusted for live delays.
+  lastTrain: new LastTrainService({ consumerKey: cfg.odptConsumerKey, statuses: async () => (await aggregator.getAll()).lines }),
 });
 // Wave 2 (risk): GET /v1/risk/:line (weather and quake suspension risk), fit + conformal tracking in the background.
 const { registerRiskRoutes, startRisk } = await import("./risk/index.js");

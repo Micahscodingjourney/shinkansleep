@@ -107,6 +107,7 @@ final class AppServices {
         started = true
         IntelligenceCoordinator.shared.attach(to: self)
         ExperienceStore.shared.attach(to: self)
+        EveningGuardian.shared.attach(to: self) // Wave 2 (evening): last-train guardian after every refresh
         alarms.refreshAuthorization()
         alarms.startObserving()
         // Wave 1 (nap): pick up a nap alarm that was running before a relaunch.

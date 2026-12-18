@@ -153,7 +153,9 @@ published ODPT v4 schema, and fail soft (empty result, never a thrown request) o
   `LineSuggester`-compatible station ids; returns the real last connection chain
   `{ legs:[{line, from, to, departs, arrives}], leaveBy, source, live:{delayed:bool, note} }`,
   adjusted for live delays (a delayed earlier leg can lose the connection). Fixtures by hand;
-  fail soft (404 `no_timetable`).
+  fail soft (404 `no_timetable`; 404 `no_connection` once the last train has left). The response
+  also carries `from`, `to`, `serviceDate`, `generatedAt`, per-leg `trainNumber`/`delayMin` and
+  `live.lostConnection`/`live.scheduledLeaveBy` (docs/API.md).
 - iOS `Core/LastTrain.swift` + `Core/EveningPlanner.swift` (pure: when to nudge, taking walking
   time and live delays into account), `Features/Evening/*` (evening plan editor section, a
   "Last train tonight 23:41, leave by 23:20" card from 21:00, geofence nudge via the existing

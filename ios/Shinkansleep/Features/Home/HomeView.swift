@@ -76,6 +76,8 @@ struct HomeView: View {
 
                 // Wave 2 (risk): night-before weather/quake suspension risk; hidden unless medium or high.
                 RiskCardView()
+                // Wave 2 (evening): "Last train tonight 23:41, leave by 23:20" from 21:00; hidden otherwise.
+                EveningCardView()
 
                 MorningCards()
 

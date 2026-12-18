@@ -11,6 +11,8 @@ import { type AiRouteDeps, registerAiRoutes } from "./ai/routes.js";
 import { type ForecastRouteDeps, registerForecastRoutes } from "./ml/routes.js";
 import { FOUNDATION_MAX_BODY_BYTES, FOUNDATION_UPLOAD_PATH } from "./ml/foundation/types.js"; // Wave 2 (forecast)
 import { registerReportRoutes } from "./reports/routes.js";
+import { registerLastTrainRoutes } from "./lasttrain/routes.js"; // Wave 2 (evening)
+import type { LastTrainService } from "./lasttrain/service.js"; // Wave 2 (evening)
 import type { ReportService } from "./reports/service.js";
 import type { ReportSummary } from "./reports/summary.js";
 import type { DeviceStore } from "./store/devices.js";
@@ -49,6 +51,8 @@ export interface AppDeps {
   ai?: AiRouteDeps | null;
   // Wave 2 (seats): sleep-seat odds (/v1/seats) and "seat"/"standing" reports. Omitted → 404 / kind rejected.
   seats?: SeatService | null;
+  // Wave 2 (evening): last train tonight (/v1/last-train). Omitted → 404.
+  lastTrain?: LastTrainService | null;
   /** Abuse limits. Defaults suit one small Render instance; tests can loosen them. */
   limits?: Partial<AppLimits>;
 }
@@ -98,7 +102,7 @@ async function withCrowd<T extends LineStatus>(lines: T[], reports: ReportServic
   });
 }
 
-export function createApp({ aggregator, store, now = () => new Date(), supportEmail = null, history = null, reports = null, forecast = null, ai = null, seats = null, limits }: AppDeps) {
+export function createApp({ aggregator, store, now = () => new Date(), supportEmail = null, history = null, reports = null, forecast = null, ai = null, seats = null, lastTrain = null, limits }: AppDeps) {
   const lim: AppLimits = { ...defaultLimits(), ...limits };
   const app = new Hono();
   // Standard hardening headers (nosniff, frame deny, HSTS, no referrer leaks...). The HTML pages are
@@ -171,6 +175,7 @@ export function createApp({ aggregator, store, now = () => new Date(), supportEm
   if (seats) registerSeatRoutes(app, seats);
   if (forecast) registerForecastRoutes(app, { ...forecast, now });
   if (ai) registerAiRoutes(app, ai);
+  if (lastTrain) registerLastTrainRoutes(app, { service: lastTrain, now }); // Wave 2 (evening)
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((err, c) => {
