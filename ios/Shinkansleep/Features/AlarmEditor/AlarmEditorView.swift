@@ -122,7 +122,7 @@ struct AlarmEditorView: View {
             Section {
                 DatePicker("Departs at", selection: $departure, displayedComponents: .hourAndMinute)
                 Stepper(value: $draft.prepMinutes, in: 0...180, step: 5) {
-                    LabeledContent("Getting ready", value: "\(draft.prepMinutes) min")
+                    LabeledContent("Getting ready", value: String(localized: "\(draft.prepMinutes) min"))
                 }
                 .accessibilityValue("\(draft.prepMinutes) minutes")
                 DatePicker("Wake-up", selection: wakeBinding, displayedComponents: .hourAndMinute)
@@ -162,7 +162,7 @@ struct AlarmEditorView: View {
                 }
                 if !legs.isEmpty || hasArriveBy {
                     Stepper(value: $firstRideMinutes, in: PlanLeg.rideRange, step: 1) {
-                        LabeledContent(legs.isEmpty ? "Ride" : "First train ride", value: "\(firstRideMinutes) min")
+                        LabeledContent(legs.isEmpty ? "Ride" : "First train ride", value: String(localized: "\(firstRideMinutes) min"))
                     }
                     .accessibilityValue("\(firstRideMinutes) minutes")
                 }
@@ -453,12 +453,12 @@ struct LinePicker: View {
         VStack(alignment: .leading, spacing: 12) {
             Picker("Kind of line", selection: Binding(get: { shownCategory }, set: { category = $0 })) {
                 ForEach(LineCategory.allCases) { group in
-                    Text(group.shortTitle).tag(group)
+                    Text(LocalizedStringKey(group.shortTitle)).tag(group)
                 }
             }
             .pickerStyle(.segmented)
 
-            Text(shownCategory.title)
+            Text(LocalizedStringKey(shownCategory.title))
                 .font(.system(.footnote, design: .rounded, weight: .semibold))
                 .foregroundStyle(Theme.secondaryInk)
 

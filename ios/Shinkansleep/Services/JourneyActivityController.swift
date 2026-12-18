@@ -110,17 +110,17 @@ final class JourneyActivityController {
             : nil
         let nextText: String
         if let next = snapshot.nextMilestone {
-            nextText = "\(next.title) \(SmartWakeWindow.clock(next.at, calendar))"
+            nextText = "\(AppLanguage.localized(next.title)) \(SmartWakeWindow.clock(next.at, calendar))"
         } else {
-            nextText = "Arrived"
+            nextText = String(localized: "Arrived")
         }
         let platformHint: String?
         switch snapshot.phase {
         case .walkingToStation, .gettingReady:
             let platform = snapshot.milestones.first { $0.phase == .onPlatform }?.at
-            platformHint = platform.map { "Be on the platform by \(SmartWakeWindow.clock($0, calendar))" }
+            platformHint = platform.map { String(localized: "Be on the platform by \(SmartWakeWindow.clock($0, calendar))") }
         case .onPlatform:
-            platformHint = kind == .delayed && delay > 0 ? "Running about \(delay) min late" : "Your train leaves soon"
+            platformHint = kind == .delayed && delay > 0 ? String(localized: "Running about \(delay) min late") : String(localized: "Your train leaves soon")
         default:
             platformHint = input.status?.message
         }
