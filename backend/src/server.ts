@@ -3,6 +3,7 @@ import { anthropicClient } from "./ai/llm.js";
 import { CrowdService, DisruptionService } from "./ai/service.js";
 import { KvModelArtifactStore } from "./ml/artifact.js";
 import { DelayDistributionService } from "./ml/distributionService.js";
+import { FoundationForecastService } from "./ml/foundation/service.js"; // Wave 2 (forecast)
 import { DelayPredictor } from "./ml/predictor.js";
 import { retrain } from "./ml/train.js";
 import { OpenMeteoForecastClient } from "./ml/weatherForecast.js";
@@ -61,6 +62,10 @@ distributions = new DelayDistributionService({
   persistence: (line, elapsedMin, deltaMin) => disruptions.persistence(line, elapsedMin, deltaMin),
   logger: console,
 });
+// Wave 2 (forecast): foundation-model forecasts for commuter lines, posted nightly by .github/workflows/foundation-forecast.yml.
+const foundation = new FoundationForecastService({ kv: storage.kv, history: storage.history, prior: () => distributions!.empiricalPrior(), now: () => new Date(), logger: console });
+distributions.foundation = foundation;
+void foundation.init();
 // The empirical prior is rebuilt in the background (it streams up to 8 weeks of history); the base shape serves meanwhile.
 void distributions.init();
 const crowd = new CrowdService({ reports: storage.reports, history: storage.history, kv: storage.kv, aggregator, predictor });
@@ -84,7 +89,7 @@ const app = createApp({
     cronToken: cfg.cronToken,
   },
   reports,
-  forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions },
+  forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions, foundation: { service: foundation, history: storage.history } }, // Wave 2 (forecast): foundation
   ai: { disruptions, crowd },
 });
 

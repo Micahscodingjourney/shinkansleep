@@ -5,6 +5,7 @@ import { isLineId, isShinkansenLine, LINES as ALL_LINES, SHINKANSEN_LINES as LIN
 import type { DelayDistributionService } from "./distributionService.js";
 import { MAX_HORIZON_H, type DelayPredictor } from "./predictor.js";
 import type { RetrainResult } from "./train.js";
+import { commuterForecast, type FoundationRouteDeps, registerFoundationRoutes } from "./foundation/routes.js"; // Wave 2 (forecast)
 
 export interface ForecastRouteDeps {
   predictor: DelayPredictor;
@@ -15,6 +16,8 @@ export interface ForecastRouteDeps {
   distributions?: DelayDistributionService | null;
   now: () => Date;
   logger?: Pick<Console, "error">;
+  /** Wave 2 (forecast): foundation-forecast admin routes and commuter /v1/forecast. Omitted -> 404 as before. */
+  foundation?: FoundationRouteDeps | null;
 }
 
 const forecastQuery = z.object({
@@ -38,6 +41,24 @@ export function registerForecastRoutes(app: Hono, deps: ForecastRouteDeps): void
     const q = c.req.query();
     // Forecasts are trained on Shinkansen history only; commuter lines get a clear 404.
     if (q.line && isLineId(q.line) && !isShinkansenLine(q.line)) {
+      // Wave 2 (forecast): commuter lines answer 200 from the delay distribution when a model or history exists.
+      const dep = z.iso.datetime({ offset: true }).safeParse(q.departure);
+      if (deps.distributions && dep.success) {
+        const t = new Date(dep.data);
+        const now = deps.now().getTime();
+        if (t.getTime() < now - 10 * 60_000 || t.getTime() > now + MAX_HORIZON_H * 3_600_000) {
+          return c.json({ error: "invalid_range", message: `departure must be within the next ${MAX_HORIZON_H} h` }, 400);
+        }
+        try {
+          const fc = await commuterForecast(deps.distributions, deps.foundation?.service ?? null, q.line, t, deps.now());
+          if (fc) {
+            c.header("Cache-Control", "public, max-age=60");
+            return c.json(fc);
+          }
+        } catch (err) {
+          logger.error(`[ml] commuter forecast failed: ${(err as Error)?.stack ?? err}`);
+        }
+      }
       return c.json({ error: "unsupported_line", supportedLines: LINES }, 404);
     }
     const parsed = forecastQuery.safeParse(q);
@@ -74,6 +95,9 @@ export function registerForecastRoutes(app: Hono, deps: ForecastRouteDeps): void
       }
     });
   }
+
+  // Wave 2 (forecast)
+  if (deps.foundation) registerFoundationRoutes(app, { ...deps.foundation, adminToken: deps.adminToken, now: deps.now, logger });
 
   let running: Promise<RetrainResult> | null = null;
   const admin = (header: string | undefined) => !!deps.adminToken && bearerMatches(header, deps.adminToken);
