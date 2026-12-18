@@ -249,7 +249,7 @@ extension PassTerm {
 
 extension FareQuote {
     /// "JR East", "Tokyo Metro", … (the operator name the rider knows).
-    var operatorDisplayName: String {
+    @MainActor var operatorDisplayName: String {
         let japanese = ExperienceStore.prefersJapanese
         switch id {
         case "jr-east": return japanese ? "JR東日本" : "JR East"
