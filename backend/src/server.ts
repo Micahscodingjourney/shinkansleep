@@ -16,6 +16,7 @@ import { ReportService } from "./reports/service.js";
 import { OpenMeteoClient } from "./weather/openMeteo.js";
 import { buildAggregator, buildPusher } from "./services.js";
 import { InMemoryDeviceStore } from "./store/devices.js";
+import { LastTrainService } from "./lasttrain/service.js"; // Wave 2 (evening)
 
 const cfg = loadConfig();
 const aggregator = buildAggregator(cfg);
@@ -86,6 +87,8 @@ const app = createApp({
   reports,
   forecast: { predictor, retrain: nightly, adminToken: cfg.adminToken, distributions },
   ai: { disruptions, crowd },
+  // Wave 2 (evening): last train tonight from ODPT timetables, adjusted for live delays.
+  lastTrain: new LastTrainService({ consumerKey: cfg.odptConsumerKey, statuses: async () => (await aggregator.getAll()).lines }),
 });
 
 const server = serve({ fetch: app.fetch, port: cfg.port, hostname: "0.0.0.0" }, (info) => {

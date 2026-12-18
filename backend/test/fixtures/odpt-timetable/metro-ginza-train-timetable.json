@@ -1,0 +1,322 @@
+[
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroGinzaA0600Weekday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Ginza.A0600.Weekday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Ginza",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Asakusa",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:trainNumber": "A0600",
+  "odpt:train": "odpt.Train:TokyoMetro.Ginza.A0600",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "06:00",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Shibuya"
+   },
+   {
+    "odpt:departureTime": "06:02",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Omotesando"
+   },
+   {
+    "odpt:departureTime": "06:07",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke"
+   },
+   {
+    "odpt:departureTime": "06:16",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ginza"
+   },
+   {
+    "odpt:departureTime": "06:29",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ueno"
+   },
+   {
+    "odpt:arrivalTime": "06:34",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Ginza.Asakusa"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroGinzaA2100Weekday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Ginza.A2100.Weekday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Ginza",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Asakusa",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:trainNumber": "A2100",
+  "odpt:train": "odpt.Train:TokyoMetro.Ginza.A2100",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "21:00",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Shibuya"
+   },
+   {
+    "odpt:departureTime": "21:02",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Omotesando"
+   },
+   {
+    "odpt:departureTime": "21:07",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke"
+   },
+   {
+    "odpt:departureTime": "21:16",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ginza"
+   },
+   {
+    "odpt:departureTime": "21:29",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ueno"
+   },
+   {
+    "odpt:arrivalTime": "21:34",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Ginza.Asakusa"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroGinzaA2315Weekday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Ginza.A2315.Weekday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Ginza",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Asakusa",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:trainNumber": "A2315",
+  "odpt:train": "odpt.Train:TokyoMetro.Ginza.A2315",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:15",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Shibuya"
+   },
+   {
+    "odpt:departureTime": "23:17",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Omotesando"
+   },
+   {
+    "odpt:departureTime": "23:22",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke"
+   },
+   {
+    "odpt:departureTime": "23:31",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ginza"
+   },
+   {
+    "odpt:departureTime": "23:44",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ueno"
+   },
+   {
+    "odpt:arrivalTime": "23:49",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Ginza.Asakusa"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroGinzaA2328Weekday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Ginza.A2328.Weekday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Ginza",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Asakusa",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:trainNumber": "A2328",
+  "odpt:train": "odpt.Train:TokyoMetro.Ginza.A2328",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:28",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Shibuya"
+   },
+   {
+    "odpt:departureTime": "23:30",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Omotesando"
+   },
+   {
+    "odpt:departureTime": "23:35",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke"
+   },
+   {
+    "odpt:departureTime": "23:44",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ginza"
+   },
+   {
+    "odpt:departureTime": "23:57",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ueno"
+   },
+   {
+    "odpt:arrivalTime": "00:02",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Ginza.Asakusa"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroGinzaA2341Weekday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Ginza.A2341.Weekday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Ginza",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Asakusa",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:trainNumber": "A2341",
+  "odpt:train": "odpt.Train:TokyoMetro.Ginza.A2341",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:41",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Shibuya"
+   },
+   {
+    "odpt:departureTime": "23:43",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Omotesando"
+   },
+   {
+    "odpt:departureTime": "23:48",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke"
+   },
+   {
+    "odpt:departureTime": "23:57",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ginza"
+   },
+   {
+    "odpt:departureTime": "00:10",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ueno"
+   },
+   {
+    "odpt:arrivalTime": "00:15",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Ginza.Asakusa"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroGinzaA2309SaturdayHoliday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Ginza.A2309.SaturdayHoliday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Ginza",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Asakusa",
+  "odpt:calendar": "odpt.Calendar:SaturdayHoliday",
+  "odpt:trainNumber": "A2309",
+  "odpt:train": "odpt.Train:TokyoMetro.Ginza.A2309",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:09",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Shibuya"
+   },
+   {
+    "odpt:departureTime": "23:11",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Omotesando"
+   },
+   {
+    "odpt:departureTime": "23:16",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke"
+   },
+   {
+    "odpt:departureTime": "23:25",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ginza"
+   },
+   {
+    "odpt:departureTime": "23:38",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ueno"
+   },
+   {
+    "odpt:arrivalTime": "23:43",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Ginza.Asakusa"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroGinzaA2322SaturdayHoliday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Ginza.A2322.SaturdayHoliday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Ginza",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Asakusa",
+  "odpt:calendar": "odpt.Calendar:SaturdayHoliday",
+  "odpt:trainNumber": "A2322",
+  "odpt:train": "odpt.Train:TokyoMetro.Ginza.A2322",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:22",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Shibuya"
+   },
+   {
+    "odpt:departureTime": "23:24",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Omotesando"
+   },
+   {
+    "odpt:departureTime": "23:29",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke"
+   },
+   {
+    "odpt:departureTime": "23:38",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ginza"
+   },
+   {
+    "odpt:departureTime": "23:51",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ueno"
+   },
+   {
+    "odpt:arrivalTime": "23:56",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Ginza.Asakusa"
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_TrainTimetable.jsonld",
+  "@id": "urn:ucode:_TokyoMetroGinzaA2335SaturdayHoliday",
+  "@type": "odpt:TrainTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.TrainTimetable:TokyoMetro.Ginza.A2335.SaturdayHoliday",
+  "odpt:operator": "odpt.Operator:TokyoMetro",
+  "odpt:railway": "odpt.Railway:TokyoMetro.Ginza",
+  "odpt:railDirection": "odpt.RailDirection:TokyoMetro.Asakusa",
+  "odpt:calendar": "odpt.Calendar:SaturdayHoliday",
+  "odpt:trainNumber": "A2335",
+  "odpt:train": "odpt.Train:TokyoMetro.Ginza.A2335",
+  "odpt:trainType": "odpt.TrainType:TokyoMetro.Local",
+  "odpt:trainTimetableObject": [
+   {
+    "odpt:departureTime": "23:35",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Shibuya"
+   },
+   {
+    "odpt:departureTime": "23:37",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Omotesando"
+   },
+   {
+    "odpt:departureTime": "23:42",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.AkasakaMitsuke"
+   },
+   {
+    "odpt:departureTime": "23:51",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ginza"
+   },
+   {
+    "odpt:departureTime": "00:04",
+    "odpt:departureStation": "odpt.Station:TokyoMetro.Ginza.Ueno"
+   },
+   {
+    "odpt:arrivalTime": "00:09",
+    "odpt:arrivalStation": "odpt.Station:TokyoMetro.Ginza.Asakusa"
+   }
+  ]
+ }
+]

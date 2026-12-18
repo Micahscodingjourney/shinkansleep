@@ -1,0 +1,128 @@
+[
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_StationTimetable.jsonld",
+  "@id": "urn:ucode:_oedoRoppongi",
+  "@type": "odpt:StationTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.StationTimetable:Toei.Oedo.Roppongi.Tochomae.Weekday",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:railway": "odpt.Railway:Toei.Oedo",
+  "odpt:station": "odpt.Station:Toei.Oedo.Roppongi",
+  "odpt:railDirection": "odpt.RailDirection:Toei.Tochomae",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:stationTimetableObject": [
+   {
+    "odpt:departureTime": "22:40",
+    "odpt:destinationStation": [
+     "odpt.Station:Toei.Oedo.Tochomae"
+    ],
+    "odpt:train": "odpt.Train:Toei.Oedo.2240E",
+    "odpt:trainNumber": "2240E",
+    "odpt:trainType": "odpt.TrainType:Toei.Local"
+   },
+   {
+    "odpt:departureTime": "23:52",
+    "odpt:destinationStation": [
+     "odpt.Station:Toei.Oedo.Tochomae"
+    ],
+    "odpt:train": "odpt.Train:Toei.Oedo.2352E",
+    "odpt:trainNumber": "2352E",
+    "odpt:trainType": "odpt.TrainType:Toei.Local"
+   },
+   {
+    "odpt:departureTime": "00:10",
+    "odpt:destinationStation": [
+     "odpt.Station:Toei.Oedo.Tochomae"
+    ],
+    "odpt:train": "odpt.Train:Toei.Oedo.0010E",
+    "odpt:trainNumber": "0010E",
+    "odpt:trainType": "odpt.TrainType:Toei.Local",
+    "odpt:isLast": true
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_StationTimetable.jsonld",
+  "@id": "urn:ucode:_oedoAoyamaItchome",
+  "@type": "odpt:StationTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.StationTimetable:Toei.Oedo.AoyamaItchome.Tochomae.Weekday",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:railway": "odpt.Railway:Toei.Oedo",
+  "odpt:station": "odpt.Station:Toei.Oedo.AoyamaItchome",
+  "odpt:railDirection": "odpt.RailDirection:Toei.Tochomae",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:stationTimetableObject": [
+   {
+    "odpt:departureTime": "22:45",
+    "odpt:destinationStation": [
+     "odpt.Station:Toei.Oedo.Tochomae"
+    ],
+    "odpt:train": "odpt.Train:Toei.Oedo.2240E",
+    "odpt:trainNumber": "2240E",
+    "odpt:trainType": "odpt.TrainType:Toei.Local"
+   },
+   {
+    "odpt:departureTime": "23:57",
+    "odpt:destinationStation": [
+     "odpt.Station:Toei.Oedo.Tochomae"
+    ],
+    "odpt:train": "odpt.Train:Toei.Oedo.2352E",
+    "odpt:trainNumber": "2352E",
+    "odpt:trainType": "odpt.TrainType:Toei.Local"
+   },
+   {
+    "odpt:departureTime": "00:15",
+    "odpt:destinationStation": [
+     "odpt.Station:Toei.Oedo.Tochomae"
+    ],
+    "odpt:train": "odpt.Train:Toei.Oedo.0010E",
+    "odpt:trainNumber": "0010E",
+    "odpt:trainType": "odpt.TrainType:Toei.Local",
+    "odpt:isLast": true
+   }
+  ]
+ },
+ {
+  "@context": "http://vocab.odpt.org/context_odpt_StationTimetable.jsonld",
+  "@id": "urn:ucode:_oedoKokuritsuKyogijo",
+  "@type": "odpt:StationTimetable",
+  "dc:date": "2026-12-01T00:00:00+09:00",
+  "owl:sameAs": "odpt.StationTimetable:Toei.Oedo.KokuritsuKyogijo.Tochomae.Weekday",
+  "odpt:operator": "odpt.Operator:Toei",
+  "odpt:railway": "odpt.Railway:Toei.Oedo",
+  "odpt:station": "odpt.Station:Toei.Oedo.KokuritsuKyogijo",
+  "odpt:railDirection": "odpt.RailDirection:Toei.Tochomae",
+  "odpt:calendar": "odpt.Calendar:Weekday",
+  "odpt:stationTimetableObject": [
+   {
+    "odpt:departureTime": "22:47",
+    "odpt:destinationStation": [
+     "odpt.Station:Toei.Oedo.Tochomae"
+    ],
+    "odpt:train": "odpt.Train:Toei.Oedo.2240E",
+    "odpt:trainNumber": "2240E",
+    "odpt:trainType": "odpt.TrainType:Toei.Local"
+   },
+   {
+    "odpt:departureTime": "23:59",
+    "odpt:destinationStation": [
+     "odpt.Station:Toei.Oedo.Tochomae"
+    ],
+    "odpt:train": "odpt.Train:Toei.Oedo.2352E",
+    "odpt:trainNumber": "2352E",
+    "odpt:trainType": "odpt.TrainType:Toei.Local"
+   },
+   {
+    "odpt:departureTime": "00:17",
+    "odpt:destinationStation": [
+     "odpt.Station:Toei.Oedo.Tochomae"
+    ],
+    "odpt:train": "odpt.Train:Toei.Oedo.0010E",
+    "odpt:trainNumber": "0010E",
+    "odpt:trainType": "odpt.TrainType:Toei.Local",
+    "odpt:isLast": true
+   }
+  ]
+ }
+]
