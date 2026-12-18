@@ -39,6 +39,8 @@ struct PlanCard: View {
                             .font(.system(.footnote, design: .rounded, weight: .semibold))
                             .foregroundStyle(Theme.secondaryInk)
                     }
+                    // Wave 2 (networkui): live map of the plan's first train.
+                    LineMapButton(plan: plan)
                     if onEdit != nil || onDelete != nil {
                         Spacer(minLength: 0)
                         optionsMenu

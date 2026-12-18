@@ -78,6 +78,8 @@ struct HomeView: View {
                 RiskCardView()
                 // Wave 2 (evening): "Last train tonight 23:41, leave by 23:20" from 21:00; hidden otherwise.
                 EveningCardView()
+                // Wave 2 (networkui): unofficial early-trouble signal for a watched line (never moves an alarm).
+                UnofficialSignalCard()
 
                 MorningCards()
 

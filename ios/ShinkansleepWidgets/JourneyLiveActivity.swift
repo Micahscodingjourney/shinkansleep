@@ -246,6 +246,18 @@ struct JourneyLockScreenView: View {
                     .foregroundStyle(.white.opacity(0.75))
                     .lineLimit(1)
             }
+            // Wave 2 (networkui): "Your train is N stations away" from live positions.
+            if let away = state.stationsAway, !state.isNight, state.phase < .onboard {
+                Group {
+                    if away == 0 {
+                        Label("Your train is at your station", systemImage: "tram.fill")
+                    } else {
+                        Label("Your train is ^[\(away) station](inflect: true) away", systemImage: "tram.fill")
+                    }
+                }
+                    .font(.system(.caption, design: .rounded, weight: .semibold))
+                    .foregroundStyle(TrainPalette.green)
+            }
             if state.percentOnTime != nil {
                 JourneyOddsRow(state: state, compact: false)
             }
