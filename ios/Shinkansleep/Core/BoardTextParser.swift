@@ -696,7 +696,7 @@ enum BoardTextParser {
     fileprivate static func findTimes(in chars: [Character]) -> TimesFound {
         let s = String(chars)
         var hits: [TimeHit] = []
-        let colon = GroundingText.matches(#"(?<![\d:])(\d{1,2})\s?[:;]\s?(\d{2})(?!\d)|(?<!\d)(\d{1,2})\s?時\s?(\d{1,2})\s?分"#, in: s)
+        let colon = GroundingText.matches(#"(?<![\d:])(\d{1,2})\s?[;:]\s?(\d{2})(?!\d)|(?<!\d)(\d{1,2})\s?時\s?(\d{1,2})\s?分"#, in: s)
         let matches = colon.isEmpty
             ? GroundingText.matches(#"(?<![\d.])([01]?\d|2[0-3])\.(\d{2})(?![\d.])"#, in: s)
             : colon
@@ -828,8 +828,8 @@ enum BoardTextParser {
 
     private static let delayPatterns: [String] = [
         #"(?:約\s?)?(\d{1,3})\s?分\s?(?:程度\s?)?(?:の\s?)?(?:遅れ|遅延|延着)"#,
-        #"(?:遅れ|遅延)\s?[:]?\s?(?:約\s?)?(\d{1,3})\s?分"#,
-        #"(?<![a-z])(?:delayed|delay|late)\s?(?:by\s?)?[:]?\s?(?:approx\.?\s?|about\s?|ca\.?\s?|~\s?)?(\d{1,3})\s?(?:min(?:ute)?s?|m)(?![a-z])"#,
+        #"(?:遅れ|遅延)\s?:?\s?(?:約\s?)?(\d{1,3})\s?分"#,
+        #"(?<![a-z])(?:delayed|delay|late)\s?(?:by\s?)?:?\s?(?:approx\.?\s?|about\s?|ca\.?\s?|~\s?)?(\d{1,3})\s?(?:min(?:ute)?s?|m)(?![a-z])"#,
         #"(?<!\d)(\d{1,3})\s?(?:min(?:ute)?s?|分)\s?(?:late|delay(?:ed)?|behind)(?![a-z])"#,
         #"\+\s?(\d{1,3})\s?(?:min(?:ute)?s?|分)?(?![\d:])"#,
     ]
@@ -901,8 +901,8 @@ enum BoardTextParser {
     private static let platformPatterns: [(pattern: String, confidence: Double)] = [
         (#"(?<!\d)(\d{1,2})\s?番\s?線"#, 0.95),
         (#"(?<!\d)(\d{1,2})\s?番?\s?のりば"#, 0.95),
-        (#"(?:番線|のりば)\s?[:]?\s?(\d{1,2})(?!\d)"#, 0.9),
-        (#"(?<![a-z])(?:track|platform|plat\.?|pl\.?|trk\.?)\s?(?:no\.?\s?)?[:]?\s?(\d{1,2})(?![\d:])"#, 0.95),
+        (#"(?:番線|のりば)\s?:?\s?(\d{1,2})(?!\d)"#, 0.9),
+        (#"(?<![a-z])(?:track|platform|plat\.?|pl\.?|trk\.?)\s?(?:no\.?\s?)?:?\s?(\d{1,2})(?![\d:])"#, 0.95),
         (#"(?<!\d)(\d{1,2})\s?番(?![線\d])"#, 0.85),
     ]
 
@@ -1423,7 +1423,7 @@ struct BoardCandidates: Sendable, Equatable {
         let numeric = BoardTextParser.fixDigitNoise(BoardTextParser.normalize(text))
         let lower = BoardTextParser.fixLetterNoise(numeric).lowercased()
 
-        for m in GroundingText.matches(#"(?<![\d:])(\d{1,2})\s?[:;]\s?(\d{2})(?!\d)|(?<!\d)(\d{1,2})\s?時\s?(\d{1,2})\s?分"#, in: numeric) {
+        for m in GroundingText.matches(#"(?<![\d:])(\d{1,2})\s?[;:]\s?(\d{2})(?!\d)|(?<!\d)(\d{1,2})\s?時\s?(\d{1,2})\s?分"#, in: numeric) {
             let hour = (m.groups[0] ?? m.groups[safe: 2] ?? nil).flatMap { Int($0) }
             let minute = (m.groups[1] ?? m.groups[safe: 3] ?? nil).flatMap { Int($0) }
             if let hour, let minute, (0...23).contains(hour), (0...59).contains(minute) {
