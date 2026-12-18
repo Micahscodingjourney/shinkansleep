@@ -106,7 +106,8 @@ targets:
           - CFBundleURLName: com.shinkansleep.app
             CFBundleURLSchemes:
               - shinkansleep
-        NSCameraUsageDescription: "Scan a Shinkansen ticket to fill in your train. The photo is read on this iPhone and not saved."
+        # Wave 3 (camera): the camera also reads station departure boards.
+        NSCameraUsageDescription: "Scan a Shinkansen ticket or a station departure board to find your train. The picture is read on this iPhone and not saved."
         NSHealthShareUsageDescription: "Smart wake reads your sleep stages to ring a little earlier when you are usually in light sleep. Your data stays on this iPhone."
         NSHealthUpdateUsageDescription: "Shinkansleep never writes to Apple Health. Smart wake only reads your sleep stages to ring a little earlier when you are usually in light sleep."
         # Wave 1 (nap): the train-nap alarm follows the train with the motion sensor.
