@@ -5351,6 +5351,16 @@
         }
       }
     },
+    "See how your alarm moves on a delay, without waiting for a real one.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本当の遅延を待たなくても、遅延でアラームがどう動くか試せます。"
+          }
+        }
+      }
+    },
     "See the live map": {
       "localizations": {
         "ja": {
