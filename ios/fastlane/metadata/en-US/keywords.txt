@@ -1,1 +1,1 @@
-shinkansen,alarm,train,delay,commute,JR,Yamanote,metro,wake up,sleep,Tokyo,Yokohama,新幹線,遅延
+shinkansen,alarm,train,delay,commute,nap,JR,Yamanote,metro,wake up,sleep,Tokyo,JR Pass,新幹線,遅延,目覚まし

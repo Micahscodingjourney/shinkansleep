@@ -1,1 +1,20 @@
-Live delays only appear when a Shinkansen line is actually reported delayed, so you probably won't see one during review. To see the feature: Settings → turn on Demo delay. Every planned line is then treated as 25 minutes late, the next alarm moves later (within the "max extra sleep" setting) and the Home card shows "+N min sleep". No account or login is needed. Alarms use AlarmKit and ring at the scheduled time.
+No account or login is needed. Everything works on a fresh install.
+
+SEEING THE MAIN FEATURE
+Live delays only appear when a line is actually reported delayed, so you probably won't see one during review. To see it: create an alarm (any line), then open Settings (sun/moon button) → "Show it off" → turn on Demo delay. Every planned line is then treated as 25 minutes late, the next alarm moves later (within the "max extra sleep" setting) and the Home card shows "+N min sleep". Alarms use AlarmKit and ring at the scheduled time.
+
+BACKGROUND AUDIO (UIBackgroundModes: audio)
+Used only by the opt-in announcement listener. When the user turns on listening for a train nap (or platform mode), the app records from the microphone and transcribes Japanese station announcements on the device with SpeechAnalyzer, so it can wake the user before their stop or flag a platform change while the screen is locked. Audio is never stored or sent anywhere. Listening stops when the nap ends or the user turns it off, and the system microphone indicator is shown the whole time. It is off by default. To try it: on Home, tap the moon "Train nap" button, start a nap, then turn on "Listen for announcements". There is also an opt-in "Platform mode" card on Home.
+
+PERMISSIONS (all optional and asked only when the user turns the related feature on)
+• Alarms: wake-up alarms.
+• Notifications: delay and leave-home alerts.
+• Location (When In Use, Always): leave-home reminders use geofences around home and the departure station. Location stays on the device.
+• Motion: train nap counts stations and notices the train slowing.
+• Health (read only): smart wake reads sleep stages to ring a little earlier in light sleep. Nothing is written to Health.
+• Calendar: reads the first event of the day so extra sleep never makes the user late.
+• Camera: scan a ticket or a departure board. Images are read on the device and not saved.
+• Microphone and Speech Recognition: the announcement listener above.
+
+DATA AND CONTENT
+Rider reports are anonymous: a fixed choice (for example "crowded" or "not moving") and an optional station name, deleted after 90 days. The server only sees line ids, times and an anonymous push token. Delay status comes from the operators' public status pages. Not affiliated with any railway company.

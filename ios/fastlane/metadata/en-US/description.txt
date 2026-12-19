@@ -1,9 +1,36 @@
-Shinkansleep is an alarm for train commuters: the Shinkansen, plus Tokyo's JR lines (Yamanote, Keihin-Tōhoku, Saikyō, Shōnan-Shinjuku…), Tokyo Metro, Toei and the Yokohama–Tokyo lines. When your train is confirmed delayed, it moves your alarm later so you get the extra sleep, never past the latest time you can safely wake up.
+Shinkansleep is an alarm for train commuters in Japan. When your train is confirmed delayed, it moves your alarm later so you get the extra sleep, but never past the latest time you can safely wake up.
 
-• Set your wake-up time, your line and your max extra sleep
+It covers the Shinkansen plus Tokyo's JR lines (Yamanote, Keihin-Tōhoku, Saikyō, Shōnan-Shinjuku…), Tokyo Metro, Toei and the Yokohama–Tokyo lines.
+
+SLEEP IN, SAFELY
+• Set your wake-up time, your line and how much extra sleep is OK
 • Uses Apple's alarm system, so it rings even in silent mode
 • Fail safe: no data, old data or a suspended line means your normal time
+• Checks your first calendar event so extra sleep never makes you late
+• Smart wake: rings a little earlier in light sleep, using your Apple Health sleep data (optional)
+
+NAP ON THE TRAIN
+• Train nap wakes you before your stop, using the motion sensor
+• Optional listening picks up "next stop" and platform-change announcements on your iPhone
+• Live Activity on the Lock Screen and a buzz on your Apple Watch
+
+PLAN AROUND TROUBLE
+• Delay odds for your connections, and an early heads-up when trouble is spreading across Tokyo
+• Weather and earthquake risk the night before, with an earlier alarm you can accept
+• Live map of trains, a sleep-seat planner and a last-train guardian for late nights
+• Scan your ticket or a departure board with the camera to fill in your train
+• Anonymous rider reports from other commuters
+• Monthly commute report and commuter pass (定期) advice
+
+FOR VISITORS
+• Visitor mode shows which trains your Japan Rail Pass covers, even offline
+
+FUN ON PURPOSE
 • A Shinkansen blows past every time you tap, with smoke
 • Day and night scenes with Mount Fuji, plus live Tokyo weather
+• Widgets, Lock Screen widgets and an Apple Watch app
+• In English and Japanese
+
+Your plans, calendar, health and location stay on your iPhone. No account, no ads, no tracking.
 
 Live delays come from the operators' own public service status. When a delay isn't reported, your alarm rings at your normal time. Not affiliated with any railway company.
