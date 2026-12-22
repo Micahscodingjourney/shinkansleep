@@ -152,6 +152,8 @@ with `GET /v1/history/export`.
   [Neon](https://neon.tech) or [Supabase](https://supabase.com) free tier) and set `DATABASE_URL`
   on Render to its connection string (with `sslmode=require`). Without it history lives in memory
   and is lost on every spin-down.
+  On Supabase, migrations turn on row level security with no policies, so the project's public REST API
+  can't read or write these tables. The Security Advisor's "RLS enabled, no policy" info notes are expected.
 - To keep recording while nobody uses the app, set `CRON_TOKEN` on Render and the repository
   secrets `SHINKANSLEEP_URL` (`https://shinkansleep.onrender.com`) and `CRON_TOKEN` (same value) in
   GitHub → Settings → Secrets and variables → Actions. `.github/workflows/history-cron.yml` then
