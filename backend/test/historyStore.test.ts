@@ -154,6 +154,14 @@ describe.skipIf(!PG_URL)("PostgresHistoryStore", () => {
     const v = await pool.query("SELECT count(*)::int AS n FROM schema_migrations");
     expect(v.rows[0].n).toBeGreaterThanOrEqual(1);
   });
+
+  it("every table has row level security (Supabase exposes `public` over REST)", async () => {
+    await new PostgresHistoryStore(pool, quiet).init();
+    const open = await pool.query(
+      "SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p') AND NOT relrowsecurity",
+    );
+    expect(open.rows).toEqual([]);
+  });
 });
 
 async function freshPg(): Promise<PostgresHistoryStore> {

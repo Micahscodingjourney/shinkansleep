@@ -134,6 +134,37 @@ export const MIGRATIONS: { version: number; sql: string }[] = [
       CREATE INDEX IF NOT EXISTS train_positions_time ON train_positions (observed_at);
     `,
   },
+  {
+    // Supabase serves every table in `public` over its REST API to anyone with the project's anon key.
+    // Only this backend may touch the data, so enable row level security with no policies (deny all) and
+    // drop the API roles' grants. The backend connects as the tables' owner, which RLS does not restrict.
+    // Any later migration that creates a table must do the same (enforced by historyStore.test.ts).
+    version: 4,
+    sql: `
+      ALTER TABLE schema_migrations    ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE line_observations    ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE train_observations   ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE weather_observations ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE notice_observations  ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE crowd_reports        ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE kv_store             ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE train_positions      ENABLE ROW LEVEL SECURITY;
+
+      DO $$
+      DECLARE api_role TEXT;
+      BEGIN
+        -- These roles exist on Supabase only; plain Postgres and Neon skip the loop.
+        FOR api_role IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'authenticated') LOOP
+          EXECUTE format(
+            'REVOKE ALL ON schema_migrations, line_observations, train_observations, weather_observations,
+               notice_observations, crowd_reports, kv_store, train_positions FROM %I', api_role);
+          EXECUTE format(
+            'REVOKE ALL ON SEQUENCE line_observations_id_seq, train_observations_id_seq,
+               weather_observations_id_seq, notice_observations_id_seq, train_positions_id_seq FROM %I', api_role);
+        END LOOP;
+      END $$;
+    `,
+  },
 ];
 
 const MIGRATION_LOCK_ID = 7_243_118_001; // arbitrary constant for pg_advisory_xact_lock
